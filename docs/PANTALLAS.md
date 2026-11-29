@@ -191,6 +191,8 @@ De arriba abajo:
 
 ![La franja de Pro con un pack, dos estrategias y un código](img/edgefolio_es_strip.png)
 
+<sub>Captura del 2026-10-26: su fila de confianza aún dice «Factura por correo».</sub>
+
 **Fila de confianza:** «PayPal: nunca vemos tu tarjeta», «Enlaces: 7 días, 10 descargas», «Recibo por correo» y sales@tuisku.ai.
 
 Después de **Pagar** viene PayPal, fuera de la tienda.

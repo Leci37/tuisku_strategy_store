@@ -23,7 +23,7 @@
       "start": 16.9,
       "slot": 5.35,
       "text": "Pagas con PayPal, descargas el script y lo pegas en TradingView.",
-      "sees": "Paso 3, «Compra y cárgala en TradingView»; pulsa «Empezar»"
+      "sees": "Paso 3, «Compra y cárgala en TradingView», que acaba con «Los enlaces de descarga valen 7 días.» (los días de `DOWNLOAD_DAYS`); pulsa «Empezar»"
     },
     {
       "id": "U4",
@@ -79,7 +79,7 @@
       "start": 71.09,
       "slot": 8.63,
       "text": "En el carrito ves el total, lo que pagas con PayPal y cuánto valen los enlaces de descarga.",
-      "sees": "Vuelve a la tienda: el carrito, abajo, con lo que se paga con PayPal y la fila de confianza"
+      "sees": "Vuelve a la tienda: el carrito, abajo, con lo que se paga con PayPal y la fila de confianza: «PayPal: nunca vemos tu tarjeta», «Enlaces: 7 días, 10 descargas» y «Recibo por correo»"
     },
     {
       "id": "U12",

@@ -521,7 +521,7 @@ Las imágenes de las tarjetas son miniaturas WebP (API #6).
 
 ![La franja de Pro con un pack, dos estrategias y el código demo20: la escalera y lo que falta para el 20 %](img/edgefolio_es_strip.png)
 
-<sub>Un carrito del mismo importe que el del diseño (237 US$; allí, tres estrategias de 79 US$): «Inicio en cripto» (119 US$) y dos estrategias de 59 US$, con «demo20»: «15 % de descuento por volumen + 20 % con el código» y «Añade 53,01 US$ más para llegar al 20 %».</sub>
+<sub>Un carrito del mismo importe que el del diseño (237 US$; allí, tres estrategias de 79 US$): «Inicio en cripto» (119 US$) y dos estrategias de 59 US$, con «demo20»: «15 % de descuento por volumen + 20 % con el código» y «Añade 53,01 US$ más para llegar al 20 %». La captura es del 2026-10-26: su fila de confianza aún dice «Factura por correo», y la tienda dice «Recibo por correo» (abajo, «Fila de confianza»).</sub>
 
 | Elemento | Comportamiento |
 |---|---|
@@ -798,7 +798,7 @@ Nunca entra algo solo porque coincide con el correo de alta.
 </tr>
 <tr>
 <td><sub>Lite, con la barra de abajo.</sub></td>
-<td><sub>El carrito flotante y Comparar, encima de la barra.</sub></td>
+<td><sub>El carrito flotante y Comparar, encima de la barra. Captura del 2026-10-26: «Invoice by email» es hoy «Receipt by email» («Recibo por correo»).</sub></td>
 <td><sub>Cómo decide, sin niveles publicados: los tres pasos y, debajo, «The strategy has one tree, this one…» (SNOW 1BOL tiene un solo árbol); «Score +1.00» en el resultado del árbol; más abajo, los deslizadores, encima del árbol.</sub></td>
 </tr>
 <tr>

@@ -14,8 +14,9 @@ code. `historico/`, `handoff/` and `design/` never rule: they tell where each th
 texts stay in Spanish with their «» quotes (the screenshots are of the Spanish UI). These stay in Spanish on
 purpose:
 
-- `design/**`: the base of the three-way merge of `tools/design_update.py`, kept as Claude Design delivered it
-  (`design/FLUJO_USUARIO.md` came in Spanish);
+- `design/handoff/` and the export's files in `design/`: the base of the three-way merge of
+  `tools/design_update.py`, kept as Claude Design delivered them (`design/handoff/FLUJO_USUARIO.md` came in Spanish;
+  the shop's copy, `design/FLUJO_USUARIO.md`, is in English since 2026-12-04);
 - `handoff/2026-10-06/CAMBIOS.md`: the dated record of that export;
 - `historico/`: history;
 - the video scripts in `../market/videos/scripts/`: published text (`lang: es`).
@@ -65,7 +66,7 @@ Inside the page, the manual is the five-step install tutorial of the Thanks scre
 | File | What |
 |---|---|
 | [ESTADO.md](ESTADO.md) | What is done, what is missing, what waits for 0.36 and what is asked of the core ("For the core") |
-| [design/](design/) | The reference design (`python docs/design/serve.py` opens it), its notes (`HANDOFF.md`, `STATUS.md`, `PR_DESCRIPTION.md`) and its flow in Spanish (`FLUJO_USUARIO.md`). It is the base of the three-way merge of `tools/design_update.py`: it stays here, where the tool looks for it |
+| [design/](design/) | The reference design (`python docs/design/serve.py` opens it), its notes (`HANDOFF.md`, `STATUS.md`, `PR_DESCRIPTION.md`) and its flow (`FLUJO_USUARIO.md`, in English; its base in `handoff/` stays in Spanish, as delivered). It is the base of the three-way merge of `tools/design_update.py`: it stays here, where the tool looks for it |
 | `handoff/<date>/` | Each Claude Design export as it came and its `CAMBIOS.md`: what the shop does differently on purpose, what is asked of the core and the owner's questions. Today, the one of [2026-10-06](handoff/2026-10-06/CAMBIOS.md) |
 | `historico/` | What was replaced: the index before this one ([README_2026-11-15.md](historico/README_2026-11-15.md)) and the old shop's notes, from 2024 (`notes_2024-10-29/`: the prompts its first page was made with and what each column of its catalogue was) |
 | `img/` | The README's screenshots and, in Spanish, those of `FLUJO_USUARIO.md` and `PANTALLAS.md` (`edgefolio_es_*.png`); `tools/screenshots.py` makes them all. The flows' ones go in `img/flujo/`, with 0.36 |

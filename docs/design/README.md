@@ -10,7 +10,7 @@ sample strategies. It is a reference, not production code, and the server never 
 | `support.js` | the runtime the two files need to open; it loads React 18.3.1, ReactDOM 18.3.1 and Babel 7.29.0 from `vendor/` |
 | `vendor/` | local copies of React, ReactDOM, Babel and the mock-up's Font Awesome 6.0.0-beta3 (the templates load its stylesheet from here), so the mock-up opens offline |
 | `i18n/`, `trees/`, `zlecitool_core/` | the texts and tree data the mock-up loads (its fonts come from the installed core) |
-| `HANDOFF.md`, `PR_DESCRIPTION.md`, `STATUS.md` | the designer's notes (the export's `README.md` is `HANDOFF.md` here) and the status of each screen, merged with the shop's own lines; the full spec is `../IMPLEMENTATION-v7.md`, the user flow `../USER-FLOW-v7.md` (English) and `../FLUJO_USUARIO.md` (Spanish) |
+| `HANDOFF.md`, `PR_DESCRIPTION.md`, `STATUS.md` | the designer's notes (the export's `README.md` is `HANDOFF.md` here) and the status of each screen, merged with the shop's own lines; the full spec is `../IMPLEMENTATION-v7.md`, the user flow `../USER-FLOW-v7.md` and this export's flow `FLUJO_USUARIO.md` (both in English here; the base of the flow in `handoff/` stays in Spanish, as delivered); how the shop works today is `../FLUJO_USUARIO.md` |
 | `handoff/` | those notes exactly as the last export brought them: the base of the next three-way merge |
 | `serve.py` | opens the mock-up in a browser (below) |
 

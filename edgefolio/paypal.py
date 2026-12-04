@@ -40,7 +40,7 @@ def _send(call, url: str, **kw):
     try:
         return call(url, **kw)
     except httpx.HTTPError as e:
-        raise PayPalError(f"PayPal no contestó: {type(e).__name__}") from e
+        raise PayPalError(f"PayPal did not answer: {type(e).__name__}") from e
 
 
 def _capture_of(body: dict):
@@ -64,7 +64,7 @@ class PayPalREST:
         r = _send(httpx.post, f"{self.base}/v1/oauth2/token", auth=self.auth,
                   data={"grant_type": "client_credentials"}, timeout=self.timeout)
         if r.status_code != 200:
-            raise PayPalError(f"PayPal no dejó entrar: {r.status_code}")
+            raise PayPalError(f"PayPal refused the credentials: {r.status_code}")
         return r.json()["access_token"]
 
     def create_order(self, total: Decimal, currency: str, reference: str, return_url: str,
@@ -79,13 +79,13 @@ class PayPalREST:
                             "shipping_preference": "NO_SHIPPING",
                             "return_url": return_url, "cancel_url": cancel_url}}}})
         if r.status_code not in (200, 201):
-            raise PayPalError(f"PayPal no creó el pedido: {r.status_code} {r.text[:200]}")
+            raise PayPalError(f"PayPal did not create the order: {r.status_code} {r.text[:200]}")
         body = r.json()
         links = {link.get("rel"): link.get("href") for link in body.get("links", [])}
         # con payment_source, PayPal contesta 'payer-action'; el flujo de antes dice 'approve'
         approve = links.get("payer-action") or links.get("approve")
         if not approve:
-            raise PayPalError("PayPal no dio el enlace para aprobar el pedido")
+            raise PayPalError("PayPal gave no approval link for the order")
         return Created(body["id"], approve)
 
     def capture(self, order_id: str) -> Capture:
@@ -94,10 +94,10 @@ class PayPalREST:
                   headers={"Authorization": f"Bearer {self._token()}", "Content-Type": "application/json",
                            "PayPal-Request-Id": f"edgefolio-capture-{order_id}"})
         if r.status_code not in (200, 201):
-            raise PayPalError(f"PayPal no cobró: {r.status_code} {r.text[:200]}")
+            raise PayPalError(f"PayPal did not capture: {r.status_code} {r.text[:200]}")
         cap = _capture_of(r.json())
         if cap is None:
-            raise PayPalError("PayPal no dijo qué cobró")
+            raise PayPalError("PayPal did not say what it captured")
         return cap
 
     def settled(self, order_id: str):
@@ -105,7 +105,7 @@ class PayPalREST:
         r = _send(httpx.get, f"{self.base}/v2/checkout/orders/{order_id}", timeout=self.timeout,
                   headers={"Authorization": f"Bearer {self._token()}"})
         if r.status_code != 200:
-            raise PayPalError(f"PayPal no dio el pedido: {r.status_code} {r.text[:200]}")
+            raise PayPalError(f"PayPal did not return the order: {r.status_code} {r.text[:200]}")
         return _capture_of(r.json())
 
 

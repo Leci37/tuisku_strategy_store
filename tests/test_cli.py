@@ -28,7 +28,7 @@ def test_restore_scripts_copies_them_once_without_touching_the_working_tree(app,
                           text=True).stdout == status, "ni la copia de trabajo ni el índice cambian"
     assert not (ROOT / "d_result").exists()
     again = runner.invoke(args=["edgefolio", "restore-scripts"])
-    assert again.exit_code == 0 and "ya tiene scripts" in again.output
+    assert again.exit_code == 0 and "already has scripts" in again.output
     first = sorted(target.glob("*.pine"))[0]
     first.write_text("cambiado")
     assert runner.invoke(args=["edgefolio", "restore-scripts", "--force"]).exit_code == 0

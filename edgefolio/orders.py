@@ -110,7 +110,7 @@ def create(shop, cart: dict, buyer: str, return_url: str, cancel_url: str, user_
         created = shop.paypal.create_order(q.total, shop.settings.currency, reference=f"edgefolio-{len(keys)}",
                                            return_url=return_url, cancel_url=cancel_url)
     except PayPalError as e:
-        log.warning("PayPal no creó el pedido | estrategias=%s total=%s moneda=%s | %s", len(keys), q.total,
+        log.warning("PayPal did not create the order | strategies=%s total=%s currency=%s | %s", len(keys), q.total,
                     shop.settings.currency, e)
         raise Refusal("errPayPal", 502, detail=str(e)) from e
     db.session.add(Order(paypal_id=created.id, user_id=user_id, items=keys,
@@ -119,9 +119,9 @@ def create(shop, cart: dict, buyer: str, return_url: str, cancel_url: str, user_
                          lines=q.lines(), buyer_hash=digest(buyer)))
     db.session.commit()
     # el código, nunca: sólo si se aplicó
-    log.info("Pedido creado | pedido=%s user_id=%s estrategias=%s lotes=%s pack=%s total=%s moneda=%s codigo=%s",
-             created.id, user_id or "-", len(keys), len(cart["bundles"]), "sí" if cart["pack"] else "no", q.total,
-             shop.settings.currency, "sí" if q.code_status == "applied" else "no")
+    log.info("Order created | order=%s user_id=%s strategies=%s bundles=%s pack=%s total=%s currency=%s code=%s",
+             created.id, user_id or "-", len(keys), len(cart["bundles"]), "yes" if cart["pack"] else "no", q.total,
+             shop.settings.currency, "yes" if q.code_status == "applied" else "no")
     return {"id": created.id, "approve_url": created.approve_url, **q.as_dict()}
 
 
@@ -134,7 +134,7 @@ def settled(shop, paypal_id: str):
     try:
         return shop.paypal.settled(paypal_id)
     except PayPalError as e:
-        log.warning("PayPal no dio el pedido | pedido=%s | %s", paypal_id, e)
+        log.warning("PayPal did not return the order | order=%s | %s", paypal_id, e)
         return None
 
 
@@ -155,39 +155,39 @@ def capture(shop, paypal_id: str, on_paid: Optional[Callable[[Order], None]] = N
         raise Refusal("errUnknownOrder", 404)
     if order.status == "PAID":
         # abrir otra vez la página de gracias (el historial, otro navegador): no se cobra otra vez
-        log.info("Cobro repetido: el pedido ya estaba pagado | pedido=%s", paypal_id)
+        log.info("Capture repeated: the order was already paid | order=%s", paypal_id)
         return order
     if order.user_id is not None and closed([order.user_id]):
         # La cuenta que lo pidió se borró mientras pagaba en PayPal: no se cobra (el dinero no se mueve y
         # PayPal deja caducar lo aprobado), y su pedido, que se queda sin correo, no vuelve a tenerlo.
-        log.info("Pedido sin cobrar: la cuenta que lo pidió se borró | pedido=%s user_id=%s", paypal_id, order.user_id)
+        log.info("Order not captured: the account that placed it was deleted | order=%s user_id=%s", paypal_id, order.user_id)
         raise Refusal("errAccountClosed", 409)
     gone = [k for k in order.items if k not in shop.catalogue.items] if order.status == "CREATED" else []
     if gone:
         # Una estrategia del pedido salió del catálogo mientras se pagaba en PayPal: no hay script que entregar, así
         # que no se cobra (lo aprobado caduca en PayPal). Hasta el 14-11-2026 se cobraba el total y no se entregaba.
-        log.warning("Pedido sin cobrar: estrategias que salieron del catálogo mientras se pagaba | pedido=%s faltan=%s "
-                    "de=%s", paypal_id, len(gone), len(order.items))
+        log.warning("Order not captured: strategies left the catalogue during payment | order=%s missing=%s "
+                    "of=%s", paypal_id, len(gone), len(order.items))
         raise Refusal("errStrategyGone", 409)
     try:
         cap = shop.paypal.capture(paypal_id)
     except PayPalError as e:
         cap = settled(shop, paypal_id)
         if cap is None:
-            log.warning("Cobro sin confirmar | pedido=%s | %s", paypal_id, e)
+            log.warning("Capture unconfirmed | order=%s | %s", paypal_id, e)
             raise Refusal("errPayPalCapture", 502, detail=str(e)) from e
-        log.info("Cobro que PayPal ya había hecho: se toma ese | pedido=%s estado=%s", paypal_id, cap.status)
+        log.info("Capture PayPal had already made: taken as is | order=%s status=%s", paypal_id, cap.status)
     right = cap.amount == Decimal(order.total) and cap.currency == order.currency
     if cap.status == "PENDING" and right:
         order.status, order.payer = "PENDING", cap.payer or ""
         db.session.commit()
-        log.info("Cobro pendiente en PayPal | pedido=%s", paypal_id)
+        log.info("Capture pending at PayPal | order=%s", paypal_id)
         raise Refusal("errPaymentPending", 402, paid=f"{cap.amount} {cap.currency} {cap.status}")
     if cap.status != "COMPLETED" or not right:
         order.status, order.payer = "FAILED", cap.payer or ""
         db.session.commit()
-        log.warning("Cobro que no cuadra: el pedido queda FAILED | pedido=%s estado=%s importe=%s", paypal_id,
-                    cap.status, "bien" if right else "distinto")
+        log.warning("Capture mismatch: the order is FAILED | order=%s status=%s amount=%s", paypal_id,
+                    cap.status, "ok" if right else "different")
         raise Refusal("errPayment", 402, paid=f"{cap.amount} {cap.currency} {cap.status}")
     # Una sola vez de CREATED a PAID, aunque lleguen dos cobros a la vez.
     paid = db.session.execute(update(Order).where(Order.paypal_id == paypal_id, Order.status != "PAID")
@@ -199,7 +199,7 @@ def capture(shop, paypal_id: str, on_paid: Optional[Callable[[Order], None]] = N
     db.session.refresh(order)
     if paid:
         # sólo el cobro que lo pasó a pagado: dos a la vez dan una línea
-        log.info("Pedido cobrado | pedido=%s user_id=%s estrategias=%s total=%s moneda=%s", paypal_id,
+        log.info("Order captured | order=%s user_id=%s strategies=%s total=%s currency=%s", paypal_id,
                  order.user_id or "-", len(order.items), order.total, order.currency)
     if paid and on_paid is not None:
         on_paid(order)
@@ -253,7 +253,7 @@ def issue_links(paypal_id: str, strategies_bought: Iterable, days: int) -> dict:
             new += 1
     db.session.commit()
     if new:
-        log.info("Enlaces de descarga | pedido=%s nuevos=%s", paypal_id, new)   # los tokens, nunca
+        log.info("Download links | order=%s new=%s", paypal_id, new)   # los tokens, nunca
     return existing
 
 
@@ -264,17 +264,17 @@ def masked(email: str) -> str:
 
 
 def link_access(order: Order, buyer_cookie: Optional[str], user_id: Optional[int], proven: Iterable[str]) -> str:
-    """Por qué se pueden ver los enlaces del recibo: ``"cookie"`` (el navegador que compró), ``"cuenta"`` (la cuenta
-    que lo pidió con la sesión abierta) o ``"correo"`` (una cuenta que demostró el correo de un pedido sin cuenta); o
-    ``""``, no se pueden ver."""
+    """Why the receipt's links can be seen: ``"cookie"`` (the browser that bought), ``"account"`` (the account that
+    placed it while signed in) or ``"email"`` (an account that proved the email of a guest order); or ``""``: they
+    cannot."""
     if buyer_cookie and order.buyer_hash and hmac.compare_digest(digest(buyer_cookie), order.buyer_hash):
         return "cookie"
     if user_id is None:
         return ""
     if order.user_id is not None:
-        return "cuenta" if order.user_id == user_id else ""
+        return "account" if order.user_id == user_id else ""
     emails = set(proven)
-    return "correo" if emails and {order.email, norm(order.payer)} & emails else ""
+    return "email" if emails and {order.email, norm(order.payer)} & emails else ""
 
 
 def may_see_links(order: Order, buyer_cookie: Optional[str], user_id: Optional[int], proven: Iterable[str]) -> bool:

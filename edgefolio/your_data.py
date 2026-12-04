@@ -93,9 +93,9 @@ def export(subject, out) -> None:
     # out.rows da None a la parte que no cabe en el zip: el núcleo la deja fuera y lo cuenta; cuál, sólo aquí
     left_out = [name for name, written in parts.items() if written is None]
     if left_out:
-        log.warning("Tus datos: partes de la tienda que no caben en el zip, fuera | user_id=%s partes=%s",
+        log.warning("Your data: shop parts that do not fit in the zip, left out | user_id=%s parts=%s",
                     subject.user_id, ",".join(left_out))
-    log.info("Tus datos: lo de la tienda, exportado | user_id=%s partes=%s fuera=%s", subject.user_id,
+    log.info("Your data: the shop's part exported | user_id=%s parts=%s left_out=%s", subject.user_id,
              len(parts) - len(left_out), len(left_out))
 
 
@@ -115,5 +115,5 @@ def erase(subject) -> None:
     # Las pruebas, lo último: hasta aquí dicen qué correos son suyos.
     proofs = EmailProof.query.filter_by(user_id=subject.user_id).delete(synchronize_session=False)
     # sin confirmar aún (lo confirma el núcleo, que dice «hecha»): cuántas filas, nunca de quién eran
-    log.info("Tus datos: lo de la tienda, borrado | user_id=%s pedidos_anonimos=%s gratis=%s favoritas=%s "
-             "novedades=%s buzones=%s pruebas=%s", subject.user_id, orders, claims, favourites, news, mailboxes, proofs)
+    log.info("Your data: the shop's part erased | user_id=%s orders_anonymised=%s free=%s favourites=%s "
+             "newsletter=%s mailboxes=%s proofs=%s", subject.user_id, orders, claims, favourites, news, mailboxes, proofs)

@@ -75,7 +75,7 @@ def publisher():
 
 def listed(names) -> str:
     names = list(names)
-    more = f" y {len(names) - SHOWN} más" if len(names) > SHOWN else ""
+    more = f" and {len(names) - SHOWN} more" if len(names) > SHOWN else ""
     return ", ".join(names[:SHOWN]) + more
 
 
@@ -99,7 +99,7 @@ def check_scripts(wanted: dict, scripts: Path, have: set) -> dict:
     ninguno. Sólo los nombres del manifiesto, que read_package ya ha comprobado que son los de las filas
     (sin separadores): nunca otro fichero de la carpeta."""
     if not Path(scripts).is_dir():
-        raise Refused([f"{scripts}: no es una carpeta"])
+        raise Refused([f"{scripts}: not a folder"])
     absent, different, copy = [], [], {}
     for name, digest in sorted(wanted.items()):
         src = Path(scripts) / name
@@ -111,10 +111,10 @@ def check_scripts(wanted: dict, scripts: Path, have: set) -> dict:
             copy[name] = src
     problems = []
     if absent:
-        problems.append(f"{len(absent)} scripts del manifiesto no están en {scripts}: {listed(absent)}")
+        problems.append(f"{len(absent)} manifest scripts are not in {scripts}: {listed(absent)}")
     if different:
-        problems.append(f"{len(different)} scripts de {scripts} no tienen el sha256 del manifiesto (¿son de otra "
-                        f"ejecución del generador?): {listed(different)}")
+        problems.append(f"{len(different)} scripts in {scripts} do not have the manifest's sha256 (from another "
+                        f"generator run?): {listed(different)}")
     if problems:
         raise Refused(problems)
     return copy
@@ -126,7 +126,7 @@ def stage_scripts(copy: dict, wanted: dict, target: Path, stage) -> int:
     for name, src in copy.items():
         data = src.read_bytes()
         if sha256_of(data) != wanted[name].lower():
-            raise Refused([f"{name}: cambió en {src.parent} mientras se importaba"])
+            raise Refused([f"{name}: changed in {src.parent} during the import"])
         stage.write(target / name, data)
     return len(copy)
 
@@ -179,9 +179,9 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
     miniaturas). Refused si algo no vale, sin haber escrito nada (o, si falla al renombrar, lo último, diciendo
     cuántos ficheros ya estaban en su sitio). Devuelve el resumen."""
     if scripts is not None and skip_scripts:
-        raise ValueError("scripts y skip_scripts no van juntos")
-    log.info("Importación empieza | paquete=%s scripts=%s prune=%s", Path(package).name,
-             "copiar" if scripts is not None else "saltar" if skip_scripts else "ya_están", "sí" if prune else "no")
+        raise ValueError("scripts and skip_scripts do not go together")
+    log.info("Import starts | package=%s scripts=%s prune=%s", Path(package).name,
+             "copy" if scripts is not None else "skip" if skip_scripts else "in_place", "yes" if prune else "no")
     pub = publisher()
     assets = Path(settings.static) / "assets"
     try:
@@ -198,16 +198,16 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
     # los que no están, y los que están con otro contenido: la tienda entregaría ese, el de antes
     outdated = sorted(name for name in wanted if name not in have and regular(target / name))
     absent = sorted(set(wanted) - have - set(outdated))
-    log.info("Importación: paquete comprobado | contrato=%s filas=%s scripts=%s faltan=%s distintos=%s",
+    log.info("Import: package checked | contract=%s rows=%s scripts=%s missing=%s outdated=%s",
              manifest["contract"], len(df), len(wanted), len(absent), len(outdated))
     copy = {}
     if scripts is not None:
         copy = check_scripts(wanted, Path(scripts), have)
     elif not skip_scripts and (absent or outdated):
-        raise Refused([f"{len(absent) + len(outdated)} de los {len(wanted)} scripts del paquete no están en {target} "
-                       f"con el sha256 del manifiesto ({len(absent)} no están y {len(outdated)} tienen otro "
-                       f"contenido): {listed(absent + outdated)}. Con --scripts <generador>/d_result/pine_TW_b se "
-                       "copian (o --skip-scripts para publicar sin ellos)"])
+        raise Refused([f"{len(absent) + len(outdated)} of the {len(wanted)} package scripts are not in {target} "
+                       f"with the manifest's sha256 ({len(absent)} missing and {len(outdated)} with other "
+                       f"content): {listed(absent + outdated)}. --scripts <generator>/d_result/pine_TW_b copies "
+                       "them (or --skip-scripts publishes without them)"])
 
     found, counted = levels.collect(scripts_of(checked[1], wanted, copy, target, have))
     # con --skip-scripts y ningún script comprobado no se sabe nada de los niveles: un fichero vacío borraría los
@@ -228,21 +228,21 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
         expected = isinstance(e, (Refused, pub.ContractError))
         if not expected:
             # lo que no se esperaba, con su traza: el comando sólo enseña el tipo y el mensaje
-            log.exception("Importación fallida | escritos=%s", stage.done)
+            log.exception("Import failed | written=%s", stage.done)
         problems = e.problems if expected else [f"{type(e).__name__}: {e}"]
         if stage.done:
-            problems.append(f"falló a medias: {stage.done} ficheros (los scripts y los niveles primero, luego "
-                            "static/assets, el catálogo y release.json, por ese orden) ya estaban en su sitio; los "
-                            "demás no se han tocado. Vuelve a importar el paquete")
+            problems.append(f"failed halfway: {stage.done} files (the scripts and levels first, then static/assets, the "
+                            "catalogue and release.json, in that order) were already in place; the rest were not "
+                            "touched. Import the package again")
         else:
-            problems.append("no se ha escrito nada: ni un script, ni static/assets, ni el catálogo")
+            problems.append("nothing was written: no script, no static/assets, no catalogue")
         raise Refused(problems) from e
     finally:
         stage.discard()
         # lo que ya está en su sitio puede ser un gráfico nuevo con el nombre de uno de antes, aunque algo fallara
         thumbs = clear_thumbs(settings.thumbs_dir) if stage.done else 0
     done = catalogue.attrs["published"]
-    log.info("Catálogo importado | contrato=%s estrategias=%s ficheros=%s scripts=%s miniaturas_borradas=%s commit=%s",
+    log.info("Catalogue imported | contract=%s strategies=%s files=%s scripts=%s thumbs_deleted=%s commit=%s",
              manifest["contract"], done["rows"], done["copied"], copied_scripts, thumbs,
              str(manifest["generator"].get("commit") or "")[:12] or "-")
     return {

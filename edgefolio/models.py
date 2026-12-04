@@ -14,7 +14,7 @@ from zlecitool_core.db import db, utcnow
 
 
 class Order(db.Model):
-    """Un pedido de PayPal: lo que se compró, el total que calculó el servidor y cómo acabó."""
+    """A PayPal order: what was bought, the total the server worked out and how it ended."""
 
     __tablename__ = "edgefolio_order"
 
@@ -36,7 +36,7 @@ class Order(db.Model):
 
 
 class Download(db.Model):
-    """Un enlace de descarga de una estrategia de un pedido pagado (y los que lo renuevan)."""
+    """A download link for one strategy of a paid order (and the ones that renew it)."""
 
     __tablename__ = "edgefolio_download"
 
@@ -50,7 +50,7 @@ class Download(db.Model):
 
 
 class FreeClaim(db.Model):
-    """Una estrategia gratis mandada a un correo: el enlace va en el correo, nunca en la respuesta."""
+    """A free strategy sent to an email: the link goes in the mail, never in the response."""
 
     __tablename__ = "edgefolio_free_claim"
 
@@ -72,7 +72,7 @@ class FreeClaim(db.Model):
 
 
 class Subscriber(db.Model):
-    """Quien pidió las novedades: sólo cuenta cuando lo confirma desde el correo (doble opt-in)."""
+    """Someone who asked for the newsletter: it only counts once confirmed from the mail (double opt-in)."""
 
     __tablename__ = "edgefolio_subscriber"
 
@@ -86,7 +86,7 @@ class Subscriber(db.Model):
 
 
 class Favourite(db.Model):
-    """Las favoritas de una cuenta, con sus avisos (versión nueva, bajada de precio, en un lote)."""
+    """An account's favourites, with their alerts (new version, price drop, in a bundle)."""
 
     __tablename__ = "edgefolio_favourite"
 
@@ -101,7 +101,7 @@ class Favourite(db.Model):
 
 
 class AlertState(db.Model):
-    """Cómo era cada estrategia en la última vuelta de los avisos: un cambio se avisa una vez."""
+    """Each strategy as it was at the last alerts run: a change is alerted once."""
 
     __tablename__ = "edgefolio_alert_state"
 
@@ -113,9 +113,9 @@ class AlertState(db.Model):
 
 
 class TaskDone(db.Model):
-    """Cada vez del reloj del núcleo que una tarea de la tienda ya hizo (``"schedule"`` de tool.json: fx_update,
-    send_alerts). Una vez puede repetirse (un proceso que muere al acabar, ``flask zt task run``): la repetición la
-    encuentra aquí y no hace nada. Se apunta en la misma transacción que lo que la tarea cambia."""
+    """Each run of the core's clock that a shop task already did (``"schedule"`` in tool.json: fx_update,
+    send_alerts, purge). A run can repeat (a process that dies as it ends, ``flask zt task run``): the repeat finds
+    it here and does nothing. It is written in the same transaction as what the task changes."""
 
     __tablename__ = "edgefolio_task_done"
 
@@ -130,11 +130,10 @@ class TaskDone(db.Model):
 
 
 class EmailProof(db.Model):
-    """Que una cuenta ha demostrado que un correo es suyo: abrió el enlace que se le mandó y lo confirmó.
+    """That an account has proven an email is its own: it opened the link it was sent and confirmed it.
 
-    Hasta entonces la fila espera con el hash de ese enlace (``verified_at`` vacío). Una cuenta ve los
-    pedidos y las descargas gratis hechos sin cuenta con un correo sólo cuando ese correo está aquí,
-    confirmado, y es suyo.
+    Until then the row waits with that link's hash (``verified_at`` empty). An account sees the guest
+    orders and free downloads made with an email only when that email is here, confirmed, and its own.
     """
 
     __tablename__ = "edgefolio_email_proof"
@@ -150,9 +149,9 @@ class EmailProof(db.Model):
 
 
 class Mailbox(db.Model):
-    """Una fila por dirección a la que la tienda escribe. No guarda más que cuándo: sirve para que lo que
-    se cuenta por dirección (las descargas gratis de un día) se cuente y se apunte de una vez, también
-    con varias peticiones a la vez y varios procesos (se bloquea su fila, en SQLite y en Postgres)."""
+    """One row per address the shop writes to. It keeps nothing but when: so that what is counted per
+    address (a day's free downloads) is counted and written at once, also with concurrent requests and
+    several processes (its row is locked, in SQLite and in Postgres)."""
 
     __tablename__ = "edgefolio_mailbox"
 

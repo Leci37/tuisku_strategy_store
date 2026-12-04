@@ -36,15 +36,15 @@ SCRIPTS_COMMIT = "c3fa796"
 SCRIPTS_PATH = "d_result/pine_TW_b"
 # Lo que dice el import de las filas que no publica, por regla (las de catalogue/publish.py, LEFT_OUT)
 LEFT_OUT_SAYS = {
-    "intraday_stocks": "{n} estrategias intradía de acciones fuera (LIST_INTRADAY_STOCKS=1 las publica): el plan "
-                       "gratis de TradingView enseña otros datos intradía de las acciones (sólo Cboe BZX), así que "
-                       "allí operan distinto que en su backtest. catalogue/release.json dice cuáles",
+    "intraday_stocks": "{n} intraday stock strategies left out (LIST_INTRADAY_STOCKS=1 publishes them): "
+                       "TradingView's free plan shows other intraday stock data (Cboe BZX only), so they trade "
+                       "differently there than in their backtest. catalogue/release.json says which",
 }
 SINCE_RELEASE_SAYS = {
-    "copied": "catalogue/since_release.csv: el resultado de cada estrategia desde su publicación, del paquete",
-    "removed": "catalogue/since_release.csv borrado: era de un catálogo de antes y el paquete no trae uno",
-    "stale": "catalogue/since_release.csv es de un catálogo de antes y el paquete no trae uno: se queda (--prune lo "
-             "borra)",
+    "copied": "catalogue/since_release.csv: each strategy's result since its release, from the package",
+    "removed": "catalogue/since_release.csv deleted: it was from an older catalogue and the package has none",
+    "stale": "catalogue/since_release.csv is from an older catalogue and the package has none: kept (--prune "
+             "deletes it)",
 }
 
 
@@ -89,66 +89,66 @@ def register(bp):
     @bp.cli.command("import")
     @click.argument("package", type=click.Path(exists=True, file_okay=False, path_type=Path))
     @click.option("--scripts", type=click.Path(exists=True, file_okay=False, path_type=Path),
-                  help="La carpeta de los scripts completos (el d_result/pine_TW_b del generador): se copian los "
-                       "del manifiesto, comprobado su sha256.")
-    @click.option("--skip-scripts", is_flag=True, help="Publicar aunque falten scripts en STRATEGIES_DIR (dice cuántos).")
-    @click.option("--prune", is_flag=True, help="Borrar los gráficos y vistas previas que ya no usa ninguna fila, y un "
-                                                "catalogue/since_release.csv de antes si el paquete no trae uno.")
+                  help="The folder of the full scripts (the generator's d_result/pine_TW_b): the manifest's are copied, "
+                       "their sha256 checked.")
+    @click.option("--skip-scripts", is_flag=True, help="Publish even if scripts are missing from STRATEGIES_DIR (says how many).")
+    @click.option("--prune", is_flag=True, help="Delete the charts and previews no row uses any more, and an old "
+                                                "catalogue/since_release.csv if the package has none.")
     def import_package(package, scripts, skip_scripts, prune):
-        """Publica un paquete del generador (su d_result/package/), comprobado entero antes de escribir nada."""
+        """Publish a generator package (its d_result/package/), checked in full before anything is written."""
         from . import levels, release
         if scripts and skip_scripts:
-            raise click.UsageError("--scripts o --skip-scripts, no los dos")
+            raise click.UsageError("--scripts or --skip-scripts, not both")
         try:
             done = release.import_package(package, shop().settings, scripts=scripts, skip_scripts=skip_scripts,
                                           prune=prune)
         except release.Refused as e:
-            log.warning("Importación rechazada | paquete=%s problemas=%s", Path(package).name, len(e.problems))
-            raise click.ClickException(f"no se importa {package}:\n" + "\n".join(f"  - {p}" for p in e.problems))
+            log.warning("Import refused | package=%s problems=%s", Path(package).name, len(e.problems))
+            raise click.ClickException(f"{package} not imported:\n" + "\n".join(f"  - {p}" for p in e.problems))
         except ModuleNotFoundError as e:
             # publish.py usa pandas, que sólo está en requirements-dev.txt: se importa donde se desarrolla y se
             # despliega lo que deja (el catálogo y static/assets van en el repo; los scripts, a STRATEGIES_DIR)
             if e.name != "pandas":
                 raise
-            raise click.ClickException("el import necesita pandas, que sólo trae requirements-dev.txt: impórtalo "
-                                       "en la máquina de desarrollo (pip install -r requirements-dev.txt) y "
-                                       "despliega lo que deja") from e
-        click.echo(f"{done['rows']} estrategias del contrato {done['contract']}, de la ejecución del generador del "
-                   f"{done['created']} (commit {done['commit'][:12] or 'desconocido'})")
+            raise click.ClickException("import needs pandas, which only requirements-dev.txt installs: import on the "
+                                       "development machine (pip install -r requirements-dev.txt) and deploy "
+                                       "what it leaves") from e
+        click.echo(f"{done['rows']} strategies of contract {done['contract']}, from the generator run of "
+                   f"{done['created']} (commit {done['commit'][:12] or 'unknown'})")
         for rule, n in done["left_out"].items():
             click.echo(LEFT_OUT_SAYS[rule].format(n=n))
-        click.echo(f"elegidas entre {done['tried']} estrategias probadas (la tienda lo dice en el aviso de sobreajuste)"
-                   if done["tried"] else "el paquete no dice entre cuántas estrategias probadas se eligieron: la tienda "
-                                         "no lo dice")
+        click.echo(f"chosen from {done['tried']} strategies tried (the shop says so in the overfitting notice)"
+                   if done["tried"] else "the package does not say how many strategies were tried: the shop does not "
+                                         "say it")
         if done["since_release"]:
             click.echo(SINCE_RELEASE_SAYS[done["since_release"]])
-        click.echo(f"{done['files']} ficheros copiados a static/assets ({done['cut']} vistas previas cortadas, "
-                   f"{done['pruned']} sin usar borrados); {done['scripts']} scripts copiados; "
-                   f"{done['thumbs']} miniaturas borradas")
-        click.echo("catalogue/levels.json se queda como estaba: con --skip-scripts no hay ningún script comprobado"
+        click.echo(f"{done['files']} files copied to static/assets ({done['cut']} previews cut, "
+                   f"{done['pruned']} unused deleted); {done['scripts']} scripts copied; "
+                   f"{done['thumbs']} thumbnails deleted")
+        click.echo("catalogue/levels.json left as it was: with --skip-scripts no script was checked"
                    if done.get("levels_kept") else levels.summary(done["levels"], done["rows"]))
         if done["kept"]:
-            click.echo(f"{len(done['kept'])} logos del paquete son distintos de los de la tienda y se han dejado los de "
-                       "la tienda (para tomar el del generador, bórralo de static/assets/icons y vuelve a importar): "
+            click.echo(f"{len(done['kept'])} package logos differ from the shop's and the shop's were kept (to take the "
+                       "generator's, delete it from static/assets/icons and import again): "
                        f"{release.listed(done['kept'])}")
         if done["bundles_out"]:
-            click.echo(f"{len(done['bundles_out'])} lotes de catalogue/bundles.json nombran estrategias que el "
-                       "catálogo ya no trae y la tienda los dejará fuera enteros: cámbialos o quítalos: "
+            click.echo(f"{len(done['bundles_out'])} bundles of catalogue/bundles.json name strategies the catalogue no "
+                       "longer has, and the shop will leave them out whole: change or remove them: "
                        f"{release.listed(done['bundles_out'])}")
         if skip_scripts:
-            click.echo(f"{done['scripts_missing']} scripts del paquete no están en STRATEGIES_DIR: esas estrategias "
-                       "no se pueden entregar hasta que estén")
+            click.echo(f"{done['scripts_missing']} package scripts are not in STRATEGIES_DIR: those strategies "
+                       "cannot be delivered until they are")
             if done["scripts_outdated"]:
-                click.echo(f"{done['scripts_outdated']} scripts de STRATEGIES_DIR no son los del paquete (otro "
-                           "sha256): esas estrategias se entregan en su versión de antes hasta que se copien "
+                click.echo(f"{done['scripts_outdated']} scripts in STRATEGIES_DIR are not the package's (another "
+                           "sha256): those strategies are delivered in their old version until copied "
                            "(--scripts)")
         # la tienda lee el catálogo al arrancar (shop.load_catalogue): la que está en marcha sigue con el de antes
-        click.echo("reinicia la tienda para que sirva este catálogo")
+        click.echo("restart the shop so it serves this catalogue")
 
     @bp.cli.command("levels")
     def publish_levels():
-        """Los niveles de cada script del catálogo publicado (de STRATEGIES_DIR) a catalogue/levels.json, para que el
-        árbol del visitante diga comprar, vender o esperar: lo que hace la importación con --scripts."""
+        """The levels of each published strategy's script (from STRATEGIES_DIR) to catalogue/levels.json, so the
+        visitor's tree says buy, sell or wait: what the import does with --scripts."""
         from . import levels
         s = shop()
         folder = Path(s.settings.strategies_dir)
@@ -160,46 +160,46 @@ def register(bp):
         found, counted = levels.collect((strategy.id, script(strategy)) for strategy in s.catalogue)
         if not found:
             # p. ej. con las copias de prueba de otra máquina: un fichero vacío borraría los niveles de verdad
-            raise click.ClickException(levels.summary(counted, len(s.catalogue)) + f". Ningún script de {folder} es el "
-                                       f"de su estrategia: {levels.FILE} no se toca")
+            raise click.ClickException(levels.summary(counted, len(s.catalogue)) + f". No script in {folder} is its "
+                                       f"strategy's: {levels.FILE} left untouched")
         levels.write(s.settings.levels, found)
-        log.info("Niveles publicados | estrategias=%s de=%s", len(found), len(s.catalogue))
+        log.info("Levels published | strategies=%s of=%s", len(found), len(s.catalogue))
         click.echo(levels.summary(counted, len(s.catalogue)))
         # la tienda lee el catálogo, y con él los niveles, al arrancar (shop.load_catalogue)
-        click.echo("reinicia la tienda para que sirva estos niveles")
+        click.echo("restart the shop so it serves these levels")
 
     @bp.cli.command("restore-scripts")
-    @click.option("--force", is_flag=True, help="Copiarlos aunque la carpeta ya tenga scripts.")
-    @click.option("--commit", default=SCRIPTS_COMMIT, show_default=True, help="El commit que los tiene.")
+    @click.option("--force", is_flag=True, help="Copy them even if the folder already has scripts.")
+    @click.option("--commit", default=SCRIPTS_COMMIT, show_default=True, help="The commit that has them.")
     def restore_scripts(force, commit):
-        """Los scripts de pago, de la historia del repo a la carpeta privada."""
+        """The paid scripts, from the repo's history to the private folder."""
         target = shop().settings.strategies_dir
         n = restore(target, commit=commit, force=force)
         if n < 0:
-            log.info("Scripts de pago: la carpeta ya los tiene, no se tocan (--force los copia)")
-            click.echo(f"{target} ya tiene scripts: no se toca (--force para copiarlos otra vez)")
+            log.info("Paid scripts: the folder already has them, left as they are (--force copies them)")
+            click.echo(f"{target} already has scripts: left untouched (--force copies them again)")
             return
         if n == 0:
-            raise click.ClickException(f"{commit}:{SCRIPTS_PATH} no tiene ningún .pine")
-        log.info("Scripts de pago restaurados | n=%s commit=%s", n, commit)
-        click.echo(f"{n} scripts en {target}")
+            raise click.ClickException(f"{commit}:{SCRIPTS_PATH} has no .pine")
+        log.info("Paid scripts restored | n=%s commit=%s", n, commit)
+        click.echo(f"{n} scripts in {target}")
 
     @bp.cli.command("fx-update")
     def fx_update():
-        """Los cambios del día del BCE, para los precios «≈» en la moneda de quien mira (el reloj del núcleo los trae
-        cada día laborable: la tarea fx_update)."""
+        """Today's ECB rates, for the «≈» prices in the viewer's currency (the core's clock fetches them every
+        weekday: the fx_update task)."""
         from . import fx
         out = shop().settings.fx_today
         try:
             data = fx.update(out)
         except fx.FAILURES as e:
-            raise click.ClickException(f"sin cambios nuevos ({out.name} sigue como estaba): {e}") from e
-        click.echo(f"{out}: {len(data['rates'])} cambios del {data['date']}")
+            raise click.ClickException(f"no new rates ({out.name} left as it was): {e}") from e
+        click.echo(f"{out}: {len(data['rates'])} rates of {data['date']}")
 
     @bp.cli.command("send-alerts")
     def send_alerts():
-        """Los avisos de las favoritas (el reloj del núcleo los manda cada día: la tarea send_alerts; la primera vez
-        sólo apunta cómo está el catálogo)."""
+        """The favourite alerts (the core's clock sends them daily: the send_alerts task; the first run only records
+        the catalogue's state)."""
         from zlecitool_core.mail import send
 
         from . import alerts
@@ -209,19 +209,19 @@ def register(bp):
             try:
                 return public_link(endpoint, **values)
             except RuntimeError as e:
-                raise click.ClickException(f"{e} (en desarrollo, ZLECITOOL_INSECURE_COOKIES=1 da los de "
-                                           "http://localhost:<PORT>)") from e
+                raise click.ClickException(f"{e} (in development, ZLECITOOL_INSECURE_COOKIES=1 gives "
+                                           "http://localhost:<PORT> ones)") from e
 
         result = alerts.run(shop(), link, send)
         if result["first_run"]:
-            click.echo("primera vez: apuntado cómo está el catálogo; los avisos salen desde la próxima")
+            click.echo("first run: the catalogue's state is recorded; alerts go out from the next run")
         else:
-            click.echo(f"{result['changes']} estrategias cambiaron; {result['emails']} correos; "
-                       f"{result['unconfirmed']} cuentas sin el correo confirmado")
+            click.echo(f"{result['changes']} strategies changed; {result['emails']} mails; "
+                       f"{result['unconfirmed']} accounts without a confirmed email")
 
     @bp.cli.command("subscribers")
     def list_subscribers():
-        """Las direcciones que confirmaron las novedades, en CSV (la única lista a la que se puede escribir)."""
+        """The addresses that confirmed the newsletter, as CSV (the only list that may be mailed)."""
         from zlecitool_core.http import external_url
         from .free import news_token, subscribers
         out = csv.writer(sys.stdout)
@@ -234,4 +234,4 @@ def register(bp):
             out.writerow([row["email"], row["lang"], row["source"], row["consent_at"].isoformat(),
                           row["confirmed_at"].isoformat(), unsub])
         # saca correos de personas: que quede su rastro (cuántos, nunca cuáles)
-        log.info("Lista de las novedades sacada | direcciones=%s", len(rows))
+        log.info("Newsletter list exported | addresses=%s", len(rows))

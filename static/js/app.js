@@ -106,10 +106,10 @@ export class App extends Component {
     api('/api/config').then(cfg => this.setState({ cfg })).catch(e => this.fail(e));
     api('/api/bundles').then(bundleDefs => this.setState(st => ({ bundleDefs, ...withoutOverlap(st, bundleDefs) }))).catch(e => this.fail(e));
     api('/api/fx').then(fx => this.setState({ fx }))
-      .catch(e => log.warn('Cambios de moneda sin cargar: los precios, en dólares', { estado: e && e.status }));
+      .catch(e => log.warn('FX rates not loaded: prices in dollars', { status: e && e.status }));
     api(this.inLang('/api/strategies?paid=1&sort=hot&size=12')).then(d => { this.keep(d.rows); this.setState({ tape: d.rows }); }).catch(e => this.fail(e));
     if (this.props.signedIn) api('/api/me').then(me => { this.setState({ me }); if (me.email) this.afterSignIn(); }).catch(e => {
-      log.warn('Cuenta sin cargar: la página sigue como sin cuenta', { estado: e && e.status });
+      log.warn('Account not loaded: the page goes on as a guest', { status: e && e.status });
       this.setState({ me: { email: null } });
     });
 
@@ -296,9 +296,9 @@ export class App extends Component {
   // un 5xx, info (el servidor ya lo apuntó); un rechazo con su clave, nada (lo apunta el servidor).
   fail(e) {
     const st = e && e.status;
-    if (e && e.network) log.info('Sin respuesta del servidor (la red)');
-    else if (!st) log.error('Fallo de la página', e instanceof Error ? e : undefined);
-    else if (st >= 500) log.info('El servidor falló', { estado: st });
+    if (e && e.network) log.info('No answer from the server (network)');
+    else if (!st) log.error('Page failure', e instanceof Error ? e : undefined);
+    else if (st >= 500) log.info('The server failed', { status: st });
     const own = e && e.key && this.state.dict && this.state.dict[e.key] ? e.key : '';
     const key = own || (e && e.network ? 'errShopNetwork' : !st ? 'errLater' : st === 402 ? 'errPayment' : st === 404 || st === 410 ? 'errLinkNotFound'
       : st === 429 ? 'errTooMany' : st >= 500 ? 'errLater' : 'errRequest');
@@ -348,7 +348,7 @@ export class App extends Component {
     }).catch(e => {
       if (e.status !== 404) { this.fail(e); return; }
       // gone from the catalogue: drop it from what the browser remembers
-      log.info('Estrategia que ya no está: olvidada en este navegador', { estrategia: id });
+      log.info('Strategy no longer listed: forgotten in this browser', { strategy: id });
       const drop = arr => arr.filter(x => x !== id);
       this.setState(st => ({ cart: drop(st.cart), packIds: drop(st.packIds), compare: drop(st.compare), favs: drop(st.favs),
         freeFor: st.freeFor === id ? '' : st.freeFor }));
@@ -393,7 +393,7 @@ export class App extends Component {
   fetchPreview(url) {
     this.asked.add(url);
     // la respuesta de un fallo también se lee: Chromium no da por acabada una no-store que nadie lee (núcleo 0.28)
-    const failed = estado => { log.warn('Vista previa del script sin cargar', { estado }); return ''; };
+    const failed = status => { log.warn('Script preview not loaded', { status }); return ''; };
     fetch(url).then(r => (r.ok ? r.text() : r.text().then(() => failed(r.status)))).catch(() => failed(0))
       .then(text => this.setState(st => ({ pine: { ...st.pine, [url]: text } })));
   }
@@ -487,7 +487,7 @@ export class App extends Component {
       // otro rechazo (una estrategia dos veces, un pack que no vale) se enseña, nunca se repite.
       const d = e.detail || {}, gone = d.error === 'errUnknownItems' || d.error === 'errUnknownBundles' ? d.items || d.bundles || [] : [];
       if (e.status === 400 && gone.length) {
-        log.warn('Carrito: fuera lo que el servidor ya no vende', { n: gone.length });
+        log.warn('Cart: dropped what the server no longer sells', { n: gone.length });
         this.setState(st => ({ cart: st.cart.filter(x => !gone.includes(x)), bundles: st.bundles.filter(x => !gone.includes(x)), packIds: st.packIds.filter(x => !gone.includes(x)) }));
       } else if (!this.dropOwned(e)) this.fail(e);
     });
@@ -499,7 +499,7 @@ export class App extends Component {
   dropOwned(e) {
     const d = (e && e.detail) || {}, own = Array.isArray(d.items) ? d.items : [];
     if (e.status !== 409 || d.error !== 'errAlreadyOwned' || !own.length) return false;
-    log.info('Carrito: fuera lo que ya es de la cuenta', { n: own.length });
+    log.info('Cart: dropped what the account already owns', { n: own.length });
     this.setState(st => ({ cart: st.cart.filter(x => !own.includes(x)), error: '', notice: 'cartUpdated' }));
     // lo que la página sabía de la cuenta era de antes (una compra en otra pestaña): otra vez, para que sus fichas digan
     // «Ya es tuya»
@@ -526,7 +526,7 @@ export class App extends Component {
     if (this.paying || (!body.items.length && !body.bundles.length && !body.pack.length)) return;
     this.paying = true;
     this.setState({ paying: true });
-    post('/api/orders', body).then(o => { log.info('Pedido hecho: a PayPal', { pedido: o.id }); window.location.assign(o.approve_url); })
+    post('/api/orders', body).then(o => { log.info('Order placed: to PayPal', { order: o.id }); window.location.assign(o.approve_url); })
       .catch(e => { this.paying = false; this.setState({ paying: false }); if (!this.dropOwned(e)) this.fail(e); });
   }
 
@@ -537,7 +537,7 @@ export class App extends Component {
   capture(token) {
     if (!token) { this.go({ page: 'shop' }, { replace: true }); return; }
     post('/api/orders/' + encodeURIComponent(token) + '/capture').then(rc => {
-      log.info('Recibo', { pedido: rc.order_id, pagado_ahora: !!rc.paid_now, enlaces: (rc.downloads || []).length });
+      log.info('Receipt', { order: rc.order_id, paid_now: !!rc.paid_now, links: (rc.downloads || []).length });
       this.keep(rc.downloads);
       const first = (rc.downloads || [])[0];
       // another browser than the one that paid gets no links (they are in My strategies): the
@@ -551,7 +551,7 @@ export class App extends Component {
       // se queda con su pedido (/thanks?token=…), para que recargar lo vuelva a preguntar, y el aviso pide no pagar
       // otra vez. Hasta el 14-11-2026 volvía a la tienda sin el pedido, con «No se te ha cobrado nada».
       if (e && (e.network || e.key === 'errPayPalCapture' || e.key === 'errPaymentPending')) {
-        log.warn('Cobro sin confirmar: la dirección se queda con su pedido', { clave: e.key || 'red' });
+        log.warn('Capture unconfirmed: the address keeps its order', { key: e.key || 'network' });
         this.setState({ page: 'shop', tip: '' });
       } else this.go({ page: 'shop' }, { replace: true });
     });
@@ -591,7 +591,7 @@ export class App extends Component {
     if (((s.mine && s.mine.emails) || []).includes(email.toLowerCase())) { this.setState({ proofErr: '', error: '', notice: 'proofProven' }); return; }
     this.proofBusy = true;
     post('/api/mine/proofs', { email }).then(() => {
-      log.info('Prueba de correo pedida');   // sin el correo
+      log.info('Email proof requested');   // sin el correo
       this.setState({ proofSent: true, proofExpired: false, proofErr: '' });
     })
       .catch(e => {
@@ -607,7 +607,7 @@ export class App extends Component {
   peekProof(token) {
     post('/api/mine/proofs/peek', { token }).then(r => {
       if (!r.email) {
-        log.info('Enlace de prueba del correo que ya no vale');
+        log.info('Email proof link no longer valid');
         this.setState({ proofExpired: true, proofToken: '', proofAs: '' }); dropParams('proof'); return;
       }
       this.setState({ proofToken: token, proofAs: r.email, proofExpired: false });
@@ -619,7 +619,7 @@ export class App extends Component {
     if (!token || this.proofBusy) return;
     this.proofBusy = true;
     post('/api/mine/proofs/confirm', { token }).then(() => {
-      log.info('Correo demostrado');
+      log.info('Email proven');
       dropParams('proof');
       this.mineChanged();
       this.setState({ proofToken: '', proofAs: '', proofSent: false, proofExpired: false, mine: null });
@@ -641,7 +641,7 @@ export class App extends Component {
       .then(() => null, e => (e.status === 404 ? null : { id, e }))))
       .then(res => {
         const failed = res.filter(Boolean), left = failed.map(x => x.id);
-        if (favs.length) log.info('Favoritas de este navegador, a la cuenta', { n: favs.length - left.length, sin_guardar: left.length });
+        if (favs.length) log.info("This browser's favourites, to the account", { n: favs.length - left.length, unsaved: left.length });
         if (left.length) {
           const keep = {};
           left.forEach(id => { if (alerts[id]) keep[id] = alerts[id]; });
@@ -683,7 +683,7 @@ export class App extends Component {
 
   renew(id) {
     post('/api/mine/renew', { id }).then(entry => {
-      log.info('Enlace renovado', { estrategia: id });
+      log.info('Link renewed', { strategy: id });
       this.setState(st => ({ mine: { ...st.mine, items: st.mine.items.map(x => (x.id === id ? entry : x)) } }));
     }).catch(e => this.fail(e));
   }
@@ -701,12 +701,12 @@ export class App extends Component {
     if (!signedIn) return;
     const last = this.ticket('fav:' + id), url = '/api/favourites/' + encodeURIComponent(id);
     (on ? api(url, { method: 'PUT', body: { alerts: alerts || {} } }) : api(url, { method: 'DELETE' })).then(() => {
-      log.info(on ? 'Favorita guardada en la cuenta' : 'Favorita quitada de la cuenta', { estrategia: id });
+      log.info(on ? 'Favourite saved to the account' : 'Favourite removed from the account', { strategy: id });
       if (last()) saved.delete(id);
       else if (saved.has(id)) saved.set(id, { ...saved.get(id), on, alerts });
     }, e => {
       const was = last() && saved.get(id);
-      log.warn('Favorita sin guardar en la cuenta', { estrategia: id, estado: e && e.status, vuelve: !!was });
+      log.warn('Favourite not saved to the account', { strategy: id, status: e && e.status, reverted: !!was });
       if (was) {
         saved.delete(id);
         this.setState(st => {
@@ -750,7 +750,7 @@ export class App extends Component {
     this.freeBusy = true;
     post('/api/free', { id: s.freeFor, email, news: s.freeNews })
       .then(() => {
-        log.info('Gratis pedida', { estrategia: s.freeFor });   // sin el correo
+        log.info('Free strategy requested', { strategy: s.freeFor });   // sin el correo
         this.mineChanged(); this.setState({ freeSent: true, freeErr: '', mine: null });
       })
       .catch(e => {

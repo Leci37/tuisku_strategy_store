@@ -105,7 +105,7 @@ class Shop:
             self.texts = Texts()
         self.limits = {"proof": RateLimit(PROOF_LIMIT, PROOF_WINDOW), "free": RateLimit(FREE_LIMIT, FREE_WINDOW),
                        "code": RateLimit(CODE_LIMIT, CODE_WINDOW), "proof_to": RateLimit(PROOF_TO_LIMIT, PROOF_TO_WINDOW)}
-        log.info("Tienda en marcha | paypal=%s estrategias=%s lotes=%s", self.settings.paypal_mode, len(self.catalogue),
+        log.info("Shop started | paypal=%s strategies=%s bundles=%s", self.settings.paypal_mode, len(self.catalogue),
                  len(self.catalogue.bundles))
 
 

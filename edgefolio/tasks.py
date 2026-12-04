@@ -31,7 +31,7 @@ def done(run) -> bool:
     """Si esta vez (``run.key``) ya se hizo: una repetición no hace nada (y lo dice: el núcleo sólo dice «bien»)."""
     if db.session.get(TaskDone, run.key) is None:
         return False
-    log.info("Tarea ya hecha: nada que hacer | tarea=%s vez=%s", run.name, run.key)
+    log.info("Task already done: nothing to do | task=%s run=%s", run.name, run.key)
     return True
 
 
@@ -47,7 +47,7 @@ def public_link(endpoint: str, **values) -> str:
     lo que tenía que salir sale al día siguiente, con ella puesta."""
     url = external_url(endpoint, trusted_host_ok=False, **values)
     if url is None:
-        raise RuntimeError("falta ZLECITOOL_PUBLIC_URL: los avisos llevan enlaces a la tienda")
+        raise RuntimeError("ZLECITOOL_PUBLIC_URL missing: the alerts carry links to the shop")
     return url
 
 
@@ -62,7 +62,7 @@ def fx_update(run) -> None:
         data = fx.update(out)   # lo que trajo (o que el BCE falló), en el log
     except fx.FAILURES as e:
         # la vez queda «falló» y avisa; fx.json sigue con los de antes, y la próxima vez lo intenta otra vez
-        raise RuntimeError(f"sin cambios nuevos ({out.name} sigue como estaba): {e}") from e
+        raise RuntimeError(f"No new ECB rates ({out.name} left as it was): {e}") from e
     note(run, {"date": data["date"], "rates": len(data["rates"])})
     db.session.commit()   # el log ya lo dijo fx.update
 
@@ -84,5 +84,5 @@ def purge(run) -> None:
     gone = free.purge(run.scheduled_for.replace(tzinfo=None))
     note(run, gone)
     db.session.commit()
-    log.info("Limpieza de lo que ya no se guarda | altas_sin_confirmar=%s gratis=%s buzones=%s", gone["unconfirmed"],
+    log.info("Purge of what is no longer kept | unconfirmed=%s free=%s mailboxes=%s", gone["unconfirmed"],
              gone["claims"], gone["mailboxes"])

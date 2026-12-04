@@ -26,7 +26,6 @@ from .web import Refusal
 log = logging.getLogger(__name__)
 
 MAX_TOKENS = 100
-KINDS = {"paid": "pago", "free": "gratis"}
 
 
 def find_link(token: str):
@@ -60,7 +59,7 @@ def checked(shop, token: str):
     path = settings.strategies_dir / strategy.private_file
     if not path.is_file():
         # lo vendido no se puede entregar: falta en el servidor (restore-scripts, o import --scripts)
-        log.warning("Script de pago que no está en STRATEGIES_DIR | estrategia=%s", strategy.id)
+        log.warning("Paid script missing from STRATEGIES_DIR | strategy=%s", strategy.id)
         raise Refusal("errFileMissing", 404, item=strategy.key)
     return strategy, path
 
@@ -69,7 +68,7 @@ def _tokens(tokens: list) -> list:
     """Los enlaces de una petición, sin repetir y como mucho MAX_TOKENS (la página de gracias manda los de un pedido)."""
     unique = list(dict.fromkeys(tokens))
     if len(unique) > MAX_TOKENS:
-        log.warning("Más enlaces de los que se miran: los %s primeros | enlaces=%s", MAX_TOKENS, len(unique))
+        log.warning("More links than are checked: the first %s | links=%s", MAX_TOKENS, len(unique))
     return unique[:MAX_TOKENS]
 
 
@@ -109,7 +108,7 @@ def spend(shop, token: str) -> str:
     enlace era (``"paid"`` o ``"free"``)."""
     kind = claim_download(token, shop.settings.max_downloads)
     if not kind:
-        log.info("Descarga sin gastar: otra petición a la vez se llevó la última o el enlace caducó")
+        log.info("Download not spent: a concurrent request took the last one, or the link expired")
         checked(shop, token)  # puede haber caducado entretanto: 410
         raise Refusal("errDownloadLimit", 429)
     return kind
@@ -123,10 +122,10 @@ def one(shop, token: str, fmt: str = "pine"):
         stem = strategy.file
         data = formats.build_zip(src.decode("utf-8", errors="replace"), stem, shop.settings.contact_email)
         kind = spend(shop, token)
-        log.info("Descarga | estrategia=%s tipo=%s formato=zip", strategy.id, KINDS[kind])   # el token, nunca
+        log.info("Download | strategy=%s kind=%s format=zip", strategy.id, kind)   # el token, nunca
         return data, "application/zip", f"{stem}.zip"
     kind = spend(shop, token)
-    log.info("Descarga | estrategia=%s tipo=%s formato=pine", strategy.id, KINDS[kind])
+    log.info("Download | strategy=%s kind=%s format=pine", strategy.id, kind)
     return src, "text/plain; charset=utf-8", strategy.download_name
 
 
@@ -148,7 +147,7 @@ def all_in_one(shop, tokens: list):
         files[strategy.download_name] = data
     if not files:
         raise first_error or Refusal("errLinkNotFound", 404)
-    log.info("Descarga de todo en un zip | ficheros=%s rechazados=%s", len(files), refused)
+    log.info("Download all in one zip | files=%s refused=%s", len(files), refused)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():

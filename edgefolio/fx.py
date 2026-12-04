@@ -50,8 +50,8 @@ def update(out: Path) -> dict:
     try:
         data = fetch()
     except FAILURES as e:
-        log.warning("BCE sin cambios nuevos: %s sigue como estaba | error=%s: %s", Path(out).name, type(e).__name__, e)
+        log.warning("No new ECB rates: %s left as it was | error=%s: %s", Path(out).name, type(e).__name__, e)
         raise
     write(data, out)
-    log.info("Cambios del BCE guardados | dia=%s cambios=%s", data["date"], len(data["rates"]))
+    log.info("ECB rates saved | day=%s rates=%s", data["date"], len(data["rates"]))
     return data

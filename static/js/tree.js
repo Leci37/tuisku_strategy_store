@@ -116,7 +116,7 @@ const TEXT = {
 let shared = null;
 const sharedData = () => shared || (shared = Promise.all([
   fetch('/static/trees/features.json').then(r => (r.ok ? r.json() : r.text().then(() => { throw new Error('/static/trees/features.json'); }))),
-  fetch('/static/trees/ui.json').then(r => r.json()).catch(() => { log.warn('Textos del árbol sin cargar: sólo los de base'); return {}; })
+  fetch('/static/trees/ui.json').then(r => r.json()).catch(() => { log.warn('Tree texts not loaded: base texts only'); return {}; })
 ]).catch(e => { shared = null; throw e; }));
 
 // La respuesta de un fallo también se lee: Chromium no da por acabada una no-store que nadie lee (núcleo 0.28).
@@ -215,7 +215,7 @@ export class StrategyTree extends Component {
       .then(([fx, ui]) => text(row.preview).then(src => { if (tok !== this._tok) return; this._fx = fx; this._ui = ui; this.setState({ trees: this.forest(src, row).slice(0, 1), sel: 0 }, () => this.example('buy')); }))
       .catch(e => {
         if (tok !== this._tok) return;
-        log.error('Árbol sin montar', { estrategia: row.id, motivo: (e && e.name) || 'error' });
+        log.error('Tree not mounted', { strategy: row.id, reason: (e && e.name) || 'error' });
         this.setState({ err: String((e && e.message) || e) });
       });
     if (!owned) return;
@@ -230,7 +230,7 @@ export class StrategyTree extends Component {
       })
       .catch(() => {
         if (tok !== this._tok) return;
-        log.warn('Bosque del propietario sin cargar', { estrategia: row.id });
+        log.warn("Owner's forest not loaded", { strategy: row.id });
         this.setState({ fullFail: true });
       });
   }

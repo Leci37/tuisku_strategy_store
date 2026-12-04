@@ -99,7 +99,7 @@ def script_expiry(path: Path):
     try:
         return date(int(m[1]), int(m[2]), int(m[3])) if m else None
     except ValueError:
-        log.warning("Caducidad que no es una fecha: el script no caduca para la tienda | fichero=%s", Path(path).name)
+        log.warning("Expiry that is not a date: the script never expires for the shop | file=%s", Path(path).name)
         return None
 
 
@@ -131,7 +131,7 @@ def read_release(path: Path) -> dict:
     except OSError:
         return {}  # sin él: un catálogo de antes de los paquetes
     except ValueError as e:
-        log.warning("release.json sin leer: la tienda no dice entre cuántas se eligieron | fichero=%s | %s",
+        log.warning("release.json unreadable: the shop does not say how many were tried | file=%s | %s",
                     Path(path).name, e)
         return {}
     return data if isinstance(data, dict) else {}
@@ -347,7 +347,7 @@ class Catalogue:
         self.bundles = self._bundles(source.bundles)
         self.levels = load_levels(source.levels)
         counts = (len(self.items), len(self.bundles), len(self.levels), previews_missing, charts_missing)
-        said = "Catálogo cargado | estrategias=%s lotes=%s niveles=%s vistas_previas_ausentes=%s graficos_ausentes=%s"
+        said = "Catalogue loaded | strategies=%s bundles=%s levels=%s previews_missing=%s charts_missing=%s"
         if previews_missing or charts_missing:
             log.warning(said, *counts)   # lo publicado nombra ficheros que no están: sus fichas salen sin ellos
         else:
@@ -365,16 +365,16 @@ class Catalogue:
             items = [self.resolve(i) for i in ids]
             gone = [i for i, s in zip(ids, items) if not s]
             if gone:
-                log.error("Lote fuera: nombra estrategias que el catálogo no trae | lote=%s ausentes=%s", b.get("key"),
+                log.error("Bundle dropped: it names strategies the catalogue lacks | bundle=%s missing=%s", b.get("key"),
                           ",".join(gone))
                 continue
             if not items:
-                log.error("Lote fuera: no tiene estrategias | lote=%s", b.get("key"))
+                log.error("Bundle dropped: no strategies | bundle=%s", b.get("key"))
                 continue
             bundle = Bundle(b["key"], b.get("name_key", b["key"]), tuple(items),
                             Decimal(str(b["price"])).quantize(Decimal("0.01")))
             if bundle.price >= bundle.was:
-                log.error("Lote fuera: no cuesta menos que sus estrategias sueltas | lote=%s precio=%s sueltas=%s",
+                log.error("Bundle dropped: not cheaper than its strategies bought singly | bundle=%s price=%s single=%s",
                           bundle.key, bundle.price, bundle.was)
                 continue
             out[bundle.key] = bundle

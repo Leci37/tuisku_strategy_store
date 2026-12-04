@@ -79,7 +79,7 @@ def test_a_failed_fx_update_keeps_the_rates_and_is_done_when_run_again(app, sett
 
     monkeypatch.setattr(fx.httpx, "get", down)
     failed = testing.run_task(app, "fx_update", at=TUESDAY_17, raise_errors=False)
-    assert failed.status == "failed" and "sin cambios nuevos" in failed.error and "sin red" in failed.error
+    assert failed.status == "failed" and "No new ECB rates" in failed.error and "sin red" in failed.error
     assert not settings.fx_today.exists() and done(app) == {}
     monkeypatch.setattr(fx.httpx, "get", lambda *a, **k: Answer())
     assert testing.run_task(app, "fx_update", at=TUESDAY_17).status == "ok" and settings.fx_today.exists()

@@ -269,7 +269,7 @@ def test_the_alerts_never_write_to_a_closed_account(app, settings, paypal):
     rows = [dict(r) for r in ROWS]
     rows[3]["Price"] = "40"                          # TSLA, más barata
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "1 estrategias cambiaron; 0 correos" in run(app)
+    assert "1 strategies changed; 0 mails" in run(app)
     assert mails("ana@example.com") == [], "ni con su prueba ni con su favorita aún ahí"
 
     tomorrow = utcnow() + timedelta(days=1, minutes=1)

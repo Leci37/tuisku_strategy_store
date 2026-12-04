@@ -24,7 +24,7 @@ try:
     from PIL import Image
 except ImportError:  # la tienda sigue funcionando: el navegador recibe el PNG entero
     Image = None
-    log.warning("Sin Pillow: las miniaturas salen en PNG (requirements.txt lo trae)")
+    log.warning("No Pillow: thumbnails are PNG (requirements.txt has it)")
 
 WIDTH = 640
 QUALITY = 80
@@ -59,7 +59,7 @@ def make_thumb(src: Path, dest: Path):
         except BaseException:
             os.unlink(tmp)
             raise
-    log.debug("Miniatura hecha | grafico=%s", src.stem)
+    log.debug("Thumbnail made | chart=%s", src.stem)
 
 
 def thumb(settings, stem: str) -> Optional[Path]:
@@ -90,7 +90,7 @@ def fx(settings) -> dict:
     except (OSError, ValueError) as e:
         if str(path) not in _fx_unread:
             _fx_unread.add(str(path))
-            log.warning("Cambios de moneda sin leer: los precios, sólo en dólares | fichero=%s | %s",
+            log.warning("FX rates unreadable: prices in dollars only | file=%s | %s",
                         Path(path).name, type(e).__name__)
         return {"base": "USD", "date": None, "rates": {"USD": 1}, "source": "none"}
     return {"base": data.get("base", "USD"), "date": data.get("date"), "rates": data.get("rates", {}),

@@ -17,7 +17,7 @@ const fallback = {
   warn: (what, data) => console.warn(line('warn', what, data)),
   // un Error, aparte: la consola enseña su traza
   error: (what, data) => console.error(line('error', what, data), ...(data instanceof Error ? [data] : [])),
-  view: (type, name) => fallback.info('Vista', { tipo: type, nombre: name }),
+  view: (type, name) => fallback.info('View', { type, name }),
 };
 
 const target = () => (window.zt && window.zt.log) || fallback;

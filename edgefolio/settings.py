@@ -62,8 +62,8 @@ def _cutoffs(raw: str) -> tuple:
     except ValueError:
         cuts = ()
     if len(cuts) != 3 or not cuts[0] > cuts[1] > cuts[2] > 0:
-        raise ValueError(f"GRADE_CUTOFFS son las operaciones de las notas A, B y C, de más a menos: «100,50,25», "
-                         f"no {raw!r}")
+        raise ValueError(f"GRADE_CUTOFFS are the trade counts of grades A, B and C, highest first: «100,50,25», "
+                         f"not {raw!r}")
     return cuts
 
 
@@ -72,7 +72,7 @@ def _flag(name: str, raw: str) -> bool:
         return True
     if raw.strip().lower() in NO:
         return False
-    raise ValueError(f"{name} es 1 o 0, no {raw!r}")
+    raise ValueError(f"{name} is 1 or 0, not {raw!r}")
 
 
 @dataclass
@@ -142,24 +142,24 @@ class Settings:
         if e("STRATEGIES_DIR"):
             s.strategies_dir = Path(e("STRATEGIES_DIR"))
         if s.paypal_mode not in PAYPAL_MODES:
-            raise ValueError(f"PAYPAL_MODE es fake, sandbox o live, no {s.paypal_mode!r}")
+            raise ValueError(f"PAYPAL_MODE is fake, sandbox or live, not {s.paypal_mode!r}")
         # Los de dinero, como PAYPAL_MODE: uno mal escrito no arranca. Hasta el 14-11-2026, «spring20=20» (un 2000 %)
         # arrancaba y daba el tope, un MAX_DISCOUNT de 1 o más regalaba todo y un código negativo subía el precio.
         for code, rate in s.discount_codes.items():
             if not Decimal("0") < rate < Decimal("1"):
-                raise ValueError(f"DISCOUNT_CODES: {code}={rate} no es un tanto por uno entre 0 y 1 (el 20 % es 0.20)")
+                raise ValueError(f"DISCOUNT_CODES: {code}={rate} is not a fraction between 0 and 1 (20 % is 0.20)")
             if rate != rate.quantize(Decimal("0.01")):
                 # con tres decimales (0.125), cada línea se redondea por su cuenta y no suman el total (2026-11-15)
-                raise ValueError(f"DISCOUNT_CODES: {code}={rate} lleva más de dos decimales (un 12,5 % no: 0.12 o 0.13)")
+                raise ValueError(f"DISCOUNT_CODES: {code}={rate} has more than two decimals (not 12.5 %: 0.12 or 0.13)")
         for code, price in s.flat_price_codes.items():
             if not price > 0:
-                raise ValueError(f"FLAT_PRICE_CODES: {code}={price} no es un precio mayor que 0")
+                raise ValueError(f"FLAT_PRICE_CODES: {code}={price} is not a price above 0")
         if not Decimal("0") <= s.max_discount < Decimal("1"):
-            raise ValueError(f"MAX_DISCOUNT es un tanto por uno entre 0 y 1 (0.70 es el 70 %), no {s.max_discount}")
+            raise ValueError(f"MAX_DISCOUNT is a fraction between 0 and 1 (0.70 is 70 %), not {s.max_discount}")
         if s.paypal_mode != "fake" and not (s.paypal_client_id and s.paypal_client_secret):
-            raise ValueError("fuera de PAYPAL_MODE=fake hacen falta PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET")
+            raise ValueError("outside PAYPAL_MODE=fake, PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are required")
         if s.paypal_mode != "fake" and not public_url:
             # Sin ella, el enlace de vuelta de PayPal se haría con la cabecera Host, que elige quien pide.
-            raise ValueError("con PAYPAL_MODE=sandbox o live hace falta ZLECITOOL_PUBLIC_URL, la dirección de la "
-                             "tienda: ZLECITOOL_PUBLIC_URL=https://edgefolio.tuisku.ai")
+            raise ValueError("PAYPAL_MODE=sandbox or live needs ZLECITOOL_PUBLIC_URL, the shop's address: "
+                             "ZLECITOOL_PUBLIC_URL=https://edgefolio.tuisku.ai")
         return s

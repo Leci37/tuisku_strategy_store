@@ -98,7 +98,7 @@ def run(shop, link: Callable, mail: Callable, at=None, before_commit: Optional[C
         if before_commit is not None:
             before_commit(result)
         db.session.commit()
-        log.info("Avisos de las favoritas: primera vuelta, sólo la foto | estrategias=%s", len(now))
+        log.info("Favourite alerts: first run, snapshot only | strategies=%s", len(now))
         return result
     found = changes(before, now)
     per_person = {}  # user_id -> (correo, idioma, [líneas])
@@ -148,6 +148,6 @@ def run(shop, link: Callable, mail: Callable, at=None, before_commit: Optional[C
     db.session.commit()
     for email, subject, body in letters:
         mail(email, subject, body, kind="edgefolio-alert")
-    log.info("Avisos de las favoritas | cambios=%s correos=%s sin_confirmar=%s cerradas=%s", len(found), len(letters),
+    log.info("Favourite alerts | changes=%s mails=%s unproven=%s closed=%s", len(found), len(letters),
              len(unconfirmed), len(gone))
     return result

@@ -141,8 +141,8 @@ def listing(shop, user_id: int, email: str, emails: list, proof_needed: bool) ->
         else:
             gone_favs += 1
     if gone or gone_favs:   # debug: sale en cada visita mientras dure, y no es un fallo
-        log.debug("Mis estrategias: lo que ya no está en el catálogo, sin enseñar | user_id=%s estrategias=%s "
-                  "favoritas=%s", user_id, gone, gone_favs)
+        log.debug("My strategies: items no longer in the catalogue, hidden | user_id=%s strategies=%s "
+                  "favourites=%s", user_id, gone, gone_favs)
     return {"email": email, "emails": emails, "proof_needed": proof_needed, "items": items,
             "favourites": favourites}
 
@@ -184,7 +184,7 @@ def renew(shop, user_id: int, emails: list, item_id: str, own: str = "") -> dict
                                     version=s.version))
         db.session.commit()
         if fresh is None:   # si otra petición (un doble clic) ya lo hizo, ella lo dijo
-            log.info("Enlace renovado | user_id=%s estrategia=%s tipo=pago pedido=%s version=%s", user_id, s.id,
+            log.info("Link renewed | user_id=%s strategy=%s kind=paid order=%s version=%s", user_id, s.id,
                      latest["paypal_id"], s.version)
     else:
         # La renovada guarda la hora de la primera petición: no cuenta para el límite del día.
@@ -192,7 +192,7 @@ def renew(shop, user_id: int, emails: list, item_id: str, own: str = "") -> dict
         news = any(x.get("news") for x in links if x["kind"] == "free")
         add_claim(latest["email"], s.key, news, "", settings.download_days, s.version, consent_at=first,
                   user_id=user_id, unless_valid=settings.max_downloads)
-        log.info("Enlace renovado | user_id=%s estrategia=%s tipo=gratis version=%s", user_id, s.id, s.version)
+        log.info("Link renewed | user_id=%s strategy=%s kind=free version=%s", user_id, s.id, s.version)
     return entry(settings, s, owned(user_id, emails, own)[s.key])
 
 
@@ -207,7 +207,7 @@ def script_path(shop, user_id: int, emails: list, item_id: str, own: str = ""):
         raise Refusal("errUpdateExpired", 403)
     path = shop.settings.strategies_dir / s.private_file
     if not path.is_file():
-        log.warning("Script del propietario que no está en STRATEGIES_DIR | user_id=%s estrategia=%s", user_id, s.id)
+        log.warning("Owner's script missing from STRATEGIES_DIR | user_id=%s strategy=%s", user_id, s.id)
         raise Refusal("errFileMissing", 404, item=s.key)
     return path
 
@@ -229,8 +229,8 @@ def set_favourite(shop, user_id: int, email: str, lang: str, item_id: str, alert
         db.session.add(fav)
     fav.alerts, fav.email, fav.lang = dict(alerts), email, lang
     db.session.commit()
-    log.info("Favorita guardada | user_id=%s estrategia=%s nueva=%s avisos=%s", user_id, s.id,
-             "sí" if new else "no", ",".join(k for k in ALERT_KEYS if alerts.get(k)) or "ninguno")
+    log.info("Favourite saved | user_id=%s strategy=%s new=%s alerts=%s", user_id, s.id,
+             "yes" if new else "no", ",".join(k for k in ALERT_KEYS if alerts.get(k)) or "none")
     return {"id": s.id, "alerts": dict(alerts), "row": s.as_row()}
 
 
@@ -238,5 +238,5 @@ def delete_favourite(shop, user_id: int, item_id: str) -> dict:
     s = strategy_or_404(shop.catalogue, item_id)
     gone = Favourite.query.filter_by(user_id=user_id, item_key=s.key).delete()
     db.session.commit()
-    log.info("Favorita quitada | user_id=%s estrategia=%s borradas=%s", user_id, s.id, gone)
+    log.info("Favourite removed | user_id=%s strategy=%s deleted=%s", user_id, s.id, gone)
     return {"id": s.id, "deleted": True}

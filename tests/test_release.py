@@ -54,8 +54,8 @@ def test_import_with_scripts_copies_only_the_listed_ones(app, settings, made):
     (settings.strategies_dir / "viejo.pine").write_text("de otra publicación")
     result = run(app, package, "--scripts", scripts)
     assert result.exit_code == 0, result.output
-    assert "4 estrategias del contrato 1" in result.output and "commit 0123456789ab" in result.output
-    assert "4 scripts copiados" in result.output and "1 miniaturas borradas" in result.output
+    assert "4 strategies of contract 1" in result.output and "commit 0123456789ab" in result.output
+    assert "4 scripts copied" in result.output and "1 thumbnails deleted" in result.output
 
     names = {private_file(r) for r in ROWS}
     assert {p.name for p in settings.strategies_dir.iterdir()} == names | {"viejo.pine"}
@@ -68,7 +68,7 @@ def test_import_with_scripts_copies_only_the_listed_ones(app, settings, made):
     assert not list(settings.thumbs_dir.glob("*.webp"))
 
     again = run(app, package, "--scripts", scripts)
-    assert again.exit_code == 0 and "0 ficheros copiados" in again.output and "0 scripts copiados" in again.output
+    assert again.exit_code == 0 and "0 files copied" in again.output and "0 scripts copied" in again.output
 
 
 def test_a_script_with_another_sha256_refuses_and_writes_nothing(app, settings, made):
@@ -77,7 +77,7 @@ def test_a_script_with_another_sha256_refuses_and_writes_nothing(app, settings, 
     changed.write_text("//@version=5\n// otra ejecución\n")
     before = snapshot(settings)
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
-    assert result.exit_code != 0 and changed.name in result.output and "sha256 del manifiesto" in result.output
+    assert result.exit_code != 0 and changed.name in result.output and "the manifest's sha256" in result.output
     assert snapshot(settings) == before, "ni el catálogo, ni static/, ni un script, ni las miniaturas"
 
 
@@ -86,14 +86,14 @@ def test_without_scripts_they_must_already_be_in_the_private_folder(app, setting
     d_result, package = made
     before = snapshot(settings)
     result = run(app, package)
-    assert result.exit_code != 0 and "4 de los 4 scripts del paquete no están" in result.output
+    assert result.exit_code != 0 and "4 of the 4 package scripts are not in" in result.output
     assert "--scripts" in result.output and snapshot(settings) == before
     for r in ROWS:
         name = private_file(r)
         (settings.strategies_dir / name).write_bytes((d_result / "pine_TW_b" / name).read_bytes())
     result = run(app, package)
     assert result.exit_code == 0, result.output
-    assert "0 scripts copiados" in result.output and len(pd.read_csv(settings.catalogue, sep="\t")) == 4
+    assert "0 scripts copied" in result.output and len(pd.read_csv(settings.catalogue, sep="\t")) == 4
 
 
 def test_skip_scripts_publishes_and_says_how_many_are_missing(app, settings, made):
@@ -103,9 +103,9 @@ def test_skip_scripts_publishes_and_says_how_many_are_missing(app, settings, mad
     private = {p.name: p.read_bytes() for p in settings.strategies_dir.iterdir()}
     result = run(app, package, "--skip-scripts")
     assert result.exit_code == 0, result.output
-    assert "1 scripts del paquete no están en STRATEGIES_DIR" in result.output
-    assert "3 scripts de STRATEGIES_DIR no son los del paquete (otro sha256)" in result.output
-    assert "se entregan en su versión de antes" in result.output
+    assert "1 package scripts are not in STRATEGIES_DIR" in result.output
+    assert "3 scripts in STRATEGIES_DIR are not the package's (another sha256)" in result.output
+    assert "are delivered in their old version" in result.output
     assert len(pd.read_csv(settings.catalogue, sep="\t")) == 4
     assert {p.name: p.read_bytes() for p in settings.strategies_dir.iterdir()} == private
 
@@ -118,12 +118,12 @@ def test_skip_scripts_without_any_script_keeps_the_published_levels(app, setting
     result = run(app, made[1], "--skip-scripts")
     assert result.exit_code == 0, result.output
     assert settings.levels.read_text() == published
-    assert "catalogue/levels.json se queda como estaba" in result.output
+    assert "catalogue/levels.json left as it was" in result.output
 
 
 def test_without_scripts_the_refusal_tells_absent_from_outdated(app, settings, made):
     result = run(app, made[1])
-    assert result.exit_code != 0 and "(1 no están y 3 tienen otro contenido)" in result.output
+    assert result.exit_code != 0 and "(1 missing and 3 with other content)" in result.output
 
 
 def test_a_package_that_does_not_validate_is_refused(app, settings, made):
@@ -140,7 +140,7 @@ def test_a_package_that_does_not_validate_is_refused(app, settings, made):
 def test_scripts_and_skip_scripts_do_not_go_together(app, made):
     d_result, package = made
     result = run(app, package, "--scripts", d_result / "pine_TW_b", "--skip-scripts")
-    assert result.exit_code == 2 and "no los dos" in result.output
+    assert result.exit_code == 2 and "not both" in result.output
     with pytest.raises(ValueError):
         release.import_package(package, None, scripts=Path("x"), skip_scripts=True)
 
@@ -164,7 +164,7 @@ def test_what_is_published_is_the_package_that_was_checked(app, settings, tmp_pa
     before = snapshot(settings)
     result = run(app, package, "--scripts", d_a / "pine_TW_b")
     assert result.exit_code != 0, result.output
-    assert "gone from the package since it was checked" in result.output and "no se ha escrito nada" in result.output
+    assert "gone from the package since it was checked" in result.output and "nothing was written" in result.output
     assert snapshot(settings) == before, "ni el catálogo de la otra ejecución, ni un script, ni un gráfico"
 
 
@@ -184,7 +184,7 @@ def test_a_failure_half_way_leaves_the_shop_as_it_was(app, settings, made, monke
     before = snapshot(settings)
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
     assert result.exit_code != 0 and "No space left on device" in result.output
-    assert "no se ha escrito nada" in result.output
+    assert "nothing was written" in result.output
     assert snapshot(settings) == before, "ni scripts, ni gráficos, ni catálogo, ni un .tmp"
 
 
@@ -203,7 +203,7 @@ def test_a_failure_while_renaming_says_what_is_already_in_place(app, settings, m
     monkeypatch.setattr(release.publisher().os, "replace", replace_some)
     catalogue = settings.catalogue.read_bytes()
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
-    assert result.exit_code != 0 and "falló a medias: 5 ficheros" in result.output
+    assert result.exit_code != 0 and "failed halfway: 5 files" in result.output
     assert len([p for p in renamed if p.parent == settings.strategies_dir]) == 4, "los scripts, lo primero"
     assert settings.catalogue.read_bytes() == catalogue, "el catálogo, lo último: sigue el de antes"
     assert not (settings.catalogue.parent / "release.json").exists()
@@ -223,8 +223,8 @@ def test_the_import_writes_the_levels_of_the_scripts_it_checked(app, settings, t
     package = package_of(d_result, rows)
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
     assert result.exit_code == 0, result.output
-    assert "catalogue/levels.json: 2 de 4 estrategias con los niveles de su script" in result.output
-    assert "2 cuyo script es el de otra estrategia" in result.output
+    assert "catalogue/levels.json: 2 of 4 strategies with their script's levels" in result.output
+    assert "2 whose script is another strategy's" in result.output
     assert levels.load(settings.levels) == {aapl: {"buy_at": 0.8, "close_at": -0.55},
                                             msft: {"buy_at": 0.45, "close_at": -0.9}}, "los de antes, fuera"
 
@@ -232,7 +232,7 @@ def test_the_import_writes_the_levels_of_the_scripts_it_checked(app, settings, t
     result = run(app, package, "--skip-scripts")
     assert result.exit_code == 0, result.output
     assert levels.load(settings.levels) == {aapl: {"buy_at": 0.8, "close_at": -0.55}}
-    assert "1 sin su script" in result.output
+    assert "1 without their script" in result.output
 
 
 def test_the_import_says_which_logos_it_kept(app, settings, made):
@@ -244,7 +244,7 @@ def test_the_import_says_which_logos_it_kept(app, settings, made):
     (icons / "AAPL.svg").write_text(PLACEHOLDER.format(size=18, half=9.0, font=7.6, label="AAPL"))
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
     assert result.exit_code == 0, result.output
-    assert "1 logos del paquete son distintos de los de la tienda y se han dejado los de la tienda" in result.output
+    assert "1 package logos differ from the shop's and the shop's were kept" in result.output
     assert "MSFT.svg" in result.output and "AAPL.svg" not in result.output
     assert (icons / "AAPL.svg").read_bytes() == (d_result / "icons" / "AAPL.svg").read_bytes()
 
@@ -254,7 +254,7 @@ def test_the_import_says_which_bundles_lose_a_strategy(app, settings, tmp_path):
     d_result, rows = factory(tmp_path, rows=ROWS[1:])   # sin AAPL, que va en el lote «duo»
     result = run(app, package_of(d_result, rows), "--scripts", d_result / "pine_TW_b")
     assert result.exit_code == 0, result.output
-    assert "1 lotes de catalogue/bundles.json nombran estrategias que el catálogo ya no trae" in result.output
+    assert "1 bundles of catalogue/bundles.json name strategies the catalogue no longer has" in result.output
     assert "duo (AAPL_1Day_1ADX_aaaa1111)" in result.output
 
 
@@ -291,12 +291,12 @@ def test_the_import_leaves_out_intraday_stocks(app, settings, tmp_path):
             (settings.strategies_dir / private_file(r)).write_bytes((d_result / "pine_TW_b" / private_file(r)).read_bytes())
     result = run(app, package)   # sin --scripts: el de MSFT, de otro contenido, no se pide
     assert result.exit_code == 0, result.output
-    assert "4 estrategias del contrato 1" in result.output and "0 scripts copiados" in result.output
+    assert "4 strategies of contract 1" in result.output and "0 scripts copied" in result.output
     # los niveles cuentan las que se publican: la que se deja fuera no es «sin su script» (2026-11-15: 0 de 4; 1 sin
     # su script, 4 cuyo script es el de otra estrategia)
-    assert "sin su script" not in next(l for l in result.output.splitlines() if "levels.json" in l)
-    assert ("1 estrategias intradía de acciones fuera (LIST_INTRADAY_STOCKS=1 las publica): el plan gratis de "
-            "TradingView enseña otros datos intradía de las acciones (sólo Cboe BZX)") in result.output
+    assert "without their script" not in next(l for l in result.output.splitlines() if "levels.json" in l)
+    assert ("1 intraday stock strategies left out (LIST_INTRADAY_STOCKS=1 publishes them): TradingView's free plan "
+            "shows other intraday stock data (Cboe BZX only)") in result.output
     assert "duo (MSFT_1Hour_2BB0_bbbb2222)" in result.output, "el lote que la tenía se queda fuera, y se dice"
     catalogue = pd.read_csv(settings.catalogue, sep="\t", dtype=str)
     assert list(catalogue["ticker"]) == ["AAPL", "NVDA", "TSLA", "BTCUSDT"]
@@ -308,7 +308,7 @@ def test_the_import_leaves_out_intraday_stocks(app, settings, tmp_path):
     settings.list_intraday_stocks = True
     result = run(app, package, "--scripts", d_result / "pine_TW_b")
     assert result.exit_code == 0, result.output
-    assert "5 estrategias del contrato 1" in result.output and "intradía" not in result.output
+    assert "5 strategies of contract 1" in result.output and "intraday" not in result.output
     assert "left_out" not in json.loads((settings.catalogue.parent / "release.json").read_text())
 
 
@@ -327,23 +327,23 @@ def test_the_import_says_among_how_many_tried_and_brings_the_results_since_relea
     d_result, package = made
     scripts = d_result / "pine_TW_b"
     result = run(app, package, "--scripts", scripts)
-    assert "el paquete no dice entre cuántas estrategias probadas se eligieron: la tienda no lo dice" in result.output
+    assert "the package does not say how many strategies were tried: the shop does not say it" in result.output
     edit_manifest(package, lambda m: m.update(tried=1531))
     with_since_release(package, "id,pct,as_of\nAAPL_1Day_1ADX_aaaa1111,-1.25,2026-10-25\n")
     result = run(app, package, "--scripts", scripts)
     assert result.exit_code == 0, result.output
-    assert "elegidas entre 1531 estrategias probadas (la tienda lo dice en el aviso de sobreajuste)" in result.output
-    assert "catalogue/since_release.csv: el resultado de cada estrategia desde su publicación, del paquete" in result.output
+    assert "chosen from 1531 strategies tried (the shop says so in the overfitting notice)" in result.output
+    assert "catalogue/since_release.csv: each strategy's result since its release, from the package" in result.output
     since = settings.catalogue.parent / "since_release.csv"
     assert since.read_text() == "id,pct,as_of\nAAPL_1Day_1ADX_aaaa1111,-1.25,2026-10-25\n" == settings.since_release.read_text()
 
     (package / "since_release.csv").unlink()
     edit_manifest(package, lambda m: m["files"].pop("since_release.csv"))
     result = run(app, package, "--scripts", scripts)
-    assert "es de un catálogo de antes y el paquete no trae uno: se queda (--prune lo borra)" in result.output
-    assert "elegidas entre 1531" in result.output and since.is_file()
+    assert "is from an older catalogue and the package has none: kept (--prune deletes it)" in result.output
+    assert "chosen from 1531" in result.output and since.is_file()
     result = run(app, package, "--scripts", scripts, "--prune")
-    assert "catalogue/since_release.csv borrado" in result.output and not since.exists()
+    assert "catalogue/since_release.csv deleted" in result.output and not since.exists()
 
 
 def test_the_import_says_where_it_starts_what_it_checked_and_what_it_did(app, settings, made, caplog):
@@ -352,8 +352,8 @@ def test_the_import_says_where_it_starts_what_it_checked_and_what_it_did(app, se
     d_result, package = made
     assert run(app, package, "--scripts", d_result / "pine_TW_b").exit_code == 0
     said = [r.getMessage() for r in caplog.records if r.name == "edgefolio.release"]
-    assert said[0] == f"Importación empieza | paquete={Path(package).name} scripts=copiar prune=no"
+    assert said[0] == f"Import starts | package={Path(package).name} scripts=copy prune=no"
     # en la carpeta, los tres de pago de conftest con otro contenido; la gratis, no
-    assert said[1] == "Importación: paquete comprobado | contrato=1 filas=4 scripts=4 faltan=1 distintos=3"
-    assert said[2].startswith("Catálogo importado | contrato=1 estrategias=4 ficheros=") and "scripts=4" in said[2]
+    assert said[1] == "Import: package checked | contract=1 rows=4 scripts=4 missing=1 outdated=3"
+    assert said[2].startswith("Catalogue imported | contract=1 strategies=4 files=") and "scripts=4" in said[2]
 

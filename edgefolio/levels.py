@@ -99,7 +99,7 @@ def load(path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        log.error("Niveles sin leer: el árbol enseña la puntuación | fichero=%s | %s", path.name, e)
+        log.error("Levels unreadable: the tree shows the score | file=%s | %s", path.name, e)
         return {}
     out, bad = {}, []
     for strategy_id, v in (data.items() if isinstance(data, dict) else ()):
@@ -110,18 +110,18 @@ def load(path) -> dict:
             continue
         out[str(strategy_id)] = {"buy_at": buy, "close_at": close}
     if bad or not isinstance(data, dict):
-        log.error("Niveles que no valen, fuera | fichero=%s entradas=%s", path.name,
-                  ",".join(bad) if isinstance(data, dict) else "no es un objeto")
+        log.error("Invalid levels dropped | file=%s entries=%s", path.name,
+                  ",".join(bad) if isinstance(data, dict) else "not_an_object")
     return out
 
 
 def summary(count: dict, total: int) -> str:
     """Lo que dicen la importación y el comando: cuántas tienen sus niveles y por qué no los demás."""
-    out = f"catalogue/{FILE}: {count['levels']} de {total} estrategias con los niveles de su script"
-    why = [(count["missing"], "sin su script"),
-           (count["other"], "cuyo script es el de otra estrategia (¿una copia de prueba?)"),
-           (count["none"], "cuyo script no dice con qué compra")]
+    out = f"catalogue/{FILE}: {count['levels']} of {total} strategies with their script's levels"
+    why = [(count["missing"], "without their script"),
+           (count["other"], "whose script is another strategy's (a test copy?)"),
+           (count["none"], "whose script does not say what it buys on")]
     said = [f"{n} {text}" for n, text in why if n]
     if said:
-        out += "; " + ", ".join(said) + ": en su árbol, el visitante ve la puntuación de cada resultado"
+        out += "; " + ", ".join(said) + ": their tree shows the visitor each outcome's score"
     return out

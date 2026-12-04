@@ -71,9 +71,9 @@ def test_the_command_writes_the_levels_of_the_published_catalogue(app, settings,
     # la gratis, NVDA, no tiene script; TSLA tiene el de conftest, sin niveles ni nombre
     result = run(app, "levels")
     assert result.exit_code == 0, result.output
-    assert "catalogue/levels.json: 1 de 4 estrategias con los niveles de su script" in result.output
-    assert "1 sin su script" in result.output and "1 cuyo script no dice con qué compra" not in result.output
-    assert "2 cuyo script es el de otra estrategia" in result.output and "reinicia la tienda" in result.output
+    assert "catalogue/levels.json: 1 of 4 strategies with their script's levels" in result.output
+    assert "1 without their script" in result.output and "1 whose script does not say what it buys on" not in result.output
+    assert "2 whose script is another strategy's" in result.output and "restart the shop" in result.output
     assert levels.load(settings.levels) == {aapl.id: {"buy_at": 0.8, "close_at": -0.55}}
 
     # API #3 los manda, cuando la tienda arranca otra vez; sin ellos, null
@@ -100,8 +100,8 @@ def test_with_no_script_of_its_own_the_command_leaves_the_file_alone(app, settin
     settings.levels.write_text('{\n  "AAPL_1Day_1ADX_aaaa1111": {"buy_at": 0.8, "close_at": -0.55}\n}\n')
     before = settings.levels.read_bytes()
     result = run(app, "levels")
-    assert result.exit_code != 0 and "4 cuyo script es el de otra estrategia" in result.output
-    assert "no se toca" in result.output and settings.levels.read_bytes() == before
+    assert result.exit_code != 0 and "4 whose script is another strategy's" in result.output
+    assert "left untouched" in result.output and settings.levels.read_bytes() == before
 
 
 def test_a_visitor_gets_the_levels_only_of_a_forest_of_several_trees(real_client):

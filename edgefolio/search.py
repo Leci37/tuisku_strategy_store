@@ -177,7 +177,7 @@ def index_of(catalogue) -> Index:
     if catalogue not in _indexes:
         began = time.monotonic()
         _indexes[catalogue] = Index(catalogue)
-        log.debug("Índice de búsqueda hecho | estrategias=%s ms=%s", _indexes[catalogue].n,
+        log.debug("Search index built | strategies=%s ms=%s", _indexes[catalogue].n,
                   round((time.monotonic() - began) * 1000))
     return _indexes[catalogue]
 

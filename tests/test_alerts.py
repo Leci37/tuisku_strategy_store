@@ -47,8 +47,8 @@ def mails(to="ana@example.com"):
 def test_the_first_run_only_takes_the_picture(app):
     ana = account(app)
     follow(ana, TSLA, pd=True)
-    assert "primera vez" in run(app) and mails() == []
-    assert "0 estrategias cambiaron; 0 correos" in run(app)
+    assert "first run" in run(app) and mails() == []
+    assert "0 strategies changed; 0 mails" in run(app)
 
 
 def test_changes_are_emailed_once_in_the_persons_language(app, settings, paypal, monkeypatch):
@@ -62,7 +62,7 @@ def test_changes_are_emailed_once_in_the_persons_language(app, settings, paypal,
     rows[3]["Price"], rows[1]["Price"] = "40", "60"   # TSLA y MSFT, más baratas
     trio = {"key": "trio", "name_key": "bundleCrypto", "ids": [TSLA, strategy_id(ROWS[1])], "price": 90}
     republish(app, settings, paypal, rows, BUNDLES + [trio])
-    assert "3 estrategias cambiaron; 1 correos" in run(app)   # AAPL versión, TSLA precio + lote, MSFT precio
+    assert "3 strategies changed; 1 mails" in run(app)   # AAPL versión, TSLA precio + lote, MSFT precio
     (mail,) = mails()
     assert mail["subject"] == "Edgefolio: novedades de tus estrategias favoritas"
     body = mail["body"]
@@ -71,7 +71,7 @@ def test_changes_are_emailed_once_in_the_persons_language(app, settings, paypal,
     assert "Apple (AAPL · 1ADX): versión nueva, v2." in body
     assert "Microsoft" not in body, "no tiene ningún aviso encendido"
     assert f"http://localhost:5105/s/{TSLA}" in body and "/mine" in body
-    assert "0 correos" in run(app), "el mismo cambio no se manda dos veces"
+    assert "0 mails" in run(app), "el mismo cambio no se manda dos veces"
 
 
 def test_a_price_rise_or_switched_off_alert_sends_nothing(app, settings, paypal):
@@ -81,10 +81,10 @@ def test_a_price_rise_or_switched_off_alert_sends_nothing(app, settings, paypal)
     rows = [dict(r) for r in ROWS]
     rows[3]["Price"] = "40"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "0 correos" in run(app)
+    assert "0 mails" in run(app)
     rows[3]["Price"] = "70"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "0 correos" in run(app)
+    assert "0 mails" in run(app)
 
 
 def test_in_the_language_of_the_page_and_only_to_a_proven_email(app, settings, paypal, monkeypatch):
@@ -97,7 +97,7 @@ def test_in_the_language_of_the_page_and_only_to_a_proven_email(app, settings, p
     rows = [dict(r) for r in ROWS]
     rows[3]["Price"] = "45"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "1 correos; 1 cuentas sin el correo confirmado" in run(app)
+    assert "1 mails; 1 accounts without a confirmed email" in run(app)
     (mail,) = mails("bo@example.com")
     assert mail["subject"] == "Edgefolio: news about your favourite strategies"
     assert "Tesla (TSLA · 1C00): now $45.00, was $50.00. https://shop.example/s/" in mail["body"]
@@ -117,5 +117,5 @@ def test_without_the_public_address_the_command_sends_nothing(app, settings, pay
     result = app.test_cli_runner().invoke(args=["edgefolio", "send-alerts"])
     assert result.exit_code != 0 and "ZLECITOOL_PUBLIC_URL" in result.output and mails() == []
     monkeypatch.setenv("ZLECITOOL_PUBLIC_URL", "https://shop.example")
-    assert "1 estrategias cambiaron; 1 correos" in run(app)
+    assert "1 strategies changed; 1 mails" in run(app)
     assert "https://shop.example/s/" in mails()[0]["body"]

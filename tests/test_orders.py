@@ -168,7 +168,7 @@ def test_paypal_rest_order(monkeypatch):
     assert sent[-1][1]["purchase_units"][0]["amount"] == {"currency_code": "USD", "value": "12.50"}
 
 
-ALREADY = 'PayPal no cobró: 422 {"name": "UNPROCESSABLE_ENTITY", "details": [{"issue": "ORDER_ALREADY_CAPTURED"}]}'
+ALREADY = 'PayPal did not capture: 422 {"name": "UNPROCESSABLE_ENTITY", "details": [{"issue": "ORDER_ALREADY_CAPTURED"}]}'
 
 
 def test_a_capture_whose_answer_never_arrives_is_paid_from_what_paypal_says(app, client, ids, paypal):
@@ -181,7 +181,7 @@ def test_a_capture_whose_answer_never_arrives_is_paid_from_what_paypal_says(app,
         if order_id in paypal.captured:
             raise PayPalError(ALREADY)
         real(order_id)
-        raise PayPalError("PayPal no contestó: ReadTimeout")
+        raise PayPalError("PayPal did not answer: ReadTimeout")
     paypal.capture = lost
     order = client.post("/api/orders", json={"items": [ids[0]]}).json["id"]
     first = client.post(f"/api/orders/{order}/capture")
@@ -201,11 +201,11 @@ def test_with_paypal_unreachable_the_order_waits_for_a_reload(app, client, ids, 
         if order_id in paypal.captured:
             raise PayPalError(ALREADY)
         real(order_id)
-        raise PayPalError("PayPal no contestó: ConnectTimeout")
+        raise PayPalError("PayPal did not answer: ConnectTimeout")
 
     def asked(order_id):
         if down[0]:
-            raise PayPalError("PayPal no contestó: ConnectError")
+            raise PayPalError("PayPal did not answer: ConnectError")
         return settled(order_id)
     paypal.capture, paypal.settled = lost, asked
     order = client.post("/api/orders", json={"items": [ids[0]]}).json["id"]

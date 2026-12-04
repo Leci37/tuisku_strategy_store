@@ -1,434 +1,442 @@
-# Edgefolio · Flujo de usuario (exportación 2026-10-06)
+# Edgefolio · User flow (export 2026-10-06)
 
-> **En esta tienda.** Es el flujo del diseño tal como llegó (exportación del 2026-10-06), y la tienda lo
-> sigue con las diferencias que apunta `docs/handoff/2026-10-06/CAMBIOS.md`: las direcciones de verdad
-> (`/s/<id>`, `/thanks`, `/mine`), la barra, el idioma, la cuenta y el pie del núcleo, PayPal y los enlaces
-> contados de verdad, «¿Compraste sin cuenta?», todas las vistas previas cortadas y el recorrido de
-> bienvenida propio, una vez por navegador. La próxima exportación se compara con este fichero.
+> **In this shop.** This is the design's flow as it came (export of 2026-10-06). The shop follows it with the
+> differences listed in `docs/handoff/2026-10-06/CAMBIOS.md`:
+> - the real addresses (`/s/<id>`, `/thanks`, `/mine`);
+> - the core's bar, language, account and footer;
+> - PayPal and links whose downloads are really counted;
+> - «¿Compraste sin cuenta?»;
+> - every paid preview cut;
+> - its own welcome tour, once per browser.
+>
+> The next export is compared with this file. It was translated to English on 2026-12-04 (the owner's decision;
+> CLAUDE.md, rule 9). Its merge base, `docs/design/handoff/FLUJO_USUARIO.md`, stays in Spanish as delivered. So
+> when an export changes this note, `tools/design_update.py` marks each changed passage as a conflict, and the
+> design's new text is translated. How the shop works today: `docs/FLUJO_USUARIO.md`.
 
-- **Herramienta:** `edgefolio`. **Repositorio:** `Leci37/tuisku_Web_selling`, rama `_ztool_dev`, sobre el núcleo `zlecitool-core` 0.23.0.
-- **Archivos:** `prototype/Storefront v7.dc.html` (pantallas 1–3 y 5–9) y `prototype/Strategy Tree.dc.html` (pantalla 4, incrustada en la ficha).
+- **Tool:** `edgefolio`. **Repository:** `Leci37/tuisku_Web_selling`, branch `_ztool_dev`, on the core `zlecitool-core` 0.23.0.
+- **Files:** `prototype/Storefront v7.dc.html` (screens 1–3 and 5–9) and `prototype/Strategy Tree.dc.html` (screen 4, embedded in the strategy page).
 
-**Punto de partida.** La tienda de `_ztool_dev` sigue hoy el diseño v7 exportado el 6 oct 2026, más la fila de confianza bajo «Pagar». La marca de cada pantalla compara el diseño con eso:
-- **same:** igual que en la tienda;
-- **changed: …:** cambia lo que se indica;
-- **new:** pantalla nueva;
-- **removed:** se quita.
+**Starting point.** The shop on `_ztool_dev` follows the v7 design exported on 6 Oct 2026, plus the trust row under «Pagar». Each screen's mark compares the design with that:
+- **same:** as in the shop;
+- **changed: …:** what is listed changes;
+- **new:** a new screen;
+- **removed:** it goes.
 
-Lo que la tienda tiene y el diseño no muestra se mantiene; no es una baja. Por ejemplo, «¿Compraste sin cuenta?» en Mis estrategias.
+What the shop has and the design does not show stays; it is not a removal. For example, «¿Compraste sin cuenta?» in Mis estrategias.
 
-**Etiquetas:**
-- **[Simulado]:** el prototipo lo imita; la tienda lo hace en el servidor.
-- **[Regla]:** regla que hay que mantener.
-- **📱:** diferencia en el móvil (390 px) frente al escritorio (1366 px).
+**Tags:**
+- **[Simulado]:** the prototype imitates it; the shop does it on the server.
+- **[Regla]:** a rule to keep.
+- **📱:** differs on a phone (390 px) from the desktop (1366 px).
 
-Los textos citados son los de español (`texts.json`).
+Quoted texts are the Spanish ones (`texts.json`).
 
 ---
 
-## Común a todas las pantallas
+## Common to all screens
 
-**Barra superior.** La pone el núcleo, con la palabra «Edgefolio». Las fichas de la tienda van en sus dos huecos:
+**Top bar.** The core draws it, with the word «Edgefolio». The shop's chips go in its two slots:
 
-| Elemento | Clic → resultado |
+| Element | Click → result |
 |---|---|
-| **Lite \| Pro** | Cambia de modo, lo guarda en `tuisku-sf-mode` y va a la tienda desde cualquier pantalla |
-| **Mis estrategias** | Abre la pantalla 8 |
-| **? Ver tutorial** | Abre el tutorial de bienvenida en el paso 1 (pantalla 1) |
-| **TradingView** («● Conectado» / «Conectar TradingView») | Alterna el estado. [Simulado] Solo cambia la etiqueta. |
-| **Moneda** (EUR, INR, CNY, SAR o USD) | Alterna entre la moneda local y USD. En inglés no cambia nada. No se guarda. |
-| **Idioma** | Abre el menú de los 8 idiomas. Al elegir uno, la interfaz cambia al momento y se guarda; el árabe va de derecha a izquierda. Un clic fuera o **Esc** cierra el menú. |
+| **Lite \| Pro** | Switches mode, saves it in `tuisku-sf-mode` and goes to the shop from any screen |
+| **Mis estrategias** | Opens screen 8 |
+| **? Ver tutorial** | Opens the welcome tour at step 1 (screen 1) |
+| **TradingView** («● Conectado» / «Conectar TradingView») | Toggles the state. [Simulado] It only changes the label. |
+| **Currency** (EUR, INR, CNY, SAR or USD) | Toggles between the local currency and USD. In English it changes nothing. Not saved. |
+| **Language** | Opens the menu of the 8 languages. Picking one switches the interface at once and saves it; Arabic runs right to left. A click outside or **Esc** closes the menu. |
 
-- **Página:** 1320 px de ancho, con bandas a todo el ancho bajo la barra (la cinta de cotizaciones, la cabecera de Lite y la franja del carrito de Pro).
-- **Pie:** el del núcleo (Privacidad · Cookies · Condiciones de uso · Aviso legal · Contacto).
-- **Sin anuncios y sin aviso de cookies.**
-- **Precios:**
-  - PayPal, en USD, sin créditos.
-  - El servidor calcula los precios, y ningún código de descuento llega a la página.
-  - Cada estrategia cuesta 79 US$; en moneda local se muestra aproximado («≈ 73 €»).
-  - [Simulado] El código `DEMO20` viene ya escrito en el prototipo.
-- **Direcciones:**
+- **Page:** 1320 px wide, with full-width bands under the bar (the ticker strip, Lite's header and Pro's cart strip).
+- **Footer:** the core's (Privacidad · Cookies · Condiciones de uso · Aviso legal · Contacto).
+- **No ads and no cookie notice.**
+- **Prices:**
+  - PayPal, in USD, no credits.
+  - The server works out the prices, and no discount code reaches the page.
+  - Each strategy costs 79 US$; in a local currency it shows as an approximation («≈ 73 €»).
+  - [Simulado] The code `DEMO20` comes already typed in the prototype.
+- **Addresses:**
 
-  | Pantalla | Dirección |
+  | Screen | Address |
   |---|---|
-  | Tienda | `/` |
-  | Ficha | `/s/<id>` |
+  | Shop | `/` |
+  | Strategy page | `/s/<id>` |
   | Cómo decide | `/s/<id>/tree` |
-  | Gracias | `/thanks` |
+  | Thanks | `/thanks` |
   | Mis estrategias | `/mine` |
 
-  - En el prototipo, la ficha usa `#s=<id>` y `#s=<id>/tree`; Gracias y Mis estrategias no tienen dirección propia.
-  - Atrás, Adelante y recargar mantienen la ficha y su pestaña. Un id que no existe lleva a la tienda.
-- **Al llegar:**
-  - Se leen el modo, el idioma y la vista de Pro guardados.
-  - Si la dirección es una ficha, se abre esa ficha.
-  - Si no, se abre la tienda, y en la primera visita también el tutorial de bienvenida.
-- **Estados al llegar:**
-  - **Cargando:** mientras llegan los textos, las etiquetas salen vacías un instante (no hay pantalla de carga diseñada).
-  - **Error:** no diseñado.
-  - **Hecho:** la pantalla de destino.
+  - In the prototype, the strategy page uses `#s=<id>` and `#s=<id>/tree`; Thanks and Mis estrategias have no address of their own.
+  - Back, Forward and reload keep the strategy page and its tab. An id that does not exist leads to the shop.
+- **On arrival:**
+  - The saved mode, language and Pro view are read.
+  - If the address is a strategy page, that strategy page opens.
+  - Otherwise the shop opens and, on the first visit, the welcome tour too.
+- **States on arrival:**
+  - **Loading:** while the texts arrive, the labels are blank for a moment (no loading screen is designed).
+  - **Error:** not designed.
+  - **Done:** the destination screen.
 
 ---
 
-## 1 · Lite (por defecto)
+## 1 · Lite (the default)
 
 **changed:**
-- etiqueta «Novedades» en las tarjetas de estrategias publicadas en los últimos 30 días;
-- un pack nuevo saca del carrito los packs que comparten alguna estrategia;
-- la píldora «Comparar» va encima del carrito flotante;
-- Esc cierra el selector del pack y la comparación.
+- a «Novedades» label on the cards of strategies published in the last 30 days;
+- a new pack takes out of the cart the packs that share a strategy with it;
+- the «Comparar» pill goes above the floating cart;
+- Esc closes the pack picker and Compare.
 
-**Pantalla:** `/`, en `Storefront v7.dc.html`, bloque Lite.
+**Screen:** `/`, in `Storefront v7.dc.html`, the Lite block.
 
-### Primera visita: tutorial de bienvenida (núcleo, 3 pasos)
+### First visit: welcome tour (core, 3 steps)
 
-| Paso | Título | Texto |
+| Step | Title | Text |
 |---|---|---|
-| 1 de 3 | Elige un mercado | En Lite: «Busca una empresa o una cripto, o usa las pestañas…». En Pro: «Acota las 2.834 estrategias…». |
-| 2 de 3 | Lee la curva | `tour2Text` |
-| 3 de 3 | Compra y cárgala en TradingView | `tour3Text` |
+| 1 of 3 | Elige un mercado | In Lite: «Busca una empresa o una cripto, o usa las pestañas…». In Pro: «Acota las 2.834 estrategias…». |
+| 2 of 3 | Lee la curva | `tour2Text` |
+| 3 of 3 | Compra y cárgala en TradingView | `tour3Text` |
 
-- **Continuar**, **Atrás** y **Empezar** (en el paso 3).
-- **×** o **Esc** lo cierran.
-- **→ / ←** cambian de paso (al revés en árabe).
-- Un clic en la imagen avanza; deslizar más de 40 px cambia de paso.
-- Al cerrarlo se guarda `edgefolio-tour-v1` y no vuelve a salir solo.
+- **Continuar**, **Atrás** and **Empezar** (on step 3).
+- **×** or **Esc** close it.
+- **→ / ←** change step (the other way round in Arabic).
+- A click on the picture moves on; swiping more than 40 px changes step.
+- Closing it saves `edgefolio-tour-v1`, and it does not come up on its own again.
 
-### Qué ve y qué hace
+### What they see and do
 
-| Zona | Qué pasa |
+| Area | What happens |
 |---|---|
-| **Cinta de cotizaciones** | Las estrategias de pago por beneficio neto %, por ejemplo «AAPL · 1C00 +85,80 %». Se desliza de lado y no se puede pulsar. |
-| **Buscador** «Busca una empresa, cripto o indicador» | Filtra al escribir, por nombre, ticker, indicador o clave. Es el mismo buscador que Pro. |
-| **Pestañas** | **Destacadas** (por beneficio neto %), **Tasa de acierto** (por acierto), **Acciones**, **Cripto**, **Gratis** (precio 0) y **Novedades · 3** (últimos 30 días). Se combinan con la búsqueda. |
-| **Aviso «Riesgo de sobreajuste»** | Siempre visible; no se cierra |
+| **Ticker strip** | The paid strategies by net profit %, for example «AAPL · 1C00 +85,80 %». It scrolls sideways and cannot be clicked. |
+| **Search** «Busca una empresa, cripto o indicador» | Filters as you type, by name, ticker, indicator or key. It is the same search as Pro's. |
+| **Tabs** | **Destacadas** (by net profit %), **Tasa de acierto** (by win rate), **Acciones**, **Cripto**, **Gratis** (price 0) and **Novedades · 3** (last 30 days). They combine with the search. |
+| **«Riesgo de sobreajuste» notice** | Always visible; it does not close |
 
-**Packs:**
-- **Top 5 por beneficio:** 249 US$ (antes 395 US$; «Ahorra un 37 %»).
-- **Inicio en cripto:** 119 US$ (antes 158 US$; «Ahorra un 25 %»).
-- **Pareja Amazon:** 119 US$ (antes 158 US$).
-- **Añadir pack** lo mete en el carrito y el botón pasa a «✓ En el carrito»:
-  - sus estrategias que estaban sueltas salen del carrito;
-  - también salen los packs que comparten alguna estrategia con él.
-- Otro clic en «✓ En el carrito» quita el pack.
+**Bundles:**
+- **Top 5 por beneficio:** 249 US$ (was 395 US$; «Ahorra un 37 %»).
+- **Inicio en cripto:** 119 US$ (was 158 US$; «Ahorra un 25 %»).
+- **Pareja Amazon:** 119 US$ (was 158 US$).
+- **Añadir pack** puts it in the cart and the button turns into «✓ En el carrito»:
+  - its strategies that were in the cart on their own leave the cart;
+  - so do the packs that share a strategy with it.
+- Another click on «✓ En el carrito» removes the pack.
 
-**Arma tu pack** (5 por 249 US$):
-- 5 huecos y el texto «Elige N más · 5 por 249 US$». El botón **Añadir pack** sale gris hasta tener 5.
-- Un clic en un hueco, o en el botón sin estar completo, abre el **selector**:
-  - las 7 estrategias de pago con casilla, y el contador «N / 5»;
-  - una sexta marca se ignora;
-  - cualquier cambio saca el pack del carrito;
-  - **Hecho** o **Esc** lo cierran.
-- Con 5, el botón mete el pack en el carrito («En el carrito»), con las mismas reglas que los packs.
+**Arma tu pack** (5 for 249 US$):
+- 5 slots and the text «Elige N más · 5 por 249 US$». The **Añadir pack** button is grey until there are 5.
+- A click on a slot, or on the button while incomplete, opens the **picker**:
+  - the 7 paid strategies with a checkbox, and the «N / 5» counter;
+  - a sixth tick is ignored;
+  - any change takes the pack out of the cart;
+  - **Hecho** or **Esc** close it.
+- With 5, the button puts the pack in the cart («En el carrito»), with the same rules as the bundles.
 
-**Tarjetas** (columnas de al menos 270 px):
+**Cards** (columns at least 270 px wide):
 
-| Elemento | Clic → resultado |
+| Element | Click → result |
 |---|---|
-| Ticker, con la etiqueta «Novedades» si es nueva, o la curva con «⚠ Backtest» | Abre la ficha (pantalla 3) |
-| «+85,80 % ?», «Tasa de acierto …?», «… operaciones ?» | Burbuja con la explicación; solo hay una abierta a la vez |
-| **Nota** A–D | Al pasar el ratón: «Muestra: N operaciones cerradas…». [Regla] A ≥ 300, B ≥ 100, C ≥ 30 operaciones. |
-| «Desde su publicación +9,4 %» | Verde, o rojo si es negativo. [Simulado] |
-| ♡ | Favorita, sí o no (pantalla 8) |
-| Comparar | Entra o sale de la comparación, hasta 3 (pantalla 2) |
-| **Ficha técnica** / **Cómo decide** | Pantallas 3 y 4 |
-| **Comprar** | Entra en el carrito → «✓ En el carrito». Otro clic la quita; si está dentro de un pack, quita el pack. |
-| **Descargar** (gratis) | Abre la pantalla 6 |
+| Ticker, with the «Novedades» label if it is new, or the curve with «⚠ Backtest» | Opens the strategy page (screen 3) |
+| «+85,80 % ?», «Tasa de acierto …?», «… operaciones ?» | A bubble with the explanation; only one open at a time |
+| **Grade** A–D | On hover: «Muestra: N operaciones cerradas…». [Regla] A ≥ 300, B ≥ 100, C ≥ 30 trades. |
+| «Desde su publicación +9,4 %» | Green, or red if negative. [Simulado] |
+| ♡ | Favourite, yes or no (screen 8) |
+| Comparar | Into or out of Compare, up to 3 (screen 2) |
+| **Ficha técnica** / **Cómo decide** | Screens 3 and 4 |
+| **Comprar** | Goes into the cart → «✓ En el carrito». Another click removes it; if it is in a pack, removes the pack. |
+| **Descargar** (free) | Opens screen 6 |
 
-Debajo: «Mostrando N de 2.834» y **Ver más** [Simulado].
+Below: «Mostrando N de 2.834» and **Ver más** [Simulado].
 
-**Carrito flotante** (pantalla 5):
-- Se queda pegado abajo mientras haya algo en el carrito.
-- Si hay estrategias en comparación, la píldora **Comparar · N** va justo encima.
+**Floating cart** (screen 5):
+- Stays stuck at the bottom while there is something in the cart.
+- If there are strategies in Compare, the **Comparar · N** pill goes just above it.
 
-**Estados:**
-- **Vacío:** «Ninguna estrategia coincide».
-- **Cargando / error:** no diseñados.
-- **Hecho:** tarjetas y contador.
+**States:**
+- **Empty:** «Ninguna estrategia coincide».
+- **Loading / error:** not designed.
+- **Done:** cards and counter.
 
 ---
 
 ## 2 · Pro
 
 **changed:**
-- en la vista Tarjetas, el nombre del indicador abre su página en TradingView;
-- Esc cierra los desplegables de filtros;
-- la etiqueta «Tabla» usa la clave `viewTableTab` (mismo texto).
+- in the Tarjetas view, the indicator's name opens its page on TradingView;
+- Esc closes the filter dropdowns;
+- the «Tabla» label uses the `viewTableTab` key (same text).
 
-**Pantalla:** `/` en modo Pro, en `Storefront v7.dc.html`, bloque Pro.
+**Screen:** `/` in Pro mode, in `Storefront v7.dc.html`, the Pro block.
 
-- **Franja del carrito y escalera de descuento:** ver la pantalla 5.
-- **Panel de filtros:** a la izquierda; 📱 encima de la lista.
-  - El contador «N · estrategias mostradas» y **Restablecer filtros**.
+- **Cart strip and discount ladder:** see screen 5.
+- **Filter panel:** on the left; 📱 above the list.
+  - The «N · estrategias mostradas» counter and **Restablecer filtros**.
   - **Solo GRATIS.**
-  - **16 deslizadores de rango**, cada uno con su histograma:
-    - Beneficio neto ($) y Precio ($) siempre abiertos;
-    - los otros 14, plegados: Beneficio neto (%), Operaciones cerradas, Tasa de acierto (%), Factor de beneficio, Entrenamiento (meses), Pérdida máxima ($), Pérdida máxima (%), Beneficio medio ($), Beneficio medio (%), Velas medias por operación, Actividad por vela, Número de velas, Precisión f1 (%), Profundidad del árbol;
-    - las asas se arrastran, y un clic en la pista mueve la más cercana;
-    - un asa en el extremo significa «sin límite»;
-    - las casillas mín. y máx. se aplican con Intro o al salir;
-    - al pasar el ratón por una barra del histograma se ve «N estrategias».
-  - **5 desplegables** (Símbolo, Temporalidad, Indicadores, Mercado, Fecha de publicación):
-    - buscador, **Seleccionar todo** / **Quitar todo**, y casillas con su recuento;
-    - si no hay nada marcado, la lista queda vacía;
-    - un clic fuera o **Esc** cierran el desplegable.
-  - [Regla] Los filtros se combinan con Y; dentro de un desplegable, las opciones se combinan con O.
-- **Encima de la lista:**
-  - **Ordenar** (Beneficio neto, Tasa de acierto, Precio, Operaciones cerradas), siempre de mayor a menor.
-  - El buscador.
-  - **Filas / Tarjetas / Tabla**, que se guarda.
-  - Una **etiqueta** por filtro activo con su ×, y **Borrar filtros**.
+  - **16 range sliders**, each with its histogram:
+    - Beneficio neto ($) and Precio ($) always open;
+    - the other 14, folded: Beneficio neto (%), Operaciones cerradas, Tasa de acierto (%), Factor de beneficio, Entrenamiento (meses), Pérdida máxima ($), Pérdida máxima (%), Beneficio medio ($), Beneficio medio (%), Velas medias por operación, Actividad por vela, Número de velas, Precisión f1 (%), Profundidad del árbol;
+    - the handles drag, and a click on the track moves the nearest one;
+    - a handle at the end means «sin límite» (no limit);
+    - the min and max boxes apply on Enter or on leaving them;
+    - hovering a histogram bar shows «N estrategias».
+  - **5 dropdowns** (Símbolo, Temporalidad, Indicadores, Mercado, Fecha de publicación):
+    - a search, **Seleccionar todo** / **Quitar todo**, and checkboxes with their count;
+    - with nothing ticked, the list is empty;
+    - a click outside or **Esc** close the dropdown.
+  - [Regla] Filters combine with AND; inside a dropdown, the options combine with OR.
+- **Above the list:**
+  - **Ordenar** (Beneficio neto, Tasa de acierto, Precio, Operaciones cerradas), always highest first.
+  - The search.
+  - **Filas / Tarjetas / Tabla**, which is saved.
+  - A **chip** per active filter with its ×, and **Borrar filtros**.
 - **Filas:**
-  - el ticker enlaza con TradingView;
-  - los botones Ficha técnica y Cómo decide;
-  - la curva y 4 cifras;
-  - Añadir al carrito o Descargar.
+  - the ticker links to TradingView;
+  - the Ficha técnica and Cómo decide buttons;
+  - the curve and 4 figures;
+  - Añadir al carrito or Descargar.
 - **Tarjetas:**
-  - las dos curvas y 6 cifras;
-  - «CLAVE · indicador» abre la página del indicador en TradingView.
+  - the two curves and 6 figures;
+  - «CLAVE · indicador» opens the indicator's page on TradingView.
 - **Tabla:**
-  - clic en una cabecera numérica para ordenar;
-  - clic en una fila para desplegarla (una cada vez);
-  - Comparar y carrito en la fila;
-  - 📱 se desplaza de lado.
-  - «Filas por página» y los botones de página son [Simulado].
-- **Comparar** (también desde las tarjetas Lite):
-  - la píldora **Comparar · N** abre «Comparar estrategias»;
-  - una columna por estrategia, con ×;
-  - en cada fila, el mejor valor en verde (en el precio, el más bajo);
-  - quitar la última, × o **Esc** cierran.
+  - click a numeric header to sort;
+  - click a row to unfold it (one at a time);
+  - Comparar and cart in the row;
+  - 📱 it scrolls sideways.
+  - «Filas por página» and the page buttons are [Simulado].
+- **Compare** (also from Lite's cards):
+  - the **Comparar · N** pill opens «Comparar estrategias»;
+  - one column per strategy, with ×;
+  - in each row, the best value in green (for the price, the lowest);
+  - removing the last one, × or **Esc** close it.
 
-**Estados:**
-- **Vacío:** «Ninguna estrategia coincide».
-- **Cargando / error:** no diseñados (en la tienda, `GET /api/strategies`).
-- **Hecho:** la lista.
+**States:**
+- **Empty:** «Ninguna estrategia coincide».
+- **Loading / error:** not designed (in the shop, `GET /api/strategies`).
+- **Done:** the list.
 
 ---
 
-## 3 · Ficha de la estrategia (/s/<id>)
+## 3 · Strategy page (/s/<id>)
 
 **changed:**
-- «Actualización disponible» solo sale a quien tiene la v1;
-- la dirección sigue a la ficha, y Atrás, Adelante y recargar funcionan.
+- «Actualización disponible» only shows to whoever has v1;
+- the address follows the strategy page, and Back, Forward and reload work.
 
-**Pantalla:** `Storefront v7.dc.html`, bloque de la ficha.
+**Screen:** `Storefront v7.dc.html`, the strategy page block.
 
-1. **Cabecera:**
+1. **Header:**
    - «Volver a la tienda»;
-   - el gráfico de velas difuminado y «Nombre · TICKER»;
-   - **Abrir en TradingView** y las etiquetas «1Day», el mercado y la clave;
-   - el precio, con **Añadir al carrito** o **Descargar** (si es gratis);
-   - «Abrir en otra pestaña» y ♡ Favoritas.
-2. **Pestañas Ficha técnica | Cómo decide** (pantalla 4).
-3. La tarjeta «Mira cómo decide esta estrategia», que lleva a la pantalla 4.
+   - the blurred candle chart and «Nombre · TICKER»;
+   - **Abrir en TradingView** and the «1Day», market and key labels;
+   - the price, with **Añadir al carrito** or **Descargar** (if free);
+   - «Abrir en otra pestaña» and ♡ Favoritas.
+2. **Ficha técnica | Cómo decide tabs** (screen 4).
+3. The «Mira cómo decide esta estrategia» card, which leads to screen 4.
 4. «En TradingView, pon el gráfico en la temporalidad 1Day.»
-5. El aviso de sobreajuste.
-6. **Backtest frente a resultado real**, con la nota A–D y dos barras. Debajo, «Cifras de ejemplo…» [Simulado].
-7. **Versiones:**
-   - v2, «Reconstrucción…», con «Actualización disponible» solo para quien tiene la v1;
+5. The overfitting notice.
+6. **Backtest frente a resultado real**, with the A–D grade and two bars. Below, «Cifras de ejemplo…» [Simulado].
+7. **Versions:**
+   - v2, «Reconstrucción…», with «Actualización disponible» only for whoever has v1;
    - v1 · 27 sep 2024.
-8. Los **gráficos** de la estrategia y de velas.
-9. Los **14 resultados del backtest**. Un dato que falta sale como «—».
-10. **Sobre el indicador**, con «Ver el indicador en TradingView».
-11. **Vista previa del Pine Script**, cortada: líneas 5–16 legibles y 17–21 difuminadas, con «El resto del script se entrega tras la compra». [Regla] El script completo nunca llega al navegador.
-12. **Formatos:** Pine Script (.pine), Markdown para IA (.md), Python (.py, BETA) y JavaScript (.js, BETA).
+8. The strategy's and the candles' **charts**.
+9. The **14 backtest results**. A missing figure shows as «—».
+10. **Sobre el indicador**, with «Ver el indicador en TradingView».
+11. **Pine Script preview**, cut: lines 5–16 readable and 17–21 blurred, with «El resto del script se entrega tras la compra». [Regla] The full script never reaches the browser.
+12. **Formats:** Pine Script (.pine), Markdown for AI (.md), Python (.py, BETA) and JavaScript (.js, BETA).
 
-**Diferencia que se mantiene:** en la tienda, las vistas previas de pago van cortadas y las gratuitas enteras. El diseño muestra cortada también la gratuita (NVDA 1S00). Se mantiene lo de la tienda.
+**A difference that stays:** in the shop, paid previews are cut and free ones whole. The design shows the free one cut too (NVDA 1S00). The shop's way stays.
 
-**Estados:**
-- **Cargando:** el editor del Pine Script sale vacío hasta que llega el archivo.
-- **Error:** el editor se queda vacío y sin mensaje (no diseñado).
-- **Hecho:** la ficha completa.
+**States:**
+- **Loading:** the Pine Script editor is blank until the file arrives.
+- **Error:** the editor stays blank, with no message (not designed).
+- **Done:** the full strategy page.
 
-📱 Las tarjetas van una debajo de otra y el editor se desplaza de lado.
+📱 The cards go one under another and the editor scrolls sideways.
 
 ---
 
 ## 4 · Cómo decide (/s/<id>/tree)
 
 **changed:**
-- «Comprar para desbloquear» solo añade al carrito, y en una estrategia gratis abre la pantalla 6;
-- la dirección guarda `/tree`;
-- el árbol usa las fuentes de la página (sin cambio visible).
+- «Comprar para desbloquear» only adds to the cart, and on a free strategy opens screen 6;
+- the address keeps `/tree`;
+- the tree uses the page's fonts (no visible change).
 
-**Pantalla:** `Strategy Tree.dc.html`, dentro de la ficha.
+**Screen:** `Strategy Tree.dc.html`, inside the strategy page.
 
-| Control | Qué pasa |
+| Control | What happens |
 |---|---|
-| **Árbol \| Bloques** | Dos formas de dibujar el mismo árbol |
-| **Visitante \| Propietario** | [Simulado] Interruptor de demostración; en la tienda depende de la compra |
-| Clic en una pregunta o en su **Sí / No** | El camino va hasta ella |
-| Resultado (Comprar / Vender / Esperar) | Ratón encima → la regla en una frase. Clic → pone los valores que llegan a ese resultado. |
-| Arrastrar | Mueve el árbol |
-| **Valores de los indicadores** | Deslizadores coloreados (Compraría, Vendería, Esperaría), y la nota «Umbrales ya optimizados» |
-| **Ejemplo de compra / de venta** | Pone los valores del resultado más fuerte |
-| **Ver todas las reglas en frases (N)** | Lista las reglas; un clic en una salta a ella |
-| Ramas «Parte de pago» + **Comprar para desbloquear** | Añade la estrategia al carrito → «Añadida al carrito». En una gratis, abre la pantalla 6. |
-| **Volver a la ficha técnica** | Vuelve a la pantalla 3 |
+| **Árbol \| Bloques** | Two ways of drawing the same tree |
+| **Visitante \| Propietario** | [Simulado] A demo switch; in the shop it depends on the purchase |
+| Click on a question or on its **Sí / No** | The path runs to it |
+| Result (Comprar / Vender / Esperar) | Hover → the rule in one sentence. Click → sets the values that reach that result. |
+| Drag | Moves the tree |
+| **Valores de los indicadores** | Coloured sliders (Compraría, Vendería, Esperaría), and the note «Umbrales ya optimizados» |
+| **Ejemplo de compra / de venta** | Sets the values of the strongest result |
+| **Ver todas las reglas en frases (N)** | Lists the rules; a click on one jumps to it |
+| «Parte de pago» branches + **Comprar para desbloquear** | Adds the strategy to the cart → «Añadida al carrito». On a free one, opens screen 6. |
+| **Volver a la ficha técnica** | Back to screen 3 |
 
-**Estados:**
-- **Cargando:** «Cargando el árbol…».
+**States:**
+- **Loading:** «Cargando el árbol…».
 - **Error:** «No se pudo cargar el árbol: …».
-- **Hecho:** el árbol.
+- **Done:** the tree.
 
-📱 Los deslizadores van encima del árbol.
+📱 The sliders go above the tree.
 
 ---
 
-## 5 · Carrito y pago
+## 5 · Cart and payment
 
 **changed:**
-- «Vaciar carrito» quita también los packs;
-- el subtotal tachado solo sale si hay descuento;
-- «Pagas X US$ con PayPal» también en Pro;
-- en Lite, el código muestra si es válido;
-- cada estrategia se cobra una sola vez.
+- «Vaciar carrito» also removes the packs;
+- the struck-through subtotal only shows when there is a discount;
+- «Pagas X US$ con PayPal» in Pro too;
+- in Lite, the code shows whether it is valid;
+- each strategy is charged only once.
 
-**Pantalla:** el carrito flotante de Lite y la franja de Pro, en `Storefront v7.dc.html`.
+**Screen:** Lite's floating cart and Pro's strip, in `Storefront v7.dc.html`.
 
-**Lite, carrito flotante:**
-- «Carrito · N» y la etiqueta «−35 %».
-- **¿Tienes un código?** abre la casilla «Código» con **Aplicar**. Al lado sale «Código de descuento aplicado» o «Código no válido: sin descuento».
-- El subtotal tachado (solo si hay descuento), el total y «Pagas 154,05 US$ con PayPal».
+**Lite, floating cart:**
+- «Carrito · N» and the «−35 %» label.
+- **¿Tienes un código?** opens the «Código» box with **Aplicar**. Next to it shows «Código de descuento aplicado» or «Código no válido: sin descuento».
+- The struck-through subtotal (only with a discount), the total and «Pagas 154,05 US$ con PayPal».
 - **Pagar**.
 
-**Pro, franja del carrito:**
-- «Carrito · N» y **Vaciar carrito**.
-- La escalera: «15 % de descuento por volumen + 20 % con el código» y «Añade 53,00 US$ más para llegar al 20 %». Hay 5 marcas: 160, 290, 500, 1.000 y 2.500 US$, que dan un 15, 20, 25, 40 y 70 %.
-- La casilla del código, los totales y **Pagar**.
+**Pro, cart strip:**
+- «Carrito · N» and **Vaciar carrito**.
+- The ladder: «15 % de descuento por volumen + 20 % con el código» and «Añade 53,00 US$ más para llegar al 20 %». It has 5 marks: 160, 290, 500, 1,000 and 2,500 US$, giving 15, 20, 25, 40 and 70 %.
+- The code box, the totals and **Pagar**.
 
-**Fila de confianza** (bajo «Pagar», en Lite y en Pro): «PayPal: nunca vemos tu tarjeta» · «Enlaces: 7 días, 10 descargas» · «Factura por correo» · sales@tuisku.eu.
+**Trust row** (under «Pagar», in Lite and in Pro): «PayPal: nunca vemos tu tarjeta» · «Enlaces: 7 días, 10 descargas» · «Factura por correo» · sales@tuisku.eu.
 
 **[Regla]:**
-- **Tramos:** cada tramo cuenta cuando el subtotal supera su importe (`api/settings.py`). El código suma su %, con un tope total del 70 %.
-- **Precios:** el servidor calcula todos los precios, y los códigos se comprueban en el servidor.
-- **Packs:** sacan las estrategias sueltas y los otros packs que comparten alguna estrategia.
+- **Tiers:** each tier counts when the subtotal goes over its amount (`api/settings.py`). The code adds its %, with a total cap of 70 %.
+- **Prices:** the server works out every price, and codes are checked on the server.
+- **Packs:** they take out the loose strategies and the other packs that share a strategy.
 
-**Ejemplo:** el carrito de prueba (3 × 79 US$) suma 237 US$; con −35 % queda en **154,05 US$**, o «≈ 142 €».
+**Example:** the test cart (3 × 79 US$) adds up to 237 US$; with −35 % it comes to **154,05 US$**, or «≈ 142 €».
 
 **Pagar:**
-- Con el carrito vacío, no pasa nada.
-- Si no, PayPal y luego la pantalla 7. [Simulado] El prototipo salta PayPal.
+- With the cart empty, nothing happens.
+- Otherwise PayPal and then screen 7. [Simulado] The prototype skips PayPal.
 
-**Estados:**
-- **Vacío:** Lite no muestra el carrito; Pro muestra «Carrito · 0».
-- **Error:** código no válido.
-- **Cargando / error de PayPal:** no diseñados.
-- **Hecho:** pantalla 7.
+**States:**
+- **Empty:** Lite does not show the cart; Pro shows «Carrito · 0».
+- **Error:** an invalid code.
+- **Loading / PayPal error:** not designed.
+- **Done:** screen 7.
 
-📱 El carrito flotante va 76 px por encima del borde, sobre la barra inferior.
+📱 The floating cart sits 76 px above the edge, over the bottom bar.
 
 ---
 
-## 6 · Estrategia gratis por correo (diálogo)
+## 6 · Free strategy by email (dialog)
 
 **changed:**
-- un correo vacío o no válido muestra su error;
-- Intro envía y Esc cierra;
-- pedir otra vez la misma estrategia renueva su enlace.
+- an empty or invalid email shows its error;
+- Enter sends and Esc closes;
+- asking again for the same strategy renews its link.
 
-**Pantalla:** diálogo de `Storefront v7.dc.html`. Se abre con **Descargar** en una estrategia gratis (pantallas 1–4).
+**Screen:** a dialog of `Storefront v7.dc.html`. It opens with **Descargar** on a free strategy (screens 1–4).
 
-1. Muestra la estrategia, «Consíguela gratis» y «Escribe tu correo y te enviamos el enlace de descarga.».
-2. El campo **Correo**: al escribir se borra el error, e **Intro** envía.
-3. La casilla ☐ «Avísame también de estrategias nuevas (opcional)», **sin marcar** de entrada. [Regla] RGPD.
+1. Shows the strategy, «Consíguela gratis» and «Escribe tu correo y te enviamos el enlace de descarga.».
+2. The **Correo** field: typing clears the error, and **Enter** sends.
+3. The ☐ «Avísame también de estrategias nuevas (opcional)» checkbox, **unticked** at first. [Regla] GDPR.
 4. **Enviarme el enlace:**
-   - vacío → «Escribe tu correo electrónico.»;
-   - no válido → «Eso no parece un correo electrónico.» (en rojo, con el borde rojo);
-   - válido → «Hecho. Mira tu correo: el enlace vale 7 días.» y **Volver a la tienda**.
-5. La estrategia aparece en la pantalla 8, o su enlace vuelve a empezar si ya estaba.
-6. **×** o **Esc** cierran el diálogo.
+   - empty → «Escribe tu correo electrónico.»;
+   - invalid → «Eso no parece un correo electrónico.» (in red, with a red border);
+   - valid → «Hecho. Mira tu correo: el enlace vale 7 días.» and **Volver a la tienda**.
+5. The strategy appears on screen 8, or its link starts again if it was already there.
+6. **×** or **Esc** close the dialog.
 
-**Estados:**
-- **Vacío:** el formulario.
-- **Error:** el correo.
-- **Cargando:** no diseñado.
-- **Hecho:** el mensaje verde.
+**States:**
+- **Empty:** the form.
+- **Error:** the email.
+- **Loading:** not designed.
+- **Done:** the green message.
 
 ---
 
-## 7 · Gracias (/thanks)
+## 7 · Thanks (/thanks)
 
 **same**
 
-**Pantalla:** `Storefront v7.dc.html`, bloque Gracias, con el tutorial de instalación en un diálogo.
+**Screen:** `Storefront v7.dc.html`, the Thanks block, with the install tutorial in a dialog.
 
-**Página de gracias:**
-- «¡Gracias! El pago se ha completado.», con el total pagado en USD y «Pagado con PayPal · Pedido EF-xxxxx».
-- «Cada enlace vale 7 días y hasta 10 descargas…» y **Descargar todo** [Simulado].
-- Una fila por estrategia, con **.pine**, **.zip**, **Ficha técnica ↗** y **Cómo decide ↗** (en otra pestaña).
-- «Añádela a TradingView», con **Ver el tutorial** y 5 casillas de pasos (📱 una debajo de otra).
-- **Ir a Mis estrategias** y **Volver a la tienda**.
+**Thanks page:**
+- «¡Gracias! El pago se ha completado.», with the total paid in USD and «Pagado con PayPal · Pedido EF-xxxxx».
+- «Cada enlace vale 7 días y hasta 10 descargas…» and **Descargar todo** [Simulado].
+- One row per strategy, with **.pine**, **.zip**, **Ficha técnica ↗** and **Cómo decide ↗** (in another tab).
+- «Añádela a TradingView», with **Ver el tutorial** and 5 step checkboxes (📱 one under another).
+- **Ir a Mis estrategias** and **Volver a la tienda**.
 
-**Tutorial de instalación** (5 pasos):
-1. Descarga y copia el script.
-2. Entra en TradingView.
-3. Abre el gráfico correcto, con el enlace «Abrir AMZN en TradingView».
-4. Pégalo en el Pine Editor.
-5. Añádela al gráfico.
+**Install tutorial** (5 steps):
+1. Download and copy the script.
+2. Go to TradingView.
+3. Open the right chart, with the «Abrir AMZN en TradingView» link.
+4. Paste it in the Pine Editor.
+5. Add it to the chart.
 
-- **Continuar**, **Atrás** y **Listo**.
-- Los puntos se pueden pulsar.
-- **→ / ←**, **Esc** o **×**.
-- Un clic en la imagen avanza, y se puede deslizar.
-- Sale solo la primera vez (`edgefolio-install-v1`).
+- **Continuar**, **Atrás** and **Listo**.
+- The dots can be clicked.
+- **→ / ←**, **Esc** or **×**.
+- A click on the picture moves on, and it can be swiped.
+- It only comes up the first time (`edgefolio-install-v1`).
 
-**Estados:**
-- **Hecho.**
-- Sin pedido, el prototipo muestra uno de ejemplo [Simulado].
+**States:**
+- **Done.**
+- Without an order, the prototype shows a sample one [Simulado].
 
 ---
 
 ## 8 · Mis estrategias (/mine)
 
 **changed:**
-- «Pedir un enlace nuevo» mantiene la fecha de compra, el pedido y la versión;
-- cada fila lleva también .zip, «Ficha técnica ↗» y «Cómo decide ↗».
+- «Pedir un enlace nuevo» keeps the purchase date, the order and the version;
+- each row also carries .zip, «Ficha técnica ↗» and «Cómo decide ↗».
 
-**Pantalla:** `Storefront v7.dc.html`, bloque Mis estrategias.
+**Screen:** `Storefront v7.dc.html`, the Mis estrategias block.
 
-**Se mantiene de la tienda:** el bloque **«¿Compraste sin cuenta?»**, que pide demostrar un correo. No está en el diseño, pero no es una baja.
+**Kept from the shop:** the **«¿Compraste sin cuenta?»** block, which asks to prove an email. It is not in the design, but it is not a removal.
 
-**Una fila por compra o descarga:**
-- «Comprada el …» o «Descarga gratuita el …», y el pedido.
-- El estado: «Enlace válido N días más» o «El enlace caducó». [Regla] 7 días y 10 descargas desde el último enlace.
-- **Obtener la actualización · v2:** solo en compras anteriores a la v2. [Simulado]
-- **.pine** y **.zip**, mientras el enlace es válido.
-- **Pedir un enlace nuevo**, cuando caducó.
-- **Ficha técnica ↗** y **Cómo decide ↗**.
+**One row per purchase or download:**
+- «Comprada el …» or «Descarga gratuita el …», and the order.
+- The status: «Enlace válido N días más» or «El enlace caducó». [Regla] 7 days and 10 downloads from the last link.
+- **Obtener la actualización · v2:** only on purchases made before v2. [Simulado]
+- **.pine** and **.zip**, while the link is valid.
+- **Pedir un enlace nuevo**, once it has expired.
+- **Ficha técnica ↗** and **Cómo decide ↗**.
 
 **Favoritas:**
-- Cada una abre su ficha con un clic, tiene tres alertas (**Versión nueva**, **Bajada de precio**, **En un pack**) y el ♥ la quita.
-- Sin favoritas: «Pulsa el corazón de una estrategia para seguirla.»
+- Each one opens its strategy page with a click, has three alerts (**Versión nueva**, **Bajada de precio**, **En un pack**), and the ♥ removes it.
+- With no favourites: «Pulsa el corazón de una estrategia para seguirla.»
 
-**Abajo:** **Añádela a TradingView** (abre el tutorial) y **Volver a la tienda**.
+**At the bottom:** **Añádela a TradingView** (opens the tutorial) and **Volver a la tienda**.
 
-**Estados:**
-- **Vacío (sin compras):** no diseñado.
-- **Favoritas vacías:** con su mensaje.
-- **Cargando / error:** no diseñados.
-- **Hecho:** las filas.
+**States:**
+- **Empty (no purchases):** not designed.
+- **No favourites:** with its message.
+- **Loading / error:** not designed.
+- **Done:** the rows.
 
 ---
 
-## 9 · Móvil (390 px) con la barra inferior
+## 9 · Phone (390 px) with the bottom bar
 
 **changed:**
-- el carrito flotante y la píldora «Comparar» van encima de la barra;
-- «Buscar» pone el cursor en el buscador;
-- «Carrito» lleva al carrito.
+- the floating cart and the «Comparar» pill go above the bar;
+- «Buscar» puts the cursor in the search;
+- «Carrito» goes to the cart.
 
-**Pantalla:** `Storefront v7.dc.html`, por debajo de 640 px de ancho.
+**Screen:** `Storefront v7.dc.html`, below 640 px wide.
 
-| Botón de la barra inferior | Qué pasa |
+| Bottom bar button | What happens |
 |---|---|
-| **Tienda** | Tienda, arriba. En azul si estás en ella. |
-| **Buscar** | Tienda, con el cursor en su buscador |
-| **Carrito** (con número) | Tienda con el carrito a la vista: en Pro sube a la franja; en Lite el carrito flotante ya está en pantalla |
-| **Mías** | Pantalla 8. En azul si estás en ella. |
+| **Tienda** | The shop, at the top. Blue while you are on it. |
+| **Buscar** | The shop, with the cursor in its search |
+| **Carrito** (with a number) | The shop with the cart in view: in Pro it scrolls up to the strip; in Lite the floating cart is already on screen |
+| **Mías** | Screen 8. Blue while you are on it. |
 
-- Los botones miden al menos 44 px, y quedan 64 px libres bajo el pie.
-- El carrito flotante y la píldora «Comparar» van a 76 px del borde.
-- La cabecera ocupa dos líneas y las tarjetas van en una columna.
-- El panel de Pro va encima de la lista, y la tabla se desplaza de lado.
-- Los diálogos ocupan el ancho menos 16 px por lado.
+- The buttons are at least 44 px, and 64 px are left free under the footer.
+- The floating cart and the «Comparar» pill sit 76 px from the edge.
+- The header takes two lines and the cards go in one column.
+- Pro's panel goes above the list, and the table scrolls sideways.
+- Dialogs take the width minus 16 px on each side.

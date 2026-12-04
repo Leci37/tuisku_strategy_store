@@ -37,8 +37,10 @@ before each thing. This repo's documents are in `docs/` (index: `docs/README.md`
    file is edited for a real change, model docstrings already are. Code names in English. What users see stays in
    their language: templates, `i18n/ui.json`, mails to users, the published text of `market/` (the video scripts);
    what the zip delivers (its formats) is in English, like the script. Paths and file names do not change, and history
-   is not rewritten (`docs/historico/`, the dated `docs/handoff/<date>/CAMBIOS.md`). `docs/design/**` stays as
-   Claude Design delivered it: it is the three-way-merge base of `tools/design_update.py` (rule 17).
+   is not rewritten (`docs/historico/`, the dated `docs/handoff/<date>/CAMBIOS.md`). What Claude Design delivered
+   stays as it came (`docs/design/handoff/`, the templates): it is the three-way-merge base of
+   `tools/design_update.py` (rule 17). The shop's copies of its notes (`docs/design/*.md`) are in English; a design
+   change to one comes in as a conflict, and its new text is translated.
 10. **Every route requires a session** by default; what a guest uses (browsing, buying, downloading with their link,
     the free strategy) is marked `@public`. No hand-written `login_required`. Signing in is the core's, also with an
     email link (0.26): no `login_user` and no shop-made "sign in by email" (the shop dropped its own when it moved to

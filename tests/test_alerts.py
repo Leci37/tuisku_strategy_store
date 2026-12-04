@@ -71,7 +71,7 @@ def test_changes_are_emailed_once_in_the_persons_language(app, settings, paypal,
     assert "Apple (AAPL · 1ADX): versión nueva, v2." in body
     assert "Microsoft" not in body, "no tiene ningún aviso encendido"
     assert f"http://localhost:5105/s/{TSLA}" in body and "/mine" in body
-    assert "0 correos" in run(app), "el mismo cambio no se manda dos veces"
+    assert "0 mails" in run(app), "el mismo cambio no se manda dos veces"
 
 
 def test_a_price_rise_or_switched_off_alert_sends_nothing(app, settings, paypal):
@@ -81,10 +81,10 @@ def test_a_price_rise_or_switched_off_alert_sends_nothing(app, settings, paypal)
     rows = [dict(r) for r in ROWS]
     rows[3]["Price"] = "40"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "0 correos" in run(app)
+    assert "0 mails" in run(app)
     rows[3]["Price"] = "70"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "0 correos" in run(app)
+    assert "0 mails" in run(app)
 
 
 def test_in_the_language_of_the_page_and_only_to_a_proven_email(app, settings, paypal, monkeypatch):
@@ -97,7 +97,7 @@ def test_in_the_language_of_the_page_and_only_to_a_proven_email(app, settings, p
     rows = [dict(r) for r in ROWS]
     rows[3]["Price"] = "45"
     republish(app, settings, paypal, rows, BUNDLES)
-    assert "1 correos; 1 cuentas sin el correo confirmado" in run(app)
+    assert "1 mails; 1 accounts without a confirmed email" in run(app)
     (mail,) = mails("bo@example.com")
     assert mail["subject"] == "Edgefolio: news about your favourite strategies"
     assert "Tesla (TSLA · 1C00): now $45.00, was $50.00. https://shop.example/s/" in mail["body"]

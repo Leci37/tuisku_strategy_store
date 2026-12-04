@@ -1,32 +1,32 @@
-# Estado · market/ de Edgefolio
+# Status · Edgefolio's market/
 
-Lo que hay de verdad, el 2026-11-25.
+What is really there, on 2026-12-04.
 
-| Qué | Dónde | Estado |
+| What | Where | Status |
 |---|---|---|
-| La tienda (su propia web comercial) | `templates/edgefolio/shop.html` y sus vistas; su dirección prevista, `edgefolio.tuisku.ai` (`docs/familia/HERRAMIENTAS.md` del núcleo, «Un servidor para todas») | hecha, en `_ztool_dev`. Si está publicada y vendiendo no lo dice ningún documento del repo; el README pide, antes de volver a vender, regenerar el catálogo («Antes de volver a vender») |
-| Sus textos de venta | `i18n/ui.json`, en los 8 idiomas ([MESSAGES.md](MESSAGES.md)) | hechos |
-| Sus capturas | `docs/img/edgefolio_*.png`, de `tools/screenshots.py` | hechas; `web/img/`, vacía |
-| El SEO (`web/SEO.md`) | lo pone el núcleo con la ficha (`name`, `description` de `tool.json`) | sin escribir |
-| La guía de usuario en vídeo | [videos/VIDEOS.md](videos/VIDEOS.md) | grabada, sin voz |
-| La guía de administración en vídeo | [videos/VIDEOS.md](videos/VIDEOS.md) | grabada, sin voz |
-| El vídeo comercial | — | por escribir y por grabar |
-| Las tiendas de apps | — | no va a ninguna |
+| The shop (its own commercial website) | `templates/edgefolio/shop.html` and its views; its address, `edgefolio.tuisku.ai` (the core's `docs/familia/HERRAMIENTAS.md`, «Un servidor para todas») | done. **Published** at https://edgefolio.tuisku.ai (deployed 2026-12-03/04 from `_ztool_main`), but **not selling yet**: PayPal is still in `fake` mode and the paid scripts are not on the server yet. Before selling again, the README asks to regenerate the catalogue («Before selling again») |
+| Its sales texts | `i18n/ui.json`, in the 8 languages ([MESSAGES.md](MESSAGES.md)) | done |
+| Its screenshots | `docs/img/edgefolio_*.png`, from `tools/screenshots.py` | done; `web/img/`, empty |
+| SEO (`web/SEO.md`) | the core puts it with the tool sheet (`name`, `description` of `tool.json`) | not written |
+| The user guide video | [videos/VIDEOS.md](videos/VIDEOS.md) | recorded, no voice |
+| The admin guide video | [videos/VIDEOS.md](videos/VIDEOS.md) | recorded, no voice |
+| The commercial video | — | to write and to record |
+| App stores | — | not going to any |
 
-**Lo que no hace falta todavía** (MARKET.md §1, «cuando tocan»): `OFFER.md` (no se vende a empresas ni
-on-premise) y `stores/`.
+**Not needed yet** (MARKET.md §1, «when they apply»): `OFFER.md` (no sales to companies or on-premise) and
+`stores/`.
 
-**La ronda en curso:** ninguna. Las de diseño de la tienda (v2 a v7 y el «Improvements Lab», de Claude
-Design, 2026-10-06) están en `docs/design/` y `docs/handoff/`, y las enlaza
-[artifacts/README.md](artifacts/README.md). El encargo de la próxima con Artifacts, en [artifacts/BRIEF.md](artifacts/BRIEF.md).
+**The current round:** none. The shop's design rounds (v2 to v7 and the «Improvements Lab», from Claude Design,
+2026-10-06) are in `docs/design/` and `docs/handoff/`, and [artifacts/README.md](artifacts/README.md) links them.
+The brief for the next one with Artifacts, in [artifacts/BRIEF.md](artifacts/BRIEF.md).
 
-**Lo que frena la venta** (de `docs/handoff/2026-10-06/CAMBIOS.md`, «Lo que sigue abierto», y de
-`docs/ESTADO.md`; lo decide el dueño):
+**What holds back selling** (from `docs/handoff/2026-10-06/CAMBIOS.md`, «Lo que sigue abierto», and
+`docs/ESTADO.md`; the owner decides):
 
-- las condiciones de TradingView: desde el 2026-11-01, sus scripts sólo se venden en su Marketplace (su §23),
-  y las normas de la UE y de España para vender estrategias;
-- el catálogo caduca el 13 jun 2027 (la «Expiry date» de sus scripts) y, sin uno nuevo, después se seguiría
-  vendiendo;
-- los pagos, que pasan al núcleo (PayPal y Stripe, el IVA incluido, el recibo del núcleo);
-- el recibo es de la tienda, sin datos fiscales: la fila de confianza dice «Recibo por correo» (antes, «Factura»,
-  cambiado el 2026-11-25) hasta que llegue el del núcleo, con el IVA ([MESSAGES.md](MESSAGES.md)).
+- TradingView's terms: since 2026-11-01, its scripts are sold only in its Marketplace (its §23), and the EU and
+  Spanish rules for selling strategies;
+- the catalogue expires on 13 Jun 2027 (the «Expiry date» of its scripts) and, without a new one, it would keep
+  being sold afterwards;
+- payments, which move to the core (PayPal and Stripe, VAT included, the core's receipt);
+- the receipt is the shop's, with no tax data: the trust row says «Recibo por correo» (before, «Factura», changed
+  on 2026-11-25) until the core's arrives, with VAT ([MESSAGES.md](MESSAGES.md)).

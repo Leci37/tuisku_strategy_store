@@ -1,258 +1,261 @@
-# Guía de uso de Edgefolio
+# Edgefolio user guide
 
-**Edgefolio** es una tienda de estrategias para TradingView: cada una es un script de Pine Script con su
-backtest. En la tienda puedes filtrarlas, ver su curva, ver cómo decide cada una y descargar el script.
+**Edgefolio** is a shop of TradingView strategies: each one is a Pine Script script with its backtest. In the
+shop you can filter them, see their curve, see how each one decides and download the script.
 
-- **Dónde:** [https://edgefolio.tuisku.ai](https://edgefolio.tuisku.ai)
-- **Sin cuenta** puedes mirarlo todo, comprar y pedir las gratis. La cuenta sirve para tener tus compras
-  juntas en **Mis estrategias** y guardar favoritas. Es la misma cuenta en todas las herramientas de tuisku.
-- **Se paga con PayPal, en dólares (USD).** La tienda nunca ve tu tarjeta.
-- **Ocho idiomas:** español, inglés, portugués, francés, alemán, chino, hindi y árabe.
+Written on 2026-12-04 against the published shop. Button and screen texts are quoted in Spanish, as the
+screenshots show them.
 
-> **Antes de comprar.** Las cifras de cada estrategia son backtests de TradingView sobre precios pasados.
-> Una estrategia ajustada al pasado puede rendir peor con datos nuevos: los resultados pasados no garantizan
-> los futuros. La propia tienda lo recuerda en el aviso «Riesgo de sobreajuste».
+- **Where:** [https://edgefolio.tuisku.ai](https://edgefolio.tuisku.ai)
+- **Without an account** you can look at everything, buy and claim the free strategies. An account keeps your
+  purchases together in **Mis estrategias** and saves favourites. It is the same account in every tuisku tool.
+- **You pay with PayPal, in US dollars (USD).** The shop never sees your card.
+- **Eight languages:** Spanish, English, Portuguese, French, German, Chinese, Hindi and Arabic.
+
+> **Before buying.** Each strategy's figures are TradingView backtests on past prices. A strategy fitted to the
+> past can do worse on new data: past results don't guarantee future ones. The shop itself says so in the
+> «Riesgo de sobreajuste» notice.
 
 ---
 
-## 1. Mirar las estrategias
+## 1. Browsing the strategies
 
-Arriba a la izquierda eliges cómo ver la tienda: **Lite** (tarjetas, para empezar) o **Pro** (filtros y
-tabla). La tienda recuerda la elección.
+Top left you choose how to see the shop: **Lite** (cards, to start with) or **Pro** (filters and table). The
+shop remembers the choice.
 
-La primera vez se abre un **recorrido de tres pasos** («Elige un mercado», «Lee la curva» y «Compra y cárgala
-en TradingView»). Lo cierras con la ×, con **Esc** o con **Empezar**, y lo vuelves a ver con **? Ver tutorial**.
+The first time, a **three-step tour** opens («Elige un mercado», «Lee la curva» and «Compra y cárgala en
+TradingView»). Close it with the ×, with **Esc** or with **Empezar**, and see it again with **? Ver tutorial**.
 
-![El recorrido de bienvenida, paso 1 de 3](img/edgefolio_tour.png)
+![The welcome tour, step 1 of 3](img/edgefolio_tour.png)
 
 ### Lite
 
-![Lite al llegar: la cinta, el buscador, las pestañas, el aviso de sobreajuste, los packs y las primeras tarjetas](img/edgefolio_es_lite.png)
+![Lite on arrival: the ticker strip, the search box, the tabs, the overfitting notice, the bundles and the first cards](img/edgefolio_es_lite.png)
 
-- **El buscador** encuentra por empresa, cripto, indicador o clave mientras escribes («eth» encuentra las
-  cripto contra TetherUS).
-- **Las pestañas:** Destacadas, Tasa de acierto, Acciones, Cripto y Gratis (y Novedades cuando hay
-  estrategias de los últimos 30 días).
-- **Cada tarjeta** enseña la curva del backtest y sus cifras. El **?** de cada cifra explica qué es.
-  - La **nota A–D** dice cuánta prueba respalda el backtest, según sus operaciones cerradas: A desde 100, B
-    desde 50, C desde 25 y D por debajo. Con pocas operaciones, más riesgo de sobreajuste.
-  - Un clic en el ticker o en la curva abre su **ficha** (apartado 2).
-  - **♡** la guarda en favoritas; **Comparar** la pone en la tabla comparativa (hasta 3).
-  - **Comprar** la lleva al carrito; en una gratis, **Descargar** (apartado 5).
-- **Ver más** trae las 24 siguientes.
+- **The search box** finds by company, crypto, indicator or key as you type («eth» finds the cryptos against
+  TetherUS).
+- **The tabs:** «Destacadas», «Tasa de acierto», «Acciones», «Cripto» and «Gratis» (and «Novedades» when there
+  are strategies from the last 30 days).
+- **Each card** shows the backtest curve and its figures. The **?** of each figure explains it.
+  - The **A–D grade** says how much evidence backs the backtest, from its closed trades: A from 100, B from 50,
+    C from 25 and D below. Few trades, more risk of overfitting.
+  - A click on the ticker or the curve opens its **strategy page** (section 2).
+  - **♡** saves it as a favourite; **Comparar** puts it in the comparison table (up to 3).
+  - **Comprar** puts it in the cart; on a free one, **Descargar** (section 5).
+- **Ver más** brings the next 24.
 
 ### Pro
 
-![Pro con el desplegable Símbolo abierto y la tasa de acierto desde el 60 %](img/edgefolio_es_pro_filters.png)
+![Pro with the Símbolo dropdown open and the win rate from 60 %](img/edgefolio_es_pro_filters.png)
 
-- **El panel de filtros:** «Solo GRATIS», 16 rangos (beneficio neto, precio, operaciones, tasa de acierto,
-  factor de beneficio…) con su histograma, y 5 desplegables (símbolo, temporalidad, indicador, índice y fecha
-  de publicación). Los rangos se mueven con las asas o escribiendo el mínimo y el máximo (Intro para aplicar).
-- **Ordenar** por beneficio neto, tasa de acierto, precio u operaciones cerradas, de mayor a menor.
-- **Tres vistas:** Filas, Tarjetas y Tabla. En la Tabla, un clic en una fila la despliega con sus gráficos, la
-  explicación del indicador y los botones **Abrir en TradingView**, **Ficha técnica** y **Cómo decide**.
-- Cada filtro activo sale como una etiqueta con su ×; **Borrar filtros** (o **Restablecer filtros**) los quita
-  todos.
+- **The filter panel:** «Solo GRATIS», 16 ranges (net profit, price, trades, win rate, profit factor…) with
+  their histogram, and 5 dropdowns (symbol, timeframe, indicator, index and release date). Move the ranges with
+  the handles or by typing the minimum and maximum (Enter applies).
+- **Sort** by net profit, win rate, price or closed trades, highest first.
+- **Three views:** «Filas», «Tarjetas» and «Tabla». In the Table, a click on a row expands it with its charts,
+  the indicator's explanation and the buttons **Abrir en TradingView**, **Ficha técnica** and **Cómo decide**.
+- Each active filter shows as a tag with its ×; **Borrar filtros** (or **Restablecer filtros**) removes them
+  all.
 
-### Comparar
+### Compare
 
-Marca hasta tres estrategias con **Comparar** (en las tarjetas de Lite o en la Tabla de Pro) y pulsa la
-píldora **Comparar · N**. El mejor valor de cada fila sale en verde (en el precio, el más bajo).
+Tick up to three strategies with **Comparar** (on Lite's cards or in Pro's Table) and press the **Comparar · N**
+pill. The best value of each row is in green (for the price, the lowest).
 
-![Tres estrategias comparadas, con el mejor valor de cada fila en verde](img/edgefolio_compare.png)
-
----
-
-## 2. La ficha de una estrategia y «Cómo decide»
-
-![La ficha de una estrategia: cabecera, compra, backtest, gráficos y resultados](img/edgefolio_strategy.png)
-
-En la ficha (`/s/…`) tienes:
-
-- el precio y **Añadir al carrito** (o **Descargar**, si es gratis);
-- **Abrir en TradingView**, la página del símbolo;
-- la **temporalidad** que hay que poner en TradingView («En TradingView, pon el gráfico en la temporalidad
-  1D.»): la estrategia se entrenó en ese intervalo;
-- el backtest con su nota, las **versiones**, los dos gráficos y los 14 resultados;
-- **Sobre el indicador:** qué mide y un enlace a su página de TradingView;
-- una **vista previa** del script (cortada) y los **formatos** que recibes: .pine (para TradingView), .md (las
-  reglas en palabras), .py y .js (en beta).
-
-La pestaña **Cómo decide** enseña su árbol de decisión paso a paso: cada caja hace una pregunta sobre un
-indicador del gráfico; si la respuesta es Sí, el camino sube; si es No, baja; y acaba en una puntuación de −1 a
-+1. Tarda unos segundos en cargar.
-
-![Cómo decide en un móvil: los tres pasos que lo explican y el resultado del árbol](img/edgefolio_phone_tree.png)
+![Three strategies compared, with the best value of each row in green](img/edgefolio_compare.png)
 
 ---
 
-## 3. Comprar
+## 2. A strategy's page and «Cómo decide»
 
-### El carrito
+![A strategy page: header, buy button, backtest, charts and results](img/edgefolio_strategy.png)
 
-En Lite, el carrito flota abajo en cuanto añades algo; en Pro es la franja de encima de la lista. Guarda lo
-que añades aunque cierres la página (en este navegador).
+On the strategy page (`/s/…`) you have:
 
-![La franja de Pro con un pack, dos estrategias y un código: la escalera de descuentos](img/edgefolio_es_strip.png)
+- the price and **Añadir al carrito** (or **Descargar**, if it's free);
+- **Abrir en TradingView**, the symbol's page;
+- the **timeframe** to set in TradingView («En TradingView, pon el gráfico en la temporalidad 1D.»): the
+  strategy was trained on that interval;
+- the backtest with its grade, the **versions**, the two charts and the 14 results;
+- **Sobre el indicador:** what it measures and a link to its TradingView page;
+- a **preview** of the script (cut) and the **formats** you get: .pine (for TradingView), .md (the rules in
+  words), .py and .js (in beta).
 
-- **Precio aproximado en tu moneda:** con un idioma de otra moneda, los precios salen redondeados y con «≈»
-  («≈ 67 €»), y el carrito dice lo que pagas de verdad: «Pagas … US$ con PayPal». El botón de la moneda, en la
-  barra, alterna entre tu moneda y USD.
-- **Descuento por importe**, automático: más de 160 US$, un 15 %; más de 290, un 20 %; más de 500, un 25 %; más
-  de 1.000, un 40 %; más de 2.500, un 70 %. En Pro, la escalera dice cuánto falta para el siguiente tramo.
-- **Código de descuento:** escríbelo en «¿Tienes un código?» y pulsa **Aplicar** (o Intro). Se suma al
-  descuento por importe, con un tope del 70 % en total.
-- **Fila de confianza:** «PayPal: nunca vemos tu tarjeta», lo que valen los enlaces (7 días, 10 descargas),
-  «Recibo por correo» y el correo de contacto.
+The **Cómo decide** tab shows its decision tree step by step: each box asks a question about an indicator on
+the chart; if the answer is Yes, the path goes up; if No, down; it ends in a result from −1 to +1 (a score or,
+on strategies of several trees, an action: buy, sell or wait). It takes a few seconds to load.
 
-### Los packs
-
-- **Packs del catálogo** (por ejemplo «Top 5 por beneficio», «Inicio en cripto» o «Pareja Amazon»): varias
-  estrategias por menos que sueltas; cada uno dice cuánto ahorras. **Añadir pack** lo lleva al carrito.
-- **Arma tu pack:** elige 5 estrategias de pago cualesquiera por 249 US$. Abre el selector con un hueco o con
-  **Añadir pack**, busca y marca las 5, y pulsa **Hecho**.
-
-![Arma tu pack: el selector con cinco estrategias elegidas](img/edgefolio_pack.png)
-
-### Pagar
-
-1. Pulsa **Pagar**: la tienda crea el pedido en PayPal por el total que calcula el servidor y te lleva allí.
-2. Aprueba el pago en PayPal.
-3. PayPal te devuelve a la página de **Gracias** (apartado 4).
-
-Si cancelas en PayPal, vuelves a la tienda con el carrito y el código como estaban.
-
-Con la sesión abierta, lo que ya es tuyo dice **«Ya es tuya»** en vez del precio y no se vuelve a cobrar.
+![«Cómo decide» on a phone: the three steps that explain it and the tree's result](img/edgefolio_phone_tree.png)
 
 ---
 
-## 4. Después de pagar: Gracias y la instalación
+## 3. Buying
 
-![La página de gracias: el pedido y una fila por estrategia con sus descargas](img/edgefolio_thanks.png)
+### The cart
 
-- **El pedido:** el total en USD y el número de pedido de PayPal. Recargar la página no cobra otra vez.
-- **Una fila por estrategia** (también las de un pack) con **.pine** y **.zip**, su ficha y Cómo decide.
-  **Descargar todo** baja un .zip con todas.
-- **Los enlaces valen 7 días y 10 descargas.** Cuando caducan, pides otro en Mis estrategias (apartado 6).
-- **El recibo** llega por correo: al de tu cuenta o, si compraste sin cuenta, al de PayPal.
-- Sólo ve los enlaces el navegador que hizo el pedido o la cuenta que lo hizo. Si abres la página en otro
-  sitio, verás «Tus enlaces están en Mis estrategias» y **Entrar para descargar**.
+In Lite, the cart floats at the bottom as soon as you add something; in Pro it is the strip above the list. It
+keeps what you add even if you close the page (in this browser).
 
-### El tutorial de instalación (5 pasos)
+![Pro's strip with a bundle, two strategies and a code: the discount ladder](img/edgefolio_es_strip.png)
 
-Se abre solo la primera vez, con tu primera estrategia; lo vuelves a abrir con **Ver el tutorial**.
+- **Approximate price in your currency:** with a language of another currency, prices show rounded and with
+  «≈» («≈ 67 €»), and the cart says what you really pay: «Pagas … US$ con PayPal». The currency button in the bar
+  switches between your currency and USD.
+- **Discount by amount**, automatic: over 160 US$, 15 %; over 290, 20 %; over 500, 25 %; over 1,000, 40 %; over
+  2,500, 70 %. In Pro, the ladder says how much is missing for the next tier.
+- **Discount code:** type it in «¿Tienes un código?» and press **Aplicar** (or Enter). It adds to the discount
+  by amount, with a cap of 70 % in total.
+- **Trust row:** «PayPal: nunca vemos tu tarjeta», what the links are worth (7 days, 10 downloads), «Recibo por
+  correo» and the contact email.
 
-![Justo después de pagar: el tutorial de instalación, paso 1 de 5](img/edgefolio_install.png)
+### Bundles
 
-1. **Descarga y copia el script:** pulsa .pine, abre el archivo con el Bloc de notas u otro editor, selecciona
-   todo (Ctrl+A) y cópialo (Ctrl+C). En Mac, ⌘ en lugar de Ctrl.
-2. **Entra en TradingView:** desde un ordenador, en tradingview.com, con tu cuenta (el plan gratuito basta).
-3. **Abre el gráfico correcto:** busca el símbolo y elige el intervalo que dice el tutorial. La estrategia se
-   entrenó con ese valor e intervalo: úsala sólo en ese gráfico.
-4. **Pégalo en el Pine Editor:** ábrelo desde la barra lateral derecha, crea un script nuevo, selecciona todo
-   el código de ejemplo, pega el tuyo encima (Ctrl+V) y pulsa «Save».
-5. **Añádela al gráfico:** pulsa «Add to chart». Verás sus compras y ventas en el gráfico y sus resultados en
-   «Strategy Tester». En el móvil la tienes en «Indicators» › «My scripts».
+- **Catalogue bundles** (for example «Top 5 por beneficio», «Inicio en cripto» or «Pareja Amazon»): several
+  strategies for less than separately; each says how much you save. **Añadir pack** puts it in the cart.
+- **Arma tu pack:** pick any 5 paid strategies for 249 US$. Open the picker with a slot or with **Añadir pack**,
+  search, tick the 5 and press **Hecho**.
 
----
+![Arma tu pack: the picker with five strategies chosen](img/edgefolio_pack.png)
 
-## 5. Las estrategias gratis
+### Paying
 
-1. Pulsa **Descargar** en una estrategia gratis (pestaña **Gratis** en Lite, o «Solo GRATIS» en Pro).
-2. Escribe tu correo y pulsa **Enviarme el enlace**. Si marcas la casilla de novedades, te llegará otro correo
-   para confirmarlo (no te apuntamos sin esa confirmación).
-3. Te llega «Tu estrategia gratis: …» con el enlace del .pine y del .zip (7 días, 10 descargas). El enlace
-   nunca sale en la página: sólo por correo.
+1. Press **Pagar**: the shop creates the order in PayPal for the total the server computes and takes you there.
+2. Approve the payment in PayPal.
+3. PayPal brings you back to the **Gracias** page (section 4).
 
-![El diálogo después de enviar: «Hecho. Mira tu correo: el enlace vale 7 días.»](img/edgefolio_es_free_sent.png)
+If you cancel in PayPal, you come back to the shop with the cart and the code as they were.
 
-Como mucho, 10 gratis al día con el mismo correo.
+Signed in, what you already own says **«Ya es tuya»** instead of the price and isn't charged again.
 
 ---
 
-## 6. Tu cuenta y Mis estrategias
+## 4. After paying: Thanks and installing
 
-### Entrar
+![The thank-you page: the order and one row per strategy with its downloads](img/edgefolio_thanks.png)
 
-**Entrar** (arriba a la derecha) o **Mis estrategias** sin sesión llevan a la página de entrar:
+- **The order:** the total in USD and the PayPal order number. Reloading the page doesn't charge again.
+- **One row per strategy** (a bundle's too) with **.pine** and **.zip**, its strategy page and «Cómo decide».
+  **Descargar todo** downloads one .zip with all of them.
+- **The links last 7 days and 10 downloads.** When they expire, ask for another in Mis estrategias (section 6).
+- **The receipt** comes by email: to your account's address or, if you bought without an account, to your
+  PayPal one.
+- Only the browser that placed the order, or the account that placed it, sees the links. If you open the page
+  elsewhere, you'll see «Tus enlaces están en Mis estrategias» and **Entrar para descargar**.
 
-![La página de entrar: contraseña, enlace por correo, llave de acceso y registro](img/edgefolio_es_login.png)
+### The install tutorial (5 steps)
 
-- con tu **correo y contraseña**;
-- **Entrar con un enlace por correo:** te llega un enlace y un código de 8 cifras que valen 15 minutos y una
-  sola vez;
-- **Entrar con una llave de acceso**, si ya tienes una en la cuenta;
-- **Regístrate aquí** para crear la cuenta.
+It opens by itself the first time, with your first strategy; open it again with **Ver el tutorial**.
 
-Después de entrar vuelves a Mis estrategias. El menú de la cuenta (tu inicial y tu correo) trae **Mi cuenta**,
-**Contacto** y **Salir**.
+![Right after paying: the install tutorial, step 1 of 5](img/edgefolio_install.png)
+
+1. **Descarga y copia el script:** press .pine, open the file with Notepad or another editor, select all
+   (Ctrl+A) and copy it (Ctrl+C). On a Mac, ⌘ instead of Ctrl.
+2. **Entra en TradingView:** from a computer, at tradingview.com, with your account (the free plan is enough).
+3. **Abre el gráfico correcto:** search for the symbol and pick the interval the tutorial says. The strategy
+   was trained on that symbol and interval: use it only on that chart.
+4. **Pégalo en el Pine Editor:** open it from the right sidebar, create a new script, select all the sample
+   code, paste yours over it (Ctrl+V) and press «Save».
+5. **Añádela al gráfico:** press «Add to chart». You'll see its buys and sells on the chart and its results in
+   «Strategy Tester». On a phone it is under «Indicators» › «My scripts».
+
+---
+
+## 5. Free strategies
+
+1. Press **Descargar** on a free strategy (the **Gratis** tab in Lite, or «Solo GRATIS» in Pro).
+2. Type your email and press **Enviarme el enlace**. If you tick the newsletter box, another email will ask you
+   to confirm it (you are not signed up without that confirmation).
+3. You get «Tu estrategia gratis: …» with the .pine and .zip link (7 days, 10 downloads). The link never shows
+   on the page: only by email.
+
+![The dialog after sending: «Hecho. Mira tu correo: el enlace vale 7 días.»](img/edgefolio_es_free_sent.png)
+
+At most 10 free strategies a day with the same email.
+
+---
+
+## 6. Your account and Mis estrategias
+
+### Signing in
+
+**Entrar** (top right) or **Mis estrategias** without a session take you to the sign-in page:
+
+![The sign-in page: password, email link, passkey and sign-up](img/edgefolio_es_login.png)
+
+- with your **email and password**;
+- **Entrar con un enlace por correo:** you get a link and an 8-digit code, valid for 15 minutes and once;
+- **Entrar con una llave de acceso**, if your account already has a passkey;
+- **Regístrate aquí** to create the account.
+
+After signing in you come back to Mis estrategias. The account menu (your initial and your email) includes
+**Mi cuenta**, **Contacto** and **Salir**.
 
 ### Mis estrategias
 
-![Mis estrategias: cada compra con su .pine y su .zip, su ficha y cómo decide, y las favoritas](img/edgefolio_mine.png)
+![Mis estrategias: each purchase with its .pine and .zip, its strategy page and «Cómo decide», and the favourites](img/edgefolio_mine.png)
 
-- **Una fila por estrategia**, la más reciente arriba: cuándo la compraste (o la pediste gratis), cuántos días
-  le quedan al enlace, **.pine** y **.zip**.
-- **Pedir un enlace nuevo**, cuando el enlace caducó o gastaste sus descargas: otros 7 días y 10 descargas,
-  con la versión de hoy del script.
-- **Obtener la actualización**, si sale una versión nueva: es gratis hasta la fecha de caducidad de la
-  estrategia (la «Expiry date» de la cabecera de su script).
-- **Añádela a TradingView** abre el tutorial de instalación.
+- **One row per strategy**, newest on top: when you bought it (or claimed it free), how many days its link has
+  left, **.pine** and **.zip**.
+- **Pedir un enlace nuevo**, when the link expired or you used up its downloads: another 7 days and 10
+  downloads, with today's version of the script.
+- **Obtener la actualización**, when a new version comes out: free until the strategy's expiry date (the
+  «Expiry date» in its script's header).
+- **Añádela a TradingView** opens the install tutorial.
 
 ### ¿Compraste sin cuenta?
 
-Lo comprado sin cuenta pasa a tu cuenta sólo cuando **demuestras** que el correo es tuyo; nunca por coincidir
-con el de tu cuenta.
+What you bought without an account moves to your account only when you **prove** the email is yours; never
+because it matches your account's.
 
-![Mis estrategias al abrir el enlace del correo: confirmar que el correo con el que se pagó es de la cuenta](img/edgefolio_mine_proof.png)
+![Mis estrategias on opening the email's link: confirming that the email used to pay belongs to the account](img/edgefolio_mine_proof.png)
 
-1. En **¿Compraste sin cuenta?**, escribe el correo con el que pagaste (el de PayPal o el que diste) y pulsa
+1. In **¿Compraste sin cuenta?**, type the email you paid with (your PayPal one or the one you gave) and press
    **Enviarme el enlace**.
-2. Abre el correo «Confirma tu correo en Edgefolio» (el enlace vale 24 horas).
-3. Pulsa **«Sí, … es mío»**: las compras y las gratis de ese correo salen en tu lista.
+2. Open the email «Confirma tu correo en Edgefolio» (the link lasts 24 hours).
+3. Press **«Sí, … es mío»**: the purchases and free strategies of that email show in your list.
 
-### Favoritas y alertas
+### Favourites and alerts
 
-Pulsa ♡ en cualquier estrategia. Sin cuenta se guardan en este navegador; al entrar, pasan a la cuenta. En Mis
-estrategias eliges sus alertas por correo: **Versión nueva**, **Bajada de precio** y **En un pack**. Llegan una
-vez al día, y sólo a un correo demostrado en la tienda.
-
----
-
-## 7. En el móvil
-
-![Lite en un móvil, con la barra de abajo](img/edgefolio_phone.png)
-
-La tienda funciona igual en el móvil, con una barra abajo: **Tienda**, **Buscar** (va al buscador),
-**Carrito** (con el número de estrategias) y **Mías** (Mis estrategias). Las tarjetas van en una columna y la
-Tabla de Pro se desplaza de lado dentro de su caja. Para instalar una estrategia en TradingView hace falta un
-ordenador (paso 2 del tutorial).
+Press ♡ on any strategy. Without an account they are kept in this browser; when you sign in, they move to the
+account. In Mis estrategias you choose their email alerts: **Versión nueva**, **Bajada de precio** and **En un
+pack**. They arrive once a day, and only to an email proven in the shop.
 
 ---
 
-## 8. Idioma y moneda
+## 7. On a phone
 
-- **El idioma** se cambia en el menú de la barra («ES Español») y cambia la página al momento, sin recargar.
-  La primera vez se usa el de tu navegador. El árabe va de derecha a izquierda.
-- **La moneda:** EUR en español, portugués, francés y alemán; INR en hindi; CNY en chino; SAR en árabe; USD en
-  inglés. Es un precio aproximado: siempre se paga en USD.
+![Lite on a phone, with the bottom bar](img/edgefolio_phone.png)
 
----
-
-## 9. Tus datos
-
-En el menú de la cuenta › **Mi cuenta** › **Mis datos** puedes **descargar tus datos** y **borrar la
-cuenta**. Al borrarla, los pedidos se guardan (los pide la ley fiscal) pero sin tu correo; lo demás de la
-tienda (las gratis, las favoritas, las pruebas de correo) se borra. Lo cuentan las páginas de **Privacidad** y
-**Cookies** del pie.
+The shop works the same on a phone, with a bar at the bottom: **Tienda**, **Buscar** (goes to the search box),
+**Carrito** (with the number of strategies) and **Mías** (Mis estrategias). Cards go in one column and Pro's
+Table scrolls sideways inside its box. Installing a strategy in TradingView needs a computer (step 2 of the
+tutorial).
 
 ---
 
-## 10. Si algo falla
+## 8. Language and currency
 
-- **Los avisos** de la tienda salen arriba, con «No se pudo hacer» y el motivo («Ese enlace ha caducado», «No
-  hay conexión con la tienda»…). Se cierran con su ×.
-- **Un enlace de descarga que ya no vale** te lleva a la tienda (o a Mis estrategias, con la sesión abierta)
-  con el motivo: pide uno nuevo allí.
-- **Contacto:** el enlace **Contacto** del pie (o del menú de la cuenta) abre un formulario. El correo de la
-  tienda sale en la fila de confianza del carrito.
+- **The language** is changed in the bar's menu («ES Español») and changes the page at once, without reloading.
+  The first time, your browser's is used. Arabic runs right to left.
+- **The currency:** EUR in Spanish, Portuguese, French and German; INR in Hindi; CNY in Chinese; SAR in Arabic;
+  USD in English. It is an approximate price: you always pay in USD.
+
+---
+
+## 9. Your data
+
+In the account menu › **Mi cuenta** › **Mis datos** you can **download your data** and **delete the account**.
+When you delete it, the orders are kept (tax law requires them) but without your email; the rest of the shop's
+data (free strategies, favourites, email proofs) is deleted. The **Privacidad** and **Cookies** pages in the
+footer explain it.
+
+---
+
+## 10. If something goes wrong
+
+- **The shop's toasts** show at the top, with «No se pudo hacer» and the reason («Este enlace de descarga ha caducado: …»,
+  «No hay conexión con la tienda.»…). Close them with their ×.
+- **A download link that no longer works** takes you to the shop (or to Mis estrategias, signed in) with the
+  reason: ask for a new one there.
+- **Contact:** the **Contacto** link in the footer (or the account menu) opens a form. The shop's email is in
+  the cart's trust row.

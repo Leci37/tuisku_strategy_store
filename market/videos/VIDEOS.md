@@ -1,36 +1,36 @@
-# Vídeos · Edgefolio
+# Videos · Edgefolio
 
-Cada guía tiene su vídeo, en el canal de YouTube de tuisku: **nunca en el repo** (aquí van su guion y su
-enlace; las imágenes, sí, en GitHub). El estándar: `docs/estandar/MARKET.md` §5 del núcleo; cómo se graba,
+Each guide has its video, on tuisku's YouTube channel: **never in the repo** (only its script and its link go
+here; images do, on GitHub). The standard: the core's `docs/estandar/MARKET.md` §5; how they are recorded,
 `docs/estandar/VIDEO.md`.
 
-| Vídeo | Tipo | De qué sale | Guion | Idioma | YouTube | Duración | Estado |
+| Video | Type | Comes from | Script | Language | YouTube | Length | Status |
 |---|---|---|---|---|---|---|---|
-| Cómo se compra en Edgefolio | guía de usuario | `docs/FLUJO_USUARIO.md` | [scripts/user-guide.md](scripts/user-guide.md) | es | | 1:49 | por regrabar desde 9f5099dc (abajo) |
-| Cómo se administra Edgefolio | guía de administración | `docs/FLUJO_ADMINISTRADOR.md` | [scripts/admin-guide.md](scripts/admin-guide.md) | es | | 0:56 | grabado, sin voz |
-| Edgefolio en un minuto | comercial | `PITCH.md`, `MESSAGES.md` | — | es | | | por escribir |
+| Cómo se compra en Edgefolio | user guide | `docs/FLUJO_USUARIO.md` | [scripts/user-guide.md](scripts/user-guide.md) | es | | 1:49 | to re-record from 9f5099dc (below) |
+| Cómo se administra Edgefolio | admin guide | `docs/FLUJO_ADMINISTRADOR.md` | [scripts/admin-guide.md](scripts/admin-guide.md) | es | | 0:56 | recorded, no voice |
+| Edgefolio en un minuto | commercial | `PITCH.md`, `MESSAGES.md` | — | es | | | to write |
 
-**La última grabación** (2026-11-25, la rama `claude/ciclo-036` en el commit d920601, con el código de
-`_ztool_dev` 5fe0ef4a y el núcleo 0.35.0, en escritorio, 1366 × 768, con Chromium sin ventana): cada guía con
-su guion (`.md`), sus subtítulos (`.srt`) y sus frases para la API de voz (`.voz.json`) aquí, en `scripts/`.
-Los vídeos mudos (`.mp4` y `.webm`) y una demostración con la voz provisional de Windows y los subtítulos
-(`.demo.mp4`) están fuera de git, en `pruebas/2026-11-24_edgefolio_video/video/` de la carpeta de trabajo del
-dueño, con los scripts que los graban y los montan (`scripts/servir.py`, `grabar.py` y `montar.py`). Falta la
-voz de verdad: el servicio aún no está elegido.
+**The latest recording** (2026-11-25, branch `claude/ciclo-036` at commit d920601, with `_ztool_dev` code 5fe0ef4a
+and core 0.35.0, on desktop, 1366 × 768, with headless Chromium): each guide with its script (`.md`), its
+subtitles (`.srt`) and its phrases for the voice API (`.voz.json`) here, in `scripts/`. The silent videos (`.mp4`
+and `.webm`) and a demo with Windows' provisional voice and the subtitles (`.demo.mp4`) are outside git, in
+`pruebas/2026-11-24_edgefolio_video/video/` of the owner's working folder, with the scripts that record and mount
+them (`scripts/servir.py`, `grabar.py` and `montar.py`). The real voice is missing: the service is not chosen yet.
 
-- **La guía de usuario** se graba con la sesión de una cuenta de prueba ya abierta (entrar es del núcleo y no
-  sale) y con el PayPal de prueba de la tienda: «Pagar» va directo a Gracias. Con el PayPal de verdad, entre
-  los dos sale la página de PayPal: la voz ya dice «paga con PayPal». **Por regrabar** desde el 2026-11-25, con
-  el código de `_ztool_dev` 9f5099dc o uno más nuevo (la verificación del 2026-11-29: 416 pruebas en verde):
-  - en su escena U11 (1:11) la fila de confianza aún dice «Factura por correo», y la tienda ya dice «Recibo por
+- **The user guide** is recorded with a test account's session already open (signing in is the core's and does not
+  appear) and with the shop's test PayPal: «Pagar» goes straight to Thanks. With the real PayPal, the PayPal page
+  appears between the two: the voice already says «paga con PayPal». **To re-record** since 2026-11-25, with
+  `_ztool_dev` code 9f5099dc or newer (the 2026-11-29 check: 416 tests green):
+  - in its scene U11 (1:11) the trust row still says «Factura por correo», and the shop already says «Recibo por
     correo» (`docs/DECISIONES.md`);
-  - el paso 3 del recorrido de bienvenida (U3, 0:16) dice ahora los días de `DOWNLOAD_DAYS` («Los enlaces de
-    descarga valen 7 días.»); antes, el 7 iba escrito en el texto. Con el valor de hoy se lee igual.
+  - step 3 of the welcome tour (U3, 0:16) now says the days of `DOWNLOAD_DAYS` («Los enlaces de descarga valen 7
+    días.»); before, the 7 was hard-coded in the text. With today's value it reads the same.
 
-  El guion sólo cambia en lo que se ve (U3 y U11, aquí y en `user-guide.voz.json`): la voz no nombra la factura
-  ni los días. Antes de YouTube (la voz de verdad y el sí del dueño), se graba otra vez con los mismos scripts.
-- **La guía de administración** es el panel del núcleo (`docs/FLUJO_ADMINISTRADOR.md`): sólo lo que le toca a
-  la tienda (Métricas, Sistema, Registro, Mensajes de contacto).
+  The script changes only in what is seen (U3 and U11, here and in `user-guide.voz.json`): the voice names neither
+  the invoice nor the days. Before YouTube (the real voice and the owner's yes), it is recorded again with the same
+  scripts.
+- **The admin guide** is the core's panel (`docs/FLUJO_ADMINISTRADOR.md`): only what concerns the shop (Métricas,
+  Sistema, Registro, Mensajes de contacto).
 
-Un idioma más es otra fila, con el guion traducido (`scripts/user-guide.en.md`). Si el flujo cambia, su guion
-cambia en el mismo cambio y el vídeo pasa a «por regrabar».
+One more language is another row, with the translated script (`scripts/user-guide.en.md`). If the flow changes, its
+script changes in the same change and the video goes to «to re-record».

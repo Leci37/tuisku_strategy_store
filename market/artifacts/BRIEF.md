@@ -1,30 +1,30 @@
-# Encargo · ronda de Artifacts de Edgefolio
+# Brief · Edgefolio Artifacts round
 
-**Qué se quiere:** … (una frase; el dueño la da).
+**What is wanted:** … (one sentence; the owner gives it).
 
-**Antes de nada, leer, en este orden:**
+**First of all, read, in this order:**
 
-1. De `market/`: README.md, PITCH.md, AUDIENCE.md, MESSAGES.md, PRICING.md, PROOF.md, IDEAS.md, web/PAGES.md
-   y los guiones de `videos/scripts/` (lo que ya se cuenta en voz alta de la versión de ahora).
-2. De la tienda: `docs/VISION.md`; `docs/PANTALLAS.md` y `docs/FLUJO_USUARIO.md` con sus capturas de
-   `docs/img/`; `docs/COSTES.md`; `tool.json`; `i18n/ui.json`; y la tienda de ahora,
-   `templates/edgefolio/shop.html` con sus vistas (`static/js/views/`) y su diseño de referencia
+1. From `market/`: README.md, PITCH.md, AUDIENCE.md, MESSAGES.md, PRICING.md, PROOF.md, IDEAS.md, web/PAGES.md
+   and the scripts in `videos/scripts/` (what the current version already says aloud).
+2. From the shop: `docs/VISION.md`; `docs/PANTALLAS.md` and `docs/FLUJO_USUARIO.md` with their screenshots in
+   `docs/img/`; `docs/COSTES.md`; `tool.json`; `i18n/ui.json`; and the current shop,
+   `templates/edgefolio/shop.html` with its views (`static/js/views/`) and its reference design
    (`docs/design/`, `python docs/design/serve.py`).
-3. Del núcleo: `docs/familia/MARCA.md`, CONTRATO §17 («Portada y buscadores») y §19 (las cabeceras de
-   seguridad) y su `market/`.
+3. From the core: `docs/familia/MARCA.md`, CONTRATO §17 («Portada y buscadores») and §19 (the security headers)
+   and its `market/`.
 
-**Las reglas**, para que pase a la tienda sin rehacerlo:
+**The rules**, so that it goes into the shop without redoing it:
 
-- nada de JavaScript en línea ni de fuentes, librerías o imágenes de otro sitio (la CSP del núcleo);
-- cada texto, como clave de `i18n/ui.json`, en los 8 idiomas;
-- sólo lo que la tienda hace de verdad (`docs/PANTALLAS.md`); ningún precio a mano; **ninguna cifra de una
-  estrategia que no sea su backtest**, ni promesas de ganar (PROOF.md);
-- sin publicidad;
-- primero en el móvil (la barra de abajo es la de la tienda, con el gancho del núcleo).
+- no inline JavaScript and no fonts, libraries or images from elsewhere (the core's CSP);
+- each text as an `i18n/ui.json` key, in the 8 languages;
+- only what the shop really does (`docs/PANTALLAS.md`); no price by hand; **no strategy figure that is not its
+  backtest**, and no promises of winning (PROOF.md);
+- no advertising;
+- mobile first (the bottom bar is the shop's, with the core's hook).
 
-**Lo que vuelve**, en `artifacts/<fecha>/`: el HTML tal cual y un `CHANGES.md` (qué cambió, qué decidió el
-dueño, qué queda). Con el sí del dueño, a la tienda **como cualquier cambio del diseño** (regla 17 de
-`CLAUDE.md`): las vistas de `static/js/views/` son las plantillas del diseño, así que el cambio se hace igual en
-la vista y en la maqueta de `docs/design/`, con sus textos en `i18n/ui.json` y sus pruebas; y STATUS.md lo
-apunta. Si la ronda es una exportación de Claude Design, entra con `tools/design_update.py` y su zip va a
-`docs/handoff/<fecha>/`.
+**What comes back**, in `artifacts/<date>/`: the HTML as it is and a `CHANGES.md` (what changed, what the owner
+decided, what is left). With the owner's yes, into the shop **like any design change** (rule 17 of `CLAUDE.md`):
+the views of `static/js/views/` are the design's templates, so the change is made the same way in the view and in
+the mock-up of `docs/design/`, with its texts in `i18n/ui.json` and its tests; and STATUS.md records it. If the
+round is a Claude Design export, it enters with `tools/design_update.py` and its zip goes to
+`docs/handoff/<date>/`.

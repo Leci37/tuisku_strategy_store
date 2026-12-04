@@ -1,31 +1,31 @@
 # Ideas · Edgefolio
 
-Cada idea para venderla mejor, con su fecha, de dónde sale y su estado. Lo que una frase de la tienda o de
-`MESSAGES.md` querría contar y `docs/PANTALLAS.md` no enseña viene aquí, no a la tienda (MARKET.md §2).
+Each idea to sell better, with its date, origin and status. What a shop sentence or `MESSAGES.md` would like to
+say and `docs/PANTALLAS.md` does not show goes here, not into the shop (MARKET.md §2).
 
-## Las 10 del «Improvements Lab» (Claude Design, 2026-10-06)
+## The 10 of the «Improvements Lab» (Claude Design, 2026-10-06)
 
-La ronda que probó cada idea antes de pasarla a la tienda (`versions/Improvements Lab.dc.html`, dentro del zip de
-`docs/handoff/2026-10-06/`). Su estado, mirado en `docs/PANTALLAS.md` el 2026-11-25 (y en el informe de la web
-comercial del mismo día):
+The round that tried each idea before moving it into the shop (`versions/Improvements Lab.dc.html`, inside the zip
+of `docs/handoff/2026-10-06/`). Their status, checked against `docs/PANTALLAS.md` on 2026-11-25 (and the
+commercial-web report of the same day):
 
-| # | Idea | Estado |
+| # | Idea | Status |
 |---|---|---|
-| 1 | **Resultados desde la publicación**, al lado del backtest: «la respuesta más clara al riesgo de sobreajuste» | **sin hacer**: hace falta un trabajo diario que mida cada estrategia en el mercado (del generador, `since_release.csv`). La tienda lo enseña sola en cuanto haya cifras (decidido el 2026-10-26, E11). El «+9,4 %» del diseño es una cifra de ejemplo: **nunca a la web** |
-| 2 | Comparar hasta 3 | hecha (en las tarjetas de Lite y en la Tabla de Pro) |
-| 3 | La nota de la muestra, A a D | hecha, con los cortes del 2026-10-26 (100, 50 y 25; el diseño proponía 300, 100 y 30) |
-| 4 | Arma tu pack | hecha (`PACK_SIZE` por `PACK_PRICE`) |
-| 5 | Favoritas y avisos por correo (versión nueva, bajada de precio, en un lote) | hecha, con la prueba del correo |
-| 6 | Versiones y actualizaciones de pago, vendidas como **plan anual** | a medias: las versiones están (gratis hasta que la estrategia caduca, decidido el 2026-10-26); el plan anual, no. Hoy no hay versiones más allá de la v1 |
-| 7 | La fila de confianza junto a «Pagar» | hecha, con dos diferencias: el contacto es `sales@tuisku.ai` (el diseño, `.eu`) y dice «Recibo por correo» (decía «Factura por correo», sin el IVA; cambiado el 2026-11-25: lo que llega es un recibo, [MESSAGES.md](MESSAGES.md)) |
-| 8 | El precio aproximado en tu moneda | hecha |
-| 9 | Lo nuevo del mes: la pestaña Novedades | hecha (`NEW_DAYS`) |
-| 10 | La barra de abajo en el móvil | hecha (con el gancho del núcleo, `data-zt-bottom`) |
+| 1 | **Results since publication**, next to the backtest: «the clearest answer to the overfitting risk» | **not done**: it needs a daily job that measures each strategy on the market (the generator's `since_release.csv`). The shop shows it by itself as soon as there are figures (decided on 2026-10-26, E11). The design's «+9,4 %» is an example figure: **never on the web** |
+| 2 | Compare up to 3 | done (on the Lite cards and in Pro's Table) |
+| 3 | The sample grade, A to D | done, with the 2026-10-26 cut-offs (100, 50 and 25; the design proposed 300, 100 and 30) |
+| 4 | Build your pack | done (`PACK_SIZE` for `PACK_PRICE`) |
+| 5 | Favourites and email alerts (new version, price drop, in a bundle) | done, with email proof |
+| 6 | Paid versions and updates, sold as an **annual plan** | partial: the versions exist (free until the strategy expires, decided on 2026-10-26); the annual plan does not. Today there are no versions beyond v1 |
+| 7 | The trust row next to «Pagar» | done, with two differences: the contact is `sales@tuisku.ai` (the design, `.eu`) and it says «Recibo por correo» (it said «Factura por correo», without VAT; changed on 2026-11-25: what arrives is a receipt, [MESSAGES.md](MESSAGES.md)) |
+| 8 | The approximate price in your currency | done |
+| 9 | New this month: the Novedades tab | done (`NEW_DAYS`) |
+| 10 | The bottom bar on mobile | done (with the core's hook, `data-zt-bottom`) |
 
-## Otras
+## Others
 
-| Fecha | Idea | De dónde | Estado |
+| Date | Idea | Origin | Status |
 |---|---|---|---|
-| 2026-11-25 | El enlace a las guías en vídeo (cuando estén en YouTube) dentro de la tienda: en el recorrido de bienvenida o en el tutorial de instalación, como un enlace (nunca el reproductor: lo bloquea la CSP del núcleo) | MARKET.md §5 del núcleo; los vídeos de [videos/VIDEOS.md](videos/VIDEOS.md) | por decidir: la tienda no tiene portada donde ponerlo |
-| 2026-11-25 | Las capturas de la venta en `web/img/`, hechas por `tools/screenshots.py` (hoy deja todas en `docs/img/`) | MARKET.md §1 y §5 | por decidir |
-| 2026-11-25 | El vídeo comercial, «Edgefolio en un minuto», desde `PITCH.md` y `MESSAGES.md` | MARKET.md §5 | por escribir |
+| 2026-11-25 | A link to the video guides (once on YouTube) inside the shop: in the welcome tour or the install tutorial, as a link (never the player: the core's CSP blocks it) | the core's MARKET.md §5; the videos of [videos/VIDEOS.md](videos/VIDEOS.md) | to decide: the shop has no landing page to put it on |
+| 2026-11-25 | The sales screenshots in `web/img/`, made by `tools/screenshots.py` (today it leaves all of them in `docs/img/`) | MARKET.md §1 and §5 | to decide |
+| 2026-11-25 | The commercial video, «Edgefolio en un minuto», from `PITCH.md` and `MESSAGES.md` | MARKET.md §5 | to write |

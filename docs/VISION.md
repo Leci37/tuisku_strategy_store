@@ -1,63 +1,59 @@
-# Edgefolio · Visión
+# Edgefolio · Vision
 
-Qué es la tienda, para quién y con qué principios. Sale, el 2026-11-25, de lo que ya estaba escrito:
-el `README.md` de la raíz (la entrada, «Cómo funciona» y «Antes de volver a vender»), `tool.json`
-(`description`), `CLAUDE.md` (las reglas), la guía del diseño (`IMPLEMENTATION-v7.md` §1, los dos
-modos) y las decisiones del dueño del 2026-10-26 (`handoff/2026-10-06/CAMBIOS.md`, «Las preguntas
-abiertas»). No añade nada que no esté allí. Cómo se vende, en `../market/` (`PITCH.md`).
+What the shop is, for whom and on what principles. Written on 2026-11-25 from what was already written: the root
+`README.md` (the introduction, "How it works" and "Before selling again"), `tool.json` (`description`), `CLAUDE.md`
+(the rules), the design guide (`IMPLEMENTATION-v7.md` §1, the two modes) and the owner's decisions of 2026-10-26
+(`handoff/2026-10-06/CAMBIOS.md`, «Las preguntas abiertas»). It adds nothing that is not there. How it is sold, in
+`../market/` (`PITCH.md`).
 
-## Qué es
+## What it is
 
-Edgefolio es la tienda de tuisku.ai de **estrategias de TradingView**: scripts de Pine Script v5, cada
-uno con su backtest. Se miran en una vista sencilla, **Lite**, o se filtran en **Pro**; se ve **cómo
-decide** cada una (su árbol de decisión); se compran con **PayPal** y se descarga el script, que se
-pega en TradingView. Diez son gratis y se mandan por correo.
+Edgefolio is the tuisku.ai shop of **TradingView strategies**: Pine Script v5 scripts, each with its backtest. They
+are browsed in a simple view, **Lite**, or filtered in **Pro**; you see **how each one decides** (its decision
+tree); you buy with **PayPal** and download the script, which you paste into TradingView. Ten are free and go by
+email.
 
-La tienda es la interfaz: enseña, cobra y entrega. Las estrategias, sus cifras, sus gráficos y sus
-scripts los fabrica su aplicación gemela, `tuisku_strategy_generator`, y llegan en un paquete
-versionado (README, «La aplicación gemela»).
+The shop is the interface: it shows, charges and delivers. The strategies, their figures, charts and scripts are made
+by its twin app, `tuisku_strategy_generator`, and arrive in a versioned package (README, "The twin app").
 
-## Para quién
+## For whom
 
-- **Quien quiere una estrategia hecha** y no conoce los indicadores: Lite, con las destacadas, los
-  packs, la nota de cada una y un recorrido de bienvenida de tres pasos.
-- **Quien ya opera** y busca por sus cifras: Pro, con 21 filtros (cada deslizador con su histograma),
-  tres vistas (filas, fichas y tabla) y Comparar hasta tres.
-- En los dos casos, quien usa **TradingView** (el script se pega en su editor de Pine) y paga en
-  **USD con PayPal**; la página va en 8 idiomas, el árabe de derecha a izquierda, con los precios
-  aproximados en la moneda del idioma.
+- **Someone who wants a ready-made strategy** and does not know the indicators: Lite, with the featured ones, the
+  packs, each one's grade and a three-step welcome tour.
+- **Someone who already trades** and searches by figures: Pro, with 21 filters (each slider with its histogram),
+  three views (rows, cards and table) and Compare up to three.
+- In both cases, a **TradingView** user (the script is pasted into its Pine editor) who pays in **USD with PayPal**;
+  the page comes in 8 languages, Arabic right to left, with approximate prices in the language's currency.
 
-## Principios
+## Principles
 
-- **Nada se promete.** Las cifras son las del backtest en datos que los modelos no vieron, y el aviso
-  de sobreajuste de Lite y de Pro dice entre cuántas probadas se eligieron (decidido el 2026-10-26,
-  E1). El generador avisa de que, probadas así, pierden de media después de costes: cómo listarlas es
-  del dueño (README, «Antes de volver a vender»). La nota (A, B, C, D) dice cuánta prueba respalda el
-  backtest, no lo que va a ganar.
-- **Los precios, sólo en el servidor**: el navegador manda ids, claves de lotes y el código tecleado;
-  ningún código de descuento llega a la página (regla 12).
-- **El script entero, sólo por un enlace que dio la tienda**, que caduca y tiene las descargas
-  contadas; las vistas previas públicas van cortadas (regla 13).
-- **Un correo no es una cuenta**: lo comprado sin cuenta sólo sale en una cuenta que ha demostrado
-  ese correo (regla 11).
-- **Se compra sin cuenta**; con ella, lo comprado queda en Mis estrategias. Las cuentas, el idioma, la
-  barra, el pie y lo legal son del núcleo: una cuenta vale para todas las herramientas de tuisku.
-- **Sin publicidad** (`"ads": false`) y sin créditos: la tienda cobra con PayPal (`tool.json` no tiene
-  `"prices"`).
+- **Nothing is promised.** The figures are the backtest's on data the models did not see, and the overfitting notice
+  in Lite and Pro says out of how many tried they were chosen (decided on 2026-10-26, E1). The generator warns that,
+  tested that way, they lose on average after costs: how to list them is the owner's call (README, "Before selling
+  again"). The grade (A, B, C, D) says how much evidence backs the backtest, not what it will earn.
+- **Prices only on the server**: the browser sends ids, bundle keys and the typed code; no discount code reaches the
+  page (rule 12).
+- **The full script only through a link the shop gave**, which expires and has counted downloads; public previews are
+  cut (rule 13).
+- **An email is not an account**: what was bought without an account only shows in an account that has proven that
+  email (rule 11).
+- **You can buy without an account**; with one, purchases stay in My strategies. Accounts, language, the bar, the
+  footer and the legal pages belong to the core: one account works for every tuisku tool.
+- **No ads** (`"ads": false`) and no credits: the shop charges with PayPal (`tool.json` has no `"prices"`).
 
-## Glosario
+## Glossary
 
-| Palabra | Qué es |
+| Word | What it is |
 |---|---|
-| Estrategia | un script de Pine Script v5 para TradingView, con un símbolo (*ticker*), una temporalidad (1Day, 1Hour) y uno o dos indicadores; su id, `SÍMBOLO_temporalidad_indicador_hash` |
-| Backtest | sus resultados en el periodo de prueba: beneficio neto, operaciones cerradas, acierto, factor de beneficio, caída máxima… (los 14 de la ficha) |
-| Nota | A, B, C o D: cuánta prueba respalda el backtest, por sus operaciones cerradas (`GRADE_CUTOFFS`: 100, 50 y 25) |
-| Cómo decide | el árbol de decisión de la estrategia (su bosque), caja a caja; quien la compró lo ve entero |
-| Vista previa | el principio público del script, cortado al final de su primer árbol |
-| Lote | un paquete de estrategias con su precio (`catalogue/bundles.json`); «Arma tu pack», el que elige quien compra (`PACK_SIZE` por `PACK_PRICE`) |
-| Escalón | el descuento por importe del carrito (de 160 $ a 2.500 $, del 15 % al 70 %), con el código sumado y el tope `MAX_DISCOUNT` |
-| Gratis | una de las estrategias de precio 0: su enlace va por correo |
-| Mis estrategias | lo comprado y lo pedido gratis de una cuenta, con sus enlaces, sus versiones y sus favoritas (`/mine`) |
-| Prueba de un correo | el enlace que demuestra que un correo es de la cuenta: así sale en ella lo comprado sin cuenta |
-| Caducidad | la «Expiry date» de la cabecera de cada script: hasta entonces, la versión nueva es gratis para quien la tiene |
-| Lite, Pro | los dos modos de la tienda (arriba, «Para quién») |
+| Strategy | a Pine Script v5 script for TradingView, with a symbol (*ticker*), a time frame (1Day, 1Hour) and one or two indicators; its id, `SYMBOL_timeframe_indicator_hash` |
+| Backtest | its results over the test period: net profit, closed trades, win rate, profit factor, max drawdown… (the 14 on the strategy page) |
+| Grade | A, B, C or D: how much evidence backs the backtest, by its closed trades (`GRADE_CUTOFFS`: 100, 50 and 25) |
+| «Cómo decide» | the strategy's decision tree (its forest), box by box; whoever bought it sees it whole |
+| Preview | the public start of the script, cut at the end of its first tree |
+| Bundle | a set of strategies with its own price (`catalogue/bundles.json`); «Arma tu pack», the one the buyer picks (`PACK_SIZE` for `PACK_PRICE`) |
+| Tier | the discount by cart amount (from $160 to $2,500, from 15 % to 70 %), with the code added and the `MAX_DISCOUNT` cap |
+| Free strategy | one of the strategies priced 0: its link goes by email |
+| My strategies | an account's purchases and free claims, with their links, versions and favourites (`/mine`) |
+| Email proof | the link that proves an email belongs to the account: that is how purchases made without an account show in it |
+| Expiry | the «Expiry date» in each script's header: until then, the new version is free for whoever owns it |
+| Lite, Pro | the shop's two modes (above, "For whom") |

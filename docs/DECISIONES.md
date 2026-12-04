@@ -1,68 +1,78 @@
-# Edgefolio · Decisiones del dueño
+# Edgefolio · The owner's decisions
 
-Lo que ha decidido el dueño de la tienda, con su fecha y dónde se cuenta entero. Hasta el 2026-11-25 estas
-decisiones estaban repartidas: las del recorrido de octubre, en `handoff/2026-10-06/CAMBIOS.md` («Las
-preguntas abiertas de STATUS.md», que dice cómo se hizo cada una); las de noviembre, en `ESTADO.md` y en
-`CLAUDE.md`. Aquí se juntan, sin cambiar ninguna; el detalle sigue donde estaba. Lo que aún no está
-decidido, en «Lo que sigue abierto» de ese `CAMBIOS.md` y en «Lo que falta» de `ESTADO.md`.
+What the shop's owner has decided, with its date and where it is told in full. Until 2026-11-25 these decisions were
+scattered: October's walk-through ones in `handoff/2026-10-06/CAMBIOS.md` («Las preguntas abiertas de STATUS.md»,
+which says how each was done); November's in `ESTADO.md` and `CLAUDE.md`. They are gathered here, none changed; the
+detail stays where it was. What is not decided yet: «Lo que sigue abierto» in that `CAMBIOS.md` and "What is
+missing" in `ESTADO.md`.
 
-Lo que vale para toda la familia (los vídeos de las guías, `market/`, el orden de los documentos) es del
-núcleo: su `docs/plan/DECISIONES.md`.
+What applies to the whole family (the guide videos, `market/`, the order of documents) is the core's: its
+`docs/plan/DECISIONES.md`.
 
 ## 2026-10-25
 
-- **El primer paso del recorrido de bienvenida en Pro** (`tour1Pro`) dice «…indicadores y 16 más», sin
-  la cifra total, para que no se quede vieja; en los 8 idiomas. (`CAMBIOS.md`, pregunta 5.)
+- **The first step of the welcome tour in Pro** (`tour1Pro`) says «…indicadores y 16 más», without the total, so it
+  does not go stale; in the 8 languages. (`CAMBIOS.md`, question 5.)
 
 ## 2026-10-26
 
-Del recorrido de la tienda del 25 y el 26 de octubre (`CAMBIOS.md`, «Y las del dueño»):
+From the shop walk-through of 25 and 26 October (`CAMBIOS.md`, «Y las del dueño»):
 
-- **E1, cómo se listan:** el aviso de sobreajuste de Lite y de Pro dice entre cuántas probadas se eligieron
-  (`tried`, de `catalogue/release.json`) y que sus cifras son de datos que los modelos no vieron. Cómo
-  elegirlas es del generador.
-- **E2, las horarias de acciones, fuera:** las 49 estrategias horarias de acciones salen del catálogo (sus
-  cifras no se reproducen con los datos gratis de TradingView); se quedan las 6 de cripto. El catálogo queda
-  en 94 (84 de pago y 10 gratis) de 36 tickers, y los lotes, rehechos con la misma regla.
-- **E4, las tareas:** `fx_update` y `send_alerts` pasan al reloj del núcleo (`"schedule"` de `tool.json`), sin
-  cron; los comandos se quedan para hacerlo a mano.
-- **E8, lo que ya es de la cuenta:** suelto no se vuelve a vender (`errAlreadyOwned`); en un lote o en el
-  pack, sí. Las fichas dicen «Ya es tuya», **sin el precio**.
-- **E9, el árbol del visitante:** se colorea con los niveles de cada script que publica la tienda
-  (`catalogue/levels.json`); sin ellos, enseña la puntuación de cada resultado y dice por qué.
-- **E10, la nota:** A desde 100 operaciones cerradas, B desde 50, C desde 25; D, menos (`GRADE_CUTOFFS`).
-- **E11, «Desde su publicación»:** no sale mientras ninguna estrategia tiene cifra, y vuelve sola con la
-  primera.
-- **E12, el contenido y las traducciones:** la explicación de cada indicador y los 225 valores del árbol, en
-  los 8 idiomas, sin prometer nada; los textos en zh, ar e hi, revisados por la tienda (falta un nativo);
-  «Tree depth» en inglés.
-- **La versión nueva de una estrategia** es gratis mientras no ha caducado (la «Expiry date» de su
-  script); después, no se ofrece. Una gratis se actualiza siempre.
-- **El velo oscuro** de los diálogos de la tienda no los cierra al pulsarlo: los cierran Esc y la ×.
+- **E1, how they are listed:** the overfitting notice in Lite and Pro says out of how many tried they were chosen
+  (`tried`, from `catalogue/release.json`) and that their figures come from data the models did not see. How to
+  choose them is the generator's job.
+- **E2, hourly stock strategies out:** the 49 hourly stock strategies leave the catalogue (their figures cannot be
+  reproduced with TradingView's free data); the 6 crypto ones stay. The catalogue ends at 94 (84 paid and 10 free)
+  over 36 tickers, and the bundles are rebuilt with the same rule.
+- **E4, the tasks:** `fx_update` and `send_alerts` move to the core's clock (`"schedule"` in `tool.json`), no cron;
+  the commands stay for running by hand.
+- **E8, what the account already owns:** it is not sold again on its own (`errAlreadyOwned`); in a bundle or the
+  pack, it is. The strategy cards say «Ya es tuya», **without the price**.
+- **E9, the visitor's tree:** it is coloured with the levels of each script the shop publishes
+  (`catalogue/levels.json`); without them, it shows each result's score and says why.
+- **E10, the grade:** A from 100 closed trades, B from 50, C from 25; D, fewer (`GRADE_CUTOFFS`).
+- **E11, «Desde su publicación»:** it does not show while no strategy has a figure, and comes back on its own with
+  the first.
+- **E12, content and translations:** each indicator's explanation and the tree's 225 values, in the 8 languages,
+  promising nothing; the zh, ar and hi texts reviewed by the shop (a native review is still missing); «Tree depth» in
+  English.
+- **A strategy's new version** is free while it has not expired (its script's «Expiry date»); after that, it is not
+  offered. A free strategy always updates.
+- **The dark backdrop** of the shop's dialogs does not close them when clicked: Esc and the × do.
 
 ## 2026-11-15
 
-- **Un solo Chromium para toda la sesión de pytest**, en todas las herramientas: los minutos de la CI se
-  pagan (regla 24 de `CLAUDE.md`).
-- **La línea de cada petición:** al subir a la 0.36 del núcleo, `accesslog = "-"` pasa a `accesslog = None`
-  en `gunicorn.conf.py`, en el mismo cambio. Hasta entonces no se toca (`ESTADO.md`, «Para el núcleo» 4).
+- **One Chromium for the whole pytest session**, in every tool: CI minutes are paid for (rule 24 of `CLAUDE.md`).
+- **The per-request line:** when moving to core 0.36, `accesslog = "-"` becomes `accesslog = None` in
+  `gunicorn.conf.py`, in the same change. Until then it is not touched (`ESTADO.md`, "For the core" 4).
+- **The visitor's tree gets the levels only for forests of several trees** (E9 in its most conservative form; commit
+  `b680201d`, `edgefolio/catalogue.py`): with one tree, the public preview's tree plus its levels are the whole model
+  that is sold. `catalogue/levels.json` is published for the 94; API #3 sends them for 28.
 
 ## 2026-11-25
 
-De la coordinadora del ciclo 0.36, por delegación del dueño y revisable por él
+From the coordinator of the 0.36 cycle, delegated by the owner and open to his review
 (`pruebas/2026-11-24_ciclo_036/RESPUESTAS.md`, «Edgefolio»):
 
-- **«Recibo por correo»**, no «Factura por correo», en la fila de confianza: es lo que llega (nada se promete que no
-  sea verdad hoy). Vuelve a «Factura» con el recibo con IVA del núcleo.
-- **El recorrido de bienvenida dice los días de `DOWNLOAD_DAYS`**, como la fila de confianza, sin el 7 escrito.
-- **`docs/design/` se queda donde está**: lo leen `tools/design_update.py` y sus pruebas (`market/artifacts/README.md`
-  lo enlaza).
-- **Las ventas en el panel del núcleo** esperan a que los pagos pasen al núcleo.
+- **«Recibo por correo»**, not «Factura por correo», in the trust row: it is what arrives (nothing is promised that
+  is not true today). It goes back to «Factura» with the core's VAT receipt.
+- **The welcome tour states the days of `DOWNLOAD_DAYS`**, like the trust row, without a hard-coded 7.
+- **`docs/design/` stays where it is**: `tools/design_update.py` and its tests read it (`market/artifacts/README.md`
+  links to it).
+- **Sales in the core's panel** wait until payments move to the core.
 
 ## 2026-11-24
 
-- **Los logs:** ninguna capa por debajo de 30 líneas (cliente, servidor y endpoint), después de pedir un
-  25 % más en la segunda vuelta (`ESTADO.md`, «Lo hecho»; regla 25 de `CLAUDE.md`).
-- **Los pagos, cuando pasen al núcleo** (`ESTADO.md`, «Lo que falta»): el IVA, incluido en el precio; PayPal
-  y Stripe, las dos; un solo recibo, el del núcleo, con el IVA desglosado; y sus pruebas no esperan a nada (la
-  pasarela de pruebas del núcleo ya está).
+- **Logs:** no layer under 30 lines (client, server and endpoint), after asking for 25 % more in the second round
+  (`ESTADO.md`, "Done"; rule 25 of `CLAUDE.md`).
+- **Payments, when they move to the core** (`ESTADO.md`, "What is missing"): VAT included in the price; PayPal and
+  Stripe, both; a single receipt, the core's, with VAT itemised; and their tests wait for nothing (the core's test
+  gateway already exists).
+
+## 2026-12-04
+
+- **Docs, log messages and operator output in English** (the core's `docs/estandar/LANGUAGE.md`), "for token
+  economy"; user-facing texts unchanged (`i18n/ui.json`, emails, the published video scripts). `docs/README.md` lists
+  what stays in Spanish on purpose.
+- **The shop stays on core 0.35.0** (the core's `docs/plan/DECISIONES.md`): when 0.36.0 came out, the owner decided
+  that only alter moves up; the tools that work on 0.35.0 adopt 0.36 when they need it (`ESTADO.md`, "With 0.36").

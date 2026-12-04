@@ -1,685 +1,679 @@
-# Edgefolio (`edgefolio`) · la tienda de estrategias de TradingView
+# Edgefolio (`edgefolio`) · the TradingView strategy shop
 
-La tienda de tuisku.ai, que se vende como **Edgefolio**: un catálogo de **estrategias de TradingView**
-(Pine Script v5; 94 en el de octubre de 2026) con su backtest. Se miran en una vista sencilla,
-**Lite**, o se filtran en **Pro**; se ve cómo decide cada una; se compran con PayPal y se descarga el
-script. El servidor pone el precio de cada carrito, cobra, y sólo entrega los scripts de pago por
-enlaces firmados que caducan.
+The tuisku.ai shop, sold as **Edgefolio**: a catalogue of **TradingView strategies** (Pine Script v5; 94 in the
+October 2026 catalogue), each with its backtest. Browse them in a simple view, **Lite**, or filter them in **Pro**;
+see how each one decides; buy with PayPal and download the script. The server prices every cart, captures the
+payment, and hands out paid scripts only through signed links that expire.
 
-Es una **herramienta zlecitool**: una app Flask sobre [zlecitool-core](https://github.com/Leci37/zlecitool-core),
-como `cv_lin` o `md_pdf`. La barra (con la palabra Edgefolio), el idioma, las cuentas, la seguridad, el
-correo, el pie y las páginas legales son del núcleo; aquí sólo está la tienda. Es pública, sin
-publicidad, y **vende con PayPal, no con créditos**.
+It is a **zlecitool tool**: a Flask app on [zlecitool-core](https://github.com/Leci37/zlecitool-core), like
+`cv_lin` or `md_pdf`. The bar (with the Edgefolio wordmark), language, accounts, security, email, footer and legal
+pages belong to the core; only the shop lives here. It is public, has no ads, and **sells with PayPal, not
+credits**.
 
-Esta aplicación es **la interfaz gráfica**: enseña, cobra y entrega. Los datos los fabrica su **aplicación
-gemela**, [**tuisku_strategy_generator**](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev) (el generador de
-estrategias, rama `_ztool_dev`): baja las velas, entrena los bosques, escribe cada estrategia en Pine Script,
-hace su backtest y sus dos gráficos, y deja el catálogo y sus ficheros en **un paquete versionado** (su
-`d_result/package/`; los scripts de pago, aparte). Aquí, `flask --app app edgefolio import` lo comprueba
-entero y lo publica; lo que trae lo fija `catalogue/contract.json`, el contrato entre las dos: ver
-[La aplicación gemela](#la-aplicación-gemela-el-generador-de-estrategias).
+This app is **the user interface**: it shows, charges and delivers. The data is made by its **twin app**,
+[**tuisku_strategy_generator**](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev) (the strategy
+generator, branch `_ztool_dev`): it downloads the candles, trains the forests, writes each strategy in Pine Script,
+runs its backtest and draws its two charts, and leaves the catalogue and its files in **a versioned package** (its
+`d_result/package/`; the paid scripts apart). Here, `flask --app app edgefolio import` checks it whole and publishes
+it; what it carries is fixed by `catalogue/contract.json`, the contract between the two: see
+[The twin app](#the-twin-app-the-strategy-generator).
 
 <p align="center">
-  <img src="docs/img/edgefolio_lite.png" alt="Lite: la cinta de tickers, la búsqueda, las pestañas, el aviso de sobreajuste, tres lotes y Arma tu pack, y las fichas con su curva, su nota y su precio" width="900">
+  <img src="docs/img/edgefolio_lite.png" alt="Lite: the ticker strip, search, tabs, the overfitting notice, three bundles and Arma tu pack, and the strategy cards with their curve, grade and price" width="900">
 </p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/edgefolio_pro.png" alt="Pro: la escalera de descuentos con el carrito, el panel de filtros con un histograma en cada deslizador y la lista"></td>
-<td width="50%"><img src="docs/img/edgefolio_strategy.png" alt="La página de una estrategia: los gráficos, los 14 resultados del backtest, el indicador y las primeras líneas del script"></td>
+<td width="50%"><img src="docs/img/edgefolio_pro.png" alt="Pro: the discount ladder with the cart, the filter panel with a histogram on each slider, and the list"></td>
+<td width="50%"><img src="docs/img/edgefolio_strategy.png" alt="A strategy page: the charts, the 14 backtest results, the indicator and the first lines of the script"></td>
 </tr>
 <tr>
-<td><sub><b>Pro.</b> 21 filtros, cada deslizador con su histograma, filtrados y contados en el servidor.</sub></td>
-<td><sub><b>La página de una estrategia</b> (<code>/s/&lt;id&gt;</code>): gráficos, resultados, el principio del script y lo que se compra.</sub></td>
+<td><sub><b>Pro.</b> 21 filters, each slider with its histogram, filtered and counted on the server.</sub></td>
+<td><sub><b>The strategy page</b> (<code>/s/&lt;id&gt;</code>): charts, results, the start of the script and what you buy.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_tree.png" alt="Cómo decide: el árbol de decisión de la estrategia (su bosque tiene uno solo, como dice la frase bajo los tres pasos), caja a caja, con los valores de los indicadores como deslizadores"></td>
-<td><img src="docs/img/edgefolio_thanks.png" alt="La página de gracias: el pedido, una fila por estrategia con su .pine y su .zip, y los cinco pasos para instalarla"></td>
+<td><img src="docs/img/edgefolio_tree.png" alt="Cómo decide: the strategy's decision tree (its forest has just one, as the sentence under the three steps says), box by box, with the indicator values as sliders"></td>
+<td><img src="docs/img/edgefolio_thanks.png" alt="The Thanks screen: the order, one row per strategy with its .pine and .zip, and the five install steps"></td>
 </tr>
 <tr>
-<td><sub><b>Cómo decide</b> (<code>/s/&lt;id&gt;/tree</code>): la parte gratis del árbol, leída de la vista previa pública.</sub></td>
-<td><sub><b>Después de pagar:</b> las descargas y el tutorial para ponerla en TradingView.</sub></td>
+<td><sub><b>«Cómo decide»</b> (<code>/s/&lt;id&gt;/tree</code>): the free part of the tree, read from the public preview.</sub></td>
+<td><sub><b>After paying:</b> the downloads and the tutorial to put the strategy in TradingView.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_mine.png" alt="Mis estrategias: cada compra con su .pine y su .zip, su ficha y cómo decide, lo que dura su enlace, la tarjeta para confirmar un correo y las favoritas"></td>
-<td align="center"><img src="docs/img/edgefolio_phone.png" alt="La tienda en un móvil, con la barra de abajo" width="260"></td>
+<td><img src="docs/img/edgefolio_mine.png" alt="My strategies: each purchase with its .pine and .zip, its strategy page and Cómo decide, how long its link lasts, the card to confirm an email, and the favourites"></td>
+<td align="center"><img src="docs/img/edgefolio_phone.png" alt="The shop on a phone, with the bottom bar" width="260"></td>
 </tr>
 <tr>
-<td><sub><b>Mis estrategias</b> (<code>/mine</code>, con la cuenta del núcleo): lo comprado con la sesión abierta y lo comprado sin cuenta con un correo que la cuenta ha confirmado.</sub></td>
-<td><sub>Cada página funciona desde 390 px, en 8 idiomas, el árabe de derecha a izquierda.</sub></td>
+<td><sub><b>My strategies</b> (<code>/mine</code>, with the core account): what was bought signed in, and what was bought without an account with an email the account has confirmed.</sub></td>
+<td><sub>Every page works from 390 px, in 8 languages, Arabic right to left.</sub></td>
 </tr>
 </table>
 
-### La tienda funcionando
+### The shop at work
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/edgefolio_pro_filters.png" alt="Pro con dos símbolos y un porcentaje de aciertos del 60 % o más"></td>
-<td width="50%"><img src="docs/img/edgefolio_table.png" alt="Los mismos filtros en la vista de tabla"></td>
+<td width="50%"><img src="docs/img/edgefolio_pro_filters.png" alt="Pro with two symbols and a win rate of 60 % or more"></td>
+<td width="50%"><img src="docs/img/edgefolio_table.png" alt="The same filters in the table view"></td>
 </tr>
 <tr>
-<td><sub><b>Filtrar.</b> Cardano y Avalanche (ADAUSDT y AVAXUSDT), aciertos ≥ 60 %: el recuento, las etiquetas, los histogramas y la lista salen del servidor.</sub></td>
-<td><sub>El mismo resultado, en una tabla que se ordena.</sub></td>
+<td><sub><b>Filtering.</b> Cardano and Avalanche (ADAUSDT and AVAXUSDT), win rate ≥ 60 %: the count, the chips, the histograms and the list come from the server.</sub></td>
+<td><sub>The same result, in a sortable table.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_install.png" alt="Justo después de pagar: el tutorial de instalación, paso 1 de 5"></td>
-<td><img src="docs/img/edgefolio_tour.png" alt="El recorrido de bienvenida, paso 1 de 3, la primera vez"></td>
+<td><img src="docs/img/edgefolio_install.png" alt="Right after paying: the install tutorial, step 1 of 5"></td>
+<td><img src="docs/img/edgefolio_tour.png" alt="The welcome tour, step 1 of 3, on the first visit"></td>
 </tr>
 <tr>
-<td><sub><b>Después de pagar</b> (PayPal de prueba): el tutorial de 5 pasos para ponerla en TradingView, una vez.</sub></td>
-<td><sub><b>La primera visita:</b> el recorrido de bienvenida, de 3 pasos.</sub></td>
+<td><sub><b>After paying</b> (test PayPal): the 5-step tutorial to put it in TradingView, shown once.</sub></td>
+<td><sub><b>First visit:</b> the 3-step welcome tour.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_compare.png" alt="Tres estrategias comparadas, con lo mejor de cada fila en verde"></td>
-<td><img src="docs/img/edgefolio_pack.png" alt="Arma tu pack: cinco estrategias elegidas de la lista"></td>
+<td><img src="docs/img/edgefolio_compare.png" alt="Three strategies compared, with the best of each row in green"></td>
+<td><img src="docs/img/edgefolio_pack.png" alt="Arma tu pack: five strategies picked from the list"></td>
 </tr>
 <tr>
-<td><sub><b>Comparar</b> hasta 3; lo mejor de cada fila, en verde.</sub></td>
-<td><sub><b>Arma tu pack:</b> 5 estrategias por un precio, buscadas en todo el catálogo de pago.</sub></td>
+<td><sub><b>Compare</b> up to 3; the best of each row in green.</sub></td>
+<td><sub><b>«Arma tu pack»:</b> 5 strategies for one price, searched across the whole paid catalogue.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_free.png" alt="Una estrategia gratis: el correo ha salido"></td>
-<td><img src="docs/img/edgefolio_arabic.png" alt="La tienda en árabe, de derecha a izquierda"></td>
+<td><img src="docs/img/edgefolio_free.png" alt="A free strategy: the email has been sent"></td>
+<td><img src="docs/img/edgefolio_arabic.png" alt="The shop in Arabic, right to left"></td>
 </tr>
 <tr>
-<td><sub><b>Las gratis</b> se mandan por correo (las novedades, en una casilla aparte y sin marcar).</sub></td>
-<td><sub><b>En árabe</b>, de derecha a izquierda, con los precios en riales y el cobro en dólares.</sub></td>
+<td><sub><b>Free strategies</b> go by email (the newsletter, in a separate unticked box).</sub></td>
+<td><sub><b>In Arabic</b>, right to left, with prices in riyals and the capture in dollars.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_spanish.png" alt="La página de una estrategia en español, con los precios en euros"></td>
-<td align="center"><img src="docs/img/edgefolio_phone_tree.png" alt="Cómo decide en un móvil" width="260"></td>
+<td><img src="docs/img/edgefolio_spanish.png" alt="A strategy page in Spanish, with prices in euros"></td>
+<td align="center"><img src="docs/img/edgefolio_phone_tree.png" alt="Cómo decide on a phone" width="260"></td>
 </tr>
 <tr>
-<td><sub><b>En español</b>, con los precios en euros; 8 idiomas en total, los del menú del núcleo.</sub></td>
-<td><sub><b>Cómo decide</b>, en un móvil.</sub></td>
+<td><sub><b>In Spanish</b>, with prices in euros; 8 languages in all, those of the core's menu.</sub></td>
+<td><sub><b>«Cómo decide»</b>, on a phone.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_pro_es.png" alt="Pro en español con dos estrategias en el carrito: el total en euros y lo que se paga en dólares con PayPal"></td>
-<td align="center"><img src="docs/img/edgefolio_phone_cart.png" alt="Lite en un móvil con el carrito flotante y la píldora de Comparar encima, sobre la barra de abajo" width="260"></td>
+<td><img src="docs/img/edgefolio_pro_es.png" alt="Pro in Spanish with two strategies in the cart: the total in euros and what is paid in dollars with PayPal"></td>
+<td align="center"><img src="docs/img/edgefolio_phone_cart.png" alt="Lite on a phone with the floating cart and the Compare pill above it, over the bottom bar" width="260"></td>
 </tr>
 <tr>
-<td><sub><b>Pro en español:</b> el total en euros y, debajo, «Pagas … US$ con PayPal».</sub></td>
-<td><sub><b>El carrito en un móvil,</b> con Comparar encima, los dos sobre la barra de abajo.</sub></td>
+<td><sub><b>Pro in Spanish:</b> the total in euros and, below it, «Pagas … US$ con PayPal».</sub></td>
+<td><sub><b>The cart on a phone,</b> with Compare above it, both over the bottom bar.</sub></td>
 </tr>
 <tr>
-<td><img src="docs/img/edgefolio_free_error.png" alt="El diálogo de una gratis con un correo mal escrito: el aviso bajo el campo y el borde en rojo"></td>
+<td><img src="docs/img/edgefolio_free_error.png" alt="The free-strategy dialog with a mistyped email: the message under the field and the red border"></td>
 <td></td>
 </tr>
 <tr>
-<td><sub><b>Un correo mal escrito</b> se dice bajo el campo, con los textos del núcleo.</sub></td>
+<td><sub><b>A mistyped email</b> is flagged under the field, with the core's texts.</sub></td>
 <td></td>
 </tr>
 </table>
 
-<sub>Las capturas son de `tools/screenshots.py`, que recorre la tienda en un navegador de verdad contra el
-servidor local en modo de prueba: un carrito con un código, los filtros, una compra sin cuenta y una
-descarga de verdad, el alta en el núcleo y la confirmación del correo con el que se pagó, comparar, el
-pack, una gratis, tres idiomas y un móvil; y cada cambio del diseño del 6 de octubre (el resultado del
-código, Esc, los errores del correo, la píldora de Comparar, el teclado). Para en el primer paso que no
-funciona, y con cualquier error de la consola (también de la CSP).</sub>
+<sub>The screenshots come from `tools/screenshots.py`, which walks the shop in a real browser against the local
+server in test mode: a cart with a code, the filters, a purchase without an account and a real download, signing up
+in the core and confirming the email used to pay, Compare, the pack, a free strategy, three languages and a phone;
+and every change of the 6 October design (the code result, Esc, the email errors, the Compare pill, the keyboard).
+It stops at the first step that fails, and on any console error (CSP included).</sub>
 
-## Arrancar
+## Starting
 
-### Con el lanzador de la familia
+### With the family launcher
 
-`arrancar.ps1` es el lanzador de todas las herramientas: **no está en ningún repo**, va en la carpeta
-que los tiene todos al lado (`zlecitool-core`, `tuisku_cv_builder`, `tuisku_strategy_store`…). Desde
-esa carpeta:
+`arrancar.ps1` is the launcher for every tool: **it is in no repo**; it lives in the folder that holds them all
+side by side (`zlecitool-core`, `tuisku_cv_builder`, `tuisku_strategy_store`…). From that folder:
 
 ```
-pwsh ./arrancar.ps1          # en Windows: powershell -ExecutionPolicy Bypass -File arrancar.ps1
+pwsh ./arrancar.ps1          # on Windows: powershell -ExecutionPolicy Bypass -File arrancar.ps1
 ```
 
-Clona o pone al día cada repo, monta **un solo entorno** de Python en el que el
-`requirements-dev.txt` de cada herramienta instala el núcleo desde `../zlecitool-core`, escribe **el
-mismo `.env`** en todas (el mismo `FLASK_SECRET_KEY`, `ZLECITOOL_DATA_DIR`, `DATABASE_URL`,
-`ZLECITOOL_INSECURE_COOKIES=1`, `ZLECITOOL_ADMINS`; a la tienda, además, `PAYPAL_MODE=fake` y
-`DISCOUNT_CODES=demo20=0.20`), copia la primera vez los scripts de pago
-(`flask --app app edgefolio restore-scripts`) y arranca cada una con `python app.py` en su puerto. **La
-tienda queda en http://localhost:5105**. Una sola cuenta vale para todas (en `localhost`, no en
-`127.0.0.1`).
+It clones or updates each repo, builds **one** Python environment in which each tool's `requirements-dev.txt`
+installs the core from `../zlecitool-core`, writes **the same `.env`** in all of them (the same `FLASK_SECRET_KEY`,
+`ZLECITOOL_DATA_DIR`, `DATABASE_URL`, `ZLECITOOL_INSECURE_COOKIES=1`, `ZLECITOOL_ADMINS`, `PAYPAL_MODE=fake`…; no
+`DISCOUNT_CODES`), copies the paid scripts the first time (`flask --app app edgefolio restore-scripts`) and starts
+each tool with `python app.py` on its port. **The shop is at http://localhost:5105**. One account works for all of
+them (on `localhost`, not `127.0.0.1`).
 
-El generador (`tuisku_strategy_generator`, rama `_ztool_dev`) va en esa misma
-carpeta, al lado de la tienda. No es una web y no se arranca: está ahí para que su prueba del puente
-encuentre la tienda y para que, al publicar, el paquete y sus scripts estén al lado.
+The generator (`tuisku_strategy_generator`, branch `_ztool_dev`) sits in the same folder, beside the shop. It is not
+a website and is not started: it is there so that its bridge test finds the shop and so that, when publishing, the
+package and its scripts are at hand. The launcher also clones `tuisku_strategy_scripts` (private, branch `main`),
+the paid scripts of today's catalogue (see [Deploying](#deploying), step 5).
 
-### A mano
+### By hand
 
 ```
-git clone https://github.com/Leci37/tuisku_strategy_store     # al lado de zlecitool-core
+git clone https://github.com/Leci37/tuisku_strategy_store     # beside zlecitool-core
 cd tuisku_strategy_store
-python -m venv .venv && . .venv/bin/activate              # Python 3.10 o más (3.11 recomendado)
-pip install -r requirements-dev.txt                       # el núcleo, editable, desde ../zlecitool-core
-cp .env.example .env                                      # y un FLASK_SECRET_KEY dentro (48 caracteres)
-flask --app app edgefolio restore-scripts                 # los scripts de pago, a <datos>/edgefolio/strategies
+python -m venv .venv && . .venv/bin/activate              # Python 3.10 or later (3.11 recommended)
+pip install -r requirements-dev.txt                       # the core, editable, from ../zlecitool-core
+cp .env.example .env                                      # and a FLASK_SECRET_KEY in it (48 characters)
+flask --app app edgefolio restore-scripts                 # the paid scripts, to <data>/edgefolio/strategies
 python app.py                                             # http://localhost:5105
 ```
 
-`.env.example` trae `PAYPAL_MODE=fake` y `DISCOUNT_CODES=demo20=0.20`: sin PayPal, «Pagar» va directo a la
-página de gracias como si se hubiera pagado, y el código `demo20` descuenta un 20 %. Sin
-`ZLECITOOL_SMTP_HOST`, **ningún correo sale**: el núcleo deja cada uno en `<datos>/mail/*.eml` (el enlace
-de una gratis, el de confirmar un correo, los avisos, el recibo de una compra); se abren con cualquier lector de correo. Sin los
-scripts de pago todo funciona, y una descarga contesta que el fichero no está (los que trae `restore-scripts` son los
-del catálogo de antes: ver «Comandos»).
+`.env.example` has `PAYPAL_MODE=fake` and `DISCOUNT_CODES=demo20=0.20`: without PayPal, «Pagar» goes straight to the
+Thanks screen as if paid, and the code `demo20` takes 20 % off. Without `ZLECITOOL_SMTP_HOST`, **no email leaves**:
+the core leaves each one in `<data>/mail/*.eml` (a free strategy's link, the email-confirmation link, the alerts, a
+purchase receipt); any mail reader opens them. Without the paid scripts everything works, and a download answers
+that the file is missing (the ones `restore-scripts` brings are the old catalogue's: see [Commands](#commands)).
 
-`requirements-dev.txt` instala el núcleo de `../zlecitool-core` tal como esté su rama, que puede ser otra versión que
-la de producción. Para probar con la de producción, después, el de la etiqueta que fija `requirements.txt`:
-`pip install "zlecitool-core[dev] @ git+https://github.com/Leci37/zlecitool-core@<etiqueta>"` (con el token de lectura
-de GitHub, como el servidor).
+`requirements-dev.txt` installs the core from `../zlecitool-core` as its branch stands, which may be another version
+than production's. To test with production's afterwards, install the tag that `requirements.txt` pins:
+`pip install "zlecitool-core[dev] @ git+https://github.com/Leci37/zlecitool-core@<tag>"` (with the GitHub read
+token, like the server).
 
-## Pruebas
+## Tests
 
 ```
 pip install -r requirements-dev.txt
-python -m playwright install chromium        # las pruebas en un navegador y tools/screenshots.py
+python -m playwright install chromium        # the browser tests and tools/screenshots.py
 pytest
 ```
 
-Ninguna prueba sale a la red: PayPal es el de prueba y los correos se quedan en
-`testing.mail_outbox()`. `tests/test_smoke.py` lleva `testing.check_tool(app, privacy_sample=sample)`, el
-contrato del núcleo hecho prueba (desde la 0.30, también «Tus datos»: exporta lo de una cuenta, la borra y
-comprueba que no queda nada fuera de los pedidos). Las de los scripts de pago (`test_formats.py`,
-`test_cli.py`) los sacan de la historia del repo (`test_formats.py`, de `STRATEGIES_DIR` si está puesta); en
-un clon sin ella, se saltan. La que entiende el script de cada estrategia del catálogo se salta también con
-ella: los de la historia son del catálogo de antes (es la saltada de cada vuelta), y sólo corre con
-`STRATEGIES_DIR` en los de verdad. Las de la página en un navegador (las de `test_phone_bar.py`,
-`test_keyboard.py`, `test_listing_page.py`, `test_buying_page.py`, `test_mine_page.py`, `test_walkthrough.py` y `test_scales.py`, y
-parte de las de `test_lists_cart.py`, `test_strategy_page.py`, `test_tree.py` y `test_texts.py`) usan un
-Chromium (el kit del núcleo, `testing.mobile`); sin él, se saltan y no prueban nada.
+No test goes to the network: PayPal is the fake one and emails stay in `testing.mail_outbox()`.
+`tests/test_smoke.py` runs `testing.check_tool(app, privacy_sample=sample)`, the core's contract as a test (since
+0.30 also Your data: it exports an account's data, deletes the account and checks that nothing is left outside the
+orders). The paid-script tests (`test_formats.py`, `test_cli.py`) take the scripts from the repo history
+(`test_formats.py` from `STRATEGIES_DIR` if it is set); in a clone without that history they are skipped. The test
+that parses the script of every catalogue strategy is skipped with the history ones too: those belong to the old
+catalogue (it is the one skip of every run), and it only runs with `STRATEGIES_DIR` on the real scripts. The browser
+tests (`test_phone_bar.py`, `test_keyboard.py`, `test_listing_page.py`, `test_buying_page.py`, `test_mine_page.py`,
+`test_page_inputs.py`, `test_walkthrough.py` and `test_scales.py`, and part of `test_lists_cart.py`,
+`test_strategy_page.py`, `test_tree.py`, `test_texts.py` and `test_logs.py`) use a Chromium (the core's kit,
+`testing.mobile`); without it they are skipped and test nothing.
 
-**Un solo Chromium para toda la sesión de pytest** (regla del dueño, 2026-11-15): la fixture `chromium` de
-`tests/conftest.py`, de sesión, y un contexto nuevo por prueba (`mobile.open_page`, que se cierra al acabar). Nunca un
-`with mobile.browser()` ni un `chromium.launch()` dentro de una prueba, ni una fixture de navegador que no sea de
-sesión: lanzar Chromium cuesta 1-2 s cada vez, y los minutos de la CI se pagan (en SolarVillage, uno por prueba se
-comía 20 de sus 82 minutos). `tests/test_layout.py` lo vigila.
+**One Chromium for the whole pytest session** (the owner's rule, 2026-11-15): the session-scoped `chromium` fixture
+of `tests/conftest.py`, and a new context per test (`mobile.open_page`, closed at the end). Never a
+`with mobile.browser()` or a `chromium.launch()` inside a test, nor a browser fixture that is not session-scoped:
+launching Chromium costs 1–2 s each time, and CI minutes are paid for (in SolarVillage, one per test ate 20 of its
+82 minutes). `tests/test_layout.py` watches for it.
 
-| Fichero | Qué prueba |
+| File | What it tests |
 |---|---|
-| `test_smoke.py` | el contrato del núcleo (con «Tus datos»); la ficha (pública, sin precios en créditos, la palabra Edgefolio); lo público y lo que pide sesión; la página en el idioma de la carcasa |
-| `test_privacy.py` | «Tus datos»: lo que sale en «Descargar mis datos» (lo de la cuenta y lo hecho sin ella con un correo demostrado, aquí o en el núcleo; nunca con uno sin demostrar, ni lo de otra cuenta, ni un enlace o un hash); al borrar la cuenta, los pedidos se quedan sin quién los hizo y lo demás se va; el pedido de una cuenta borrada no se cobra; los avisos no le escriben |
-| `test_phone_bar.py` | en un Chromium, la barra de abajo del móvil con el gancho del núcleo (`data-zt-bottom`): la página deja lo que tapa, y el pie queda encima; un aviso nunca tapa un diálogo abierto; en un ordenador, ni barra ni sitio |
-| `test_pricing.py`, `test_bundles.py` | los precios sólo del catálogo; los escalones y el código sumados con el tope del 70 %; los códigos de precio único; los lotes y el pack; una estrategia nunca dos veces; los lotes que se publican, cada uno más barato que sus estrategias sueltas |
-| `test_search.py` | los filtros, el orden, las páginas y los histogramas contra el catálogo de verdad; que sean rápidos; la nota según `GRADE_CUTOFFS`; lo que dice `/api/config` (entre cuántas probadas, `tried`); la explicación del indicador en el idioma que pide `ind_lang` |
-| `test_orders.py` | pagar y descargar; el importe de PayPal comprobado; los enlaces que caducan y se gastan (también a la vez); el recibo con enlaces sólo para el navegador que compró, la cuenta que compró o la que demostró el correo; lo que ya es de la cuenta (también por sus correos demostrados y sus gratis) no se vende suelto otra vez (`errAlreadyOwned`), nunca por la compra de otra cuenta |
-| `test_receipt.py` | el recibo por correo: una vez por pedido, en el idioma de la página, línea a línea; sin dirección pública no sale y el pago sigue |
-| `test_publish.py` | el puente con el generador: `contract.json` es lo que lee `publish.py`, y las columnas que faltan o sobran se rechazan (también en el export); el paquete, comprobado entero antes de escribir nada (contrato, sha256, rutas, ficheros fuera del manifiesto, lo que nombran las filas, el script de cada fila, ningún script entero como gráfico) y publicado tal como se comprobó; los logos de la tienda; un fallo a medias deja la tienda como estaba; sin la ruta del script de pago y con las vistas previas cortadas; las intradía de acciones fuera (salvo con `--intraday-stocks`), también en el catálogo publicado; `tried` en `release.json`; el `since_release.csv` de un paquete, comprobado como lo lee la tienda; `publish.py` solo, con pandas |
-| `test_release.py` | `flask edgefolio import`: sólo los scripts del manifiesto, con su sha256; sin `--scripts`, ya en `STRATEGIES_DIR`; `--skip-scripts` dice cuántos faltan; si algo falla, nada escrito; las miniaturas vaciadas; los logos que se quedan; los lotes que pierden una estrategia; los niveles de los scripts comprobados, en `catalogue/levels.json`; las intradía de acciones fuera (con `LIST_INTRADAY_STOCKS=1`, dentro); `tried` y el `since_release.csv` del paquete |
-| `test_levels.py` | los niveles de cada script (`edgefolio/levels.py`), sólo del que lleva el nombre de su estrategia; `flask edgefolio levels` los escribe desde `STRATEGIES_DIR` y, sin ningún script de su estrategia, no toca el fichero |
-| `test_tasks.py` | las tareas del reloj del núcleo (`"schedule"`): `fx_update` y `send_alerts`, a su hora (`testing.tick`) y una vez aunque se repitan (`testing.run_task` dos veces); los cambios sin una transacción abierta; un fallo deja los cambios de antes; sin dirección pública, los avisos fallan y no mandan nada; a una cuenta borrada, nada |
-| `test_free.py` | las gratis por correo; el límite del día (también a la vez); las novedades con doble confirmación; el idioma del correo |
-| `test_mine.py` | Mis estrategias: lo de la cuenta y lo de un correo demostrado; renovar; las versiones nuevas, gratis hasta que la estrategia caduca (a las 00:00 UTC de la «Expiry date» de su script; después, `errUpdateExpired`, también en el enlace de antes y en el script del propietario); el script del propietario; las favoritas; el zip de un pedido; lo comprado de una estrategia que salió del catálogo |
-| `test_proofs.py` | la prueba de un correo: un uso, en dos pasos, sólo para la cuenta que la pidió, sólo hashes, sin llenar buzones, CSRF, el idioma |
-| `test_alerts.py` | los avisos de las favoritas: una vez, en su idioma, sólo a un correo demostrado; sin dirección pública, el comando no manda nada |
-| `test_security.py` | los enlaces nunca con la cabecera Host; la cookie de quien compra; correos que un programa leería distinto; los límites por IP; la forma de los rechazos; CSRF |
-| `test_formats.py` | los formatos del zip (.md, .py, .js) contra el script; cada script de pago entendido; el .md nombra cada valor como «Cómo decide» |
-| `test_texts.py` | los textos en los 8 idiomas: la explicación de cada indicador (fiel a su código, sin promesas, pedida con `ind_lang`), su nombre y su enlace de `indicators.csv`; cada recuento en la forma de su número, en la página y en los correos; los signos y los plurales en árabe; la puntuación del chino y del hindi; «Tree depth»; el tamaño del pack; los días del «Hecho» de la gratis |
-| `test_site.py`, `test_media.py`, `test_cli.py`, `test_layout.py` | la página sobre la carcasa; nada privado en `static/`; las vistas previas cortadas, también dentro de un zip del diseño archivado; las miniaturas y los cambios; los comandos; la forma del repo |
-| `test_page_code.py` | el código de la página después de mezclar el diseño: ninguna marca de conflicto; cada valor, campo de fila y texto que leen las vistas lo da `static/js`; los textos de la tienda en los 8 idiomas, con las mismas variables y sin repetir una clave del núcleo; los ganchos que busca `app.js` (`data-search`, `data-sf-cart`, `data-sf-bundles`); cada rechazo de un enlace de descarga, explicado |
-| `test_keyboard.py` | en un Chromium, el teclado: los diálogos se quedan con el foco y lo devuelven; las × dicen qué quitan; Lite \| Pro con las flechas; una fila de la Tabla y los desplegables de Pro con el teclado |
-| `test_lists_cart.py` | en un Chromium, las listas, el carrito y el recorrido: los packs esperan a los lotes; los buscadores no pasan de 100; Intro aplica el código; el árabe; el singular de Pro; la fila desplegada de la Tabla; al llegar, el diccionario, las favoritas y la página de gracias |
-| `test_listing_page.py` | en un Chromium, lo que la tienda dice de su catálogo: entre cuántas probadas en el aviso de sobreajuste, los cortes de la nota y «Desde su publicación» sólo con cifras |
-| `test_buying_page.py` | en un Chromium, «Ya es tuya» en Lite, Pro y la ficha (sin precio) y el carrito que la pierde con su aviso; la página de gracias, que no rechaza lo que se acaba de pagar; la actualización sólo hasta la caducidad; la gratis en un móvil tumbado; «Hecho» anunciado; el buscador de Pro bajo la barra |
-| `test_walkthrough.py` | en un Chromium, el camino de compra de punta a punta, a clics: «Comprar» en Lite, el buscador, la ficha y «Añadir al carrito», «Pagar» con el PayPal de prueba, Gracias con lo pagado; después, con una cuenta, «¿Compraste sin cuenta?», el enlace del correo, «Sí, … es mío» y Mis estrategias con lo comprado (medio minuto) |
-| `test_strategy_page.py`, `test_scales.py` | en un Chromium, la ficha: la temporalidad de TradingView, la explicación del indicador en el idioma de la página, una gratis, «Ya es tuya», el título de la pestaña, «Cómo decide» que se pide otra vez y sigue al carrito; las escalas de Pro y las barras de la ficha, del catálogo |
-| `test_tree.py`, `test_mine_page.py` | «Cómo decide»: cada patrón y cada valor de las vistas previas publicadas con su nombre, en los 8 idiomas; en un Chromium, la pestaña como visitante (con los niveles publicados o, sin ellos, con la puntuación de cada resultado; la escala y los signos en árabe; la frase de cuántos árboles tiene el bosque) y como propietario, y el móvil. Mis estrategias en un Chromium: la prueba de un correo, las favoritas, el tutorial y una respuesta cortada |
-| `test_design_update.py` | aplicar una exportación del diseño: una igual a la anterior no cambia nada; un cambio del diseño llega a la vista adaptada; la forma de las de octubre (`vendor/`, las notas nuevas, `versions/` y `offline/` fuera); `docs/design/serve.py` encuentra el núcleo |
+| `test_smoke.py` | the core's contract (with Your data); `tool.json` (public, no credit prices, the Edgefolio wordmark); what is public and what needs a session; the page in the shell's language |
+| `test_privacy.py` | Your data: what «Descargar mis datos» exports (the account's data and what was done without it with a proven email, proven here or in the core; never with an unproven one, nor another account's, nor a link or a hash); when the account is deleted, orders stay without who placed them and the rest goes; a deleted account's order is not captured; the alerts do not write to it |
+| `test_phone_bar.py` | in a Chromium, the phone's bottom bar with the core's hook (`data-zt-bottom`): the page leaves room for what it covers, and the footer stays above it; a toast never covers an open dialog; on a desktop, no bar and no room |
+| `test_pricing.py`, `test_bundles.py` | prices only from the catalogue; tiers and code added with the 70 % cap; flat-price codes; bundles and the pack; a strategy never twice; the published bundles, each cheaper than its strategies bought one by one |
+| `test_search.py` | filters, sorting, pages and histograms against the real catalogue; that they are fast; the grade by `GRADE_CUTOFFS`; what `/api/config` says (out of how many tried, `tried`); the indicator's explanation in the language `ind_lang` asks for |
+| `test_orders.py` | paying and downloading; the PayPal amount checked; links that expire and get used up (also at once); the receipt with links only for the browser that bought, the account that bought or the one that proved the email; what the account already owns (also through its proven emails and its free strategies) is not sold on its own again (`errAlreadyOwned`), never because of another account's purchase |
+| `test_receipt.py` | the receipt by email: once per order, in the page's language, line by line; without a public address it is not sent and the payment goes on |
+| `test_publish.py` | the bridge with the generator: `contract.json` is what `publish.py` reads, and missing or extra columns are refused (also in the export); the package, checked whole before writing anything (contract, sha256, paths, files outside the manifest, what the rows name, each row's script, no full script as a chart) and published as it was checked; the shop's logos; a failure halfway leaves the shop as it was; no paid-script path and the previews cut; intraday stock strategies left out (unless `--intraday-stocks`), also in the published catalogue; `tried` in `release.json`; a package's `since_release.csv`, checked as the shop reads it; `publish.py` alone, with pandas |
+| `test_release.py` | `flask edgefolio import`: only the manifest's scripts, with their sha256; without `--scripts`, already in `STRATEGIES_DIR`; `--skip-scripts` says how many are missing; if anything fails, nothing written; the thumbnails emptied; the logos that stay; the bundles that lose a strategy; the scripts' levels, checked, in `catalogue/levels.json`; intraday stock strategies left out (with `LIST_INTRADAY_STOCKS=1`, in); `tried` and the package's `since_release.csv` |
+| `test_levels.py` | each script's levels (`edgefolio/levels.py`), only from the script that carries its strategy's name; `flask edgefolio levels` writes them from `STRATEGIES_DIR` and, with no script of its strategy, leaves the file alone |
+| `test_tasks.py` | the core's clock tasks (`"schedule"`): `fx_update`, `send_alerts` and `purge`, at their time (`testing.tick`) and once even if repeated (`testing.run_task` twice); the FX rates without an open transaction; a failure keeps the previous rates; without a public address, the alerts fail and send nothing; nothing to a deleted account; `purge` forgets what is no longer kept |
+| `test_free.py` | free strategies by email; the daily limit (also at once); the newsletter with double opt-in; the email's language |
+| `test_mine.py` | My strategies: the account's purchases and those of a proven email; renewing; new versions, free until the strategy expires (at 00:00 UTC on its script's «Expiry date»; after that, `errUpdateExpired`, also on the old link and on the owner's script); the owner's script; favourites; an order's zip; what was bought of a strategy that left the catalogue |
+| `test_proofs.py` | the email proof: single use, in two steps, only for the account that asked, hashes only, no flooding of mailboxes, CSRF, the language |
+| `test_alerts.py` | favourite alerts: once, in their language, only to a proven email; without a public address, the command sends nothing |
+| `test_security.py` | links never built from the Host header; the buyer cookie; emails a program would read differently; per-IP limits; the shape of refusals; CSRF |
+| `test_formats.py` | the zip formats (.md, .py, .js) against the script; every paid script parsed; the .md names each value as «Cómo decide» does |
+| `test_texts.py` | the texts in the 8 languages: each indicator's explanation (true to its code, no promises, asked with `ind_lang`), its name and its link from `indicators.csv`; each count in its number's form, on the page and in the emails; signs and plurals in Arabic; Chinese and Hindi punctuation; «Tree depth»; the pack size; the days in the free strategy's «Hecho» |
+| `test_site.py`, `test_media.py`, `test_cli.py`, `test_layout.py` | the page on the shell; nothing private in `static/`; the cut previews, also inside an archived design zip; thumbnails and FX rates; the commands; the shape of the repo |
+| `test_page_code.py` | the page's code after merging the design: no conflict markers; every value, row field and text the views read is provided by `static/js`; the shop's texts in the 8 languages, with the same variables and no key repeating a core one; the hooks `app.js` looks for (`data-search`, `data-sf-cart`, `data-sf-bundles`); every download-link refusal explained |
+| `test_page_inputs.py` | in a Chromium, what reaches the page from outside: a malformed `#s=` link says not found, and a saved discount code the server refuses is forgotten |
+| `test_keyboard.py` | in a Chromium, the keyboard: dialogs keep the focus and give it back; the × buttons say what they remove; Lite \| Pro with the arrows; a Table row and the Pro drop-downs with the keyboard |
+| `test_lists_cart.py` | in a Chromium, the lists, the cart and the tour: the packs wait for the bundles; the search boxes stop at 100; Enter applies the code; Arabic; Pro's singular; the Table's expanded row; on arrival, the dictionary, the favourites and the Thanks screen |
+| `test_listing_page.py` | in a Chromium, what the shop says about its catalogue: out of how many tried in the overfitting notice, the grade cutoffs, and «Desde su publicación» only with figures |
+| `test_buying_page.py` | in a Chromium, «Ya es tuya» in Lite, Pro and the strategy page (no price) and the cart that loses it with its notice; the Thanks screen, which does not refuse what was just paid; the update only until expiry; the free strategy on a phone in landscape; «Hecho» announced; the Pro search box under the bar |
+| `test_walkthrough.py` | in a Chromium, the purchase path end to end, click by click: «Comprar» in Lite, the search box, the strategy page and «Añadir al carrito», «Pagar» with the fake PayPal, Thanks with what was paid; then, with an account, «¿Compraste sin cuenta?», the email's link, «Sí, … es mío» and My strategies with the purchase (half a minute) |
+| `test_strategy_page.py`, `test_scales.py` | in a Chromium, the strategy page: TradingView's time frame, the indicator's explanation in the page's language, a free strategy, «Ya es tuya», the tab title, «Cómo decide» asked for again and following the cart; Pro's scales and the strategy page's bars, from the catalogue |
+| `test_tree.py`, `test_mine_page.py` | «Cómo decide»: every pattern and value of the published previews with its name, in the 8 languages; in a Chromium, the tab as a visitor (with the published levels or, without them, with each result's score; the scale and signs in Arabic; the sentence saying how many trees the forest has) and as the owner, and on a phone. My strategies in a Chromium: the email proof, favourites, the tutorial and a cut-off answer |
+| `test_logs.py` | the logs (rule 25, `docs/tecnico/LOGS.md`): each state change, refusal, task and outside failure leaves its line, with ids and counts, never an email, what was typed, a discount code or a link token; in a Chromium, the page's views and failures |
+| `test_design_update.py` | applying a design export: one equal to the previous changes nothing; a design change reaches the adapted view; the shape of the October ones (`vendor/`, the new notes, `versions/` and `offline/` left out); `docs/design/serve.py` finds the core |
 
-## Cómo funciona
+## How it works
 
-### Una compra
+### A purchase
 
 ```
-navegador                                 servidor (edgefolio/)                       PayPal
-  │ POST /api/quote {items, bundles,       precios de catalogue.csv y bundles.json,
-  │       pack, code} ───────────────────▶ escalones + código, ≤ 70 %
-  │ ◀──────────────── total, descuento ────
-  │ POST /api/orders (lo mismo) ──────────▶ el mismo precio ───────────────────────▶ crear el pedido
-  │ ◀──────────────────── enlace para aprobar (y la cookie edgefolio_buyer) ───────┘
-  │ se paga en PayPal, que vuelve a /thanks?token=<pedido>
-  │ POST /api/orders/<id>/capture ────────▶ cobrar ─────────────────────────────────▶ el dinero se mueve
-  │                                          ¿importe = total del pedido? ◀─────────┘
-  │ ◀──────── recibo + un enlace por fichero (sólo a quien puede verlos)
-  │                                          el recibo, por correo a quien pagó
-  │ GET /api/download/<token>[?format=zip] ▶ el fichero, de la carpeta privada
+browser                                   server (edgefolio/)                         PayPal
+  │ POST /api/quote {items, bundles,       prices from catalogue.csv and bundles.json,
+  │       pack, code} ───────────────────▶ tiers + code, ≤ 70 %
+  │ ◀──────────────── total, discount ─────
+  │ POST /api/orders (the same) ──────────▶ the same price ────────────────────────▶ create the order
+  │ ◀──────────────────── approval link (and the edgefolio_buyer cookie) ──────────┘
+  │ paid at PayPal, which returns to /thanks?token=<order>
+  │ POST /api/orders/<id>/capture ────────▶ capture ────────────────────────────────▶ the money moves
+  │                                          amount = order total? ◀────────────────┘
+  │ ◀──────── receipt + one link per file (only to whoever may see them)
+  │                                          the receipt, emailed to the payer
+  │ GET /api/download/<token>[?format=zip] ▶ the file, from the private folder
 ```
 
-El navegador sólo manda ids de estrategias, claves de lotes y el código tecleado: no tiene ningún precio
-que pueda cambiar, ningún código de descuento ni la ruta de un fichero de pago. Una estrategia nunca se
-cobra dos veces: lo que va en un lote o en el pack no se cobra suelto, y dos lotes que comparten una
-estrategia se rechazan. Cada POST lleva el token CSRF del núcleo (lo pone `csrf.js` en cada `fetch`).
+The browser only sends strategy ids, bundle keys and the typed code: it holds no price it could change, no discount
+code and no paid file path. A strategy is never charged twice: what is in a bundle or in the pack is not charged on
+its own, and two bundles that share a strategy are refused. Every POST carries the core's CSRF token (`csrf.js`
+adds it to each `fetch`).
 
-### Las descargas
+### Downloads
 
-Cada estrategia de un pedido pagado tiene su enlace (`/api/download/<token>`): vale `DOWNLOAD_DAYS` días y
-`MAX_DOWNLOADS` descargas, que se gastan con un único `UPDATE` condicional antes de mandar nada (dos
-peticiones a la vez no se llevan la misma última descarga). `?format=zip` añade las reglas en Markdown y
-las versiones beta en Python y JavaScript; `/api/download/all?t=…&t=…` junta los `.pine` de un pedido.
-El `.zip` y «Descargar todo» gastan del mismo enlace que el `.pine`: `MAX_DOWNLOADS` en total por estrategia, no por
-formato. Un `HEAD` (el escáner de un correo, la vista previa de un enlace en un chat) mira si el enlace vale y no
-gasta nada. Los scripts completos están en la carpeta privada (`STRATEGIES_DIR`), nunca en `static/`; las vistas
-previas públicas van cortadas al final de su primer árbol, o a 50 líneas de él si es más largo.
+Each strategy of a paid order has its own link (`/api/download/<token>`): it lasts `DOWNLOAD_DAYS` days and
+`MAX_DOWNLOADS` downloads, spent with a single conditional `UPDATE` before anything is sent (two requests at once do
+not both get the last download). `?format=zip` adds the rules in Markdown and the beta versions in Python and
+JavaScript; `/api/download/all?t=…&t=…` bundles an order's `.pine` files. The `.zip` and «Descargar todo»
+spend from the same link as the `.pine`: `MAX_DOWNLOADS` in total per strategy, not per format. A `HEAD` (an email
+scanner, a chat's link preview) checks whether the link is valid and spends nothing. Full scripts are in the private folder
+(`STRATEGIES_DIR`), never in `static/`; public previews are cut at the end of their first tree, or 50 lines into it
+if it is longer.
 
-**Quién ve los enlaces del recibo:** el navegador que hizo el pedido (su cookie `edgefolio_buyer`,
-HttpOnly, 30 días; en la base de datos sólo su hash), la cuenta que compró con la sesión abierta y, si se
-compró sin cuenta, una cuenta que ha demostrado el correo de PayPal. Cualquier otro (alguien con el id del
-pedido, que va en la dirección de vuelta de PayPal) recibe el recibo sin enlaces.
+**Who sees the receipt's links:** the browser that placed the order (its `edgefolio_buyer` cookie, HttpOnly,
+30 days; the database keeps only its hash), the account that bought while signed in and, for a purchase without an
+account, an account that has proven the PayPal email. Anyone else (someone with the order id, which is in PayPal's
+return address) gets the receipt without links.
 
-**El recibo por correo** (el «Recibo por correo» de la fila de confianza bajo «Pagar»; decía «Factura», hasta el 2026-11-25): el
-primer cobro de un pedido lo manda al correo del pedido (el de la cuenta o, sin cuenta, el de PayPal),
-en el idioma de la página: cada línea con lo que costó, el total, cuánto valen los enlaces y la
-dirección de Mis estrategias, sin enlaces de descarga (un correo no demuestra nada; ver abajo). Es un
-recibo, no una factura con datos fiscales: para eso da `CONTACT_EMAIL`. La misma fila enseña
-`DOWNLOAD_DAYS`, `MAX_DOWNLOADS` y `CONTACT_EMAIL` tal como estén configurados.
+**The receipt by email** (the «Recibo por correo» of the trust row under «Pagar»; it said «Factura» until
+2026-11-25): an order's first capture sends it to the order's email (the account's or, without an account,
+PayPal's), in the page's language: each line with its price, the total, how long the links last and the address of
+My strategies, with no download links (an email proves nothing; see below). It is a receipt, not an invoice with tax
+data: for that the shop gives `CONTACT_EMAIL`. The same row shows `DOWNLOAD_DAYS`, `MAX_DOWNLOADS` and
+`CONTACT_EMAIL` as configured.
 
-### Mis estrategias y la prueba de un correo
+### My strategies and the email proof
 
-Las cuentas son **las del núcleo**: entrar en la tienda es haber entrado en todas las herramientas.
-`/mine` pide la sesión (el núcleo lleva a `/login?next=/mine`). Pero **el núcleo no comprueba el correo
-de quien se da de alta**: si Mis estrategias enseñara los pedidos cuyo correo es el de la cuenta,
-cualquiera podría registrarse con el de quien compró y llevarse sus enlaces. Por eso:
+Accounts are **the core's**: signing in to the shop is signing in to every tool. `/mine` needs a session (the core
+sends you to `/login?next=/mine`). But **the core does not check the email of whoever signs up**: if My strategies
+showed the orders whose email is the account's, anyone could register with a buyer's email and take their links. So:
 
-- lo comprado o pedido gratis **con la sesión abierta** lleva `user_id`: es de esa cuenta;
-- lo hecho **sin cuenta** (se puede comprar sin ella) sólo sale en una cuenta cuando ha **demostrado**
-  ese correo. Mis estrategias ofrece «¿Compraste sin cuenta?»: `POST /api/mine/proofs {email}` manda a
-  esa dirección un enlace de un solo uso (24 horas, sólo para la cuenta que lo pidió). Abrirlo
-  (`/mine?proof=<token>`) sólo pregunta de qué correo es (`/api/mine/proofs/peek`, sin gastar nada: un
-  lector de correo que lo abre no confirma nada); el clic de la persona lo confirma
-  (`/api/mine/proofs/confirm`) y queda en `edgefolio_email_proof`.
+- what is bought or claimed free **while signed in** carries `user_id`: it belongs to that account;
+- what is done **without an account** (you can buy without one) only shows in an account once it has **proven**
+  that email. My strategies offers «¿Compraste sin cuenta?»: `POST /api/mine/proofs {email}` sends that address a
+  single-use link (24 hours, only for the account that asked). Opening it (`/mine?proof=<token>`) only asks which
+  email it is for (`/api/mine/proofs/peek`, spending nothing: a mail reader that opens it confirms nothing); the
+  person's click confirms it (`/api/mine/proofs/confirm`) and it is stored in `edgefolio_email_proof`. A proof
+  lasts 12 months (`PROOF_VALID_DAYS`); after that it is asked for again, like the first time.
 
-La misma prueba hace falta para los avisos de las favoritas: nadie recibe correos porque otro se
-registró con su dirección y marcó unas casillas.
+Favourite alerts need the same proof: nobody gets emails because someone else signed up with their address and
+ticked some boxes.
 
-Desde Mis estrategias se pide un enlace nuevo cuando uno caduca o se gasta (o hay una versión nueva; uno
-que funciona no se cambia, para que el botón no reinicie el límite), se lee el script entero (la vista de
-propietario de «Cómo decide») y se guardan las favoritas con sus avisos.
+From My strategies you ask for a new link when one expires or is used up (or there is a new version; a working one
+is not replaced, so the button does not reset the limit), read the full script (the owner's view of «Cómo decide»)
+and keep favourites with their alerts.
 
-### Tus datos: descargarlos y borrar la cuenta
+### Your data: download it and delete the account
 
-«Mis datos» (en la cuenta, del núcleo 0.30) da a cada cuenta **«Descargar mis datos»** y **«Borrar mi
-cuenta»** en todas las herramientas. Las páginas, el zip, la cola y la comprobación son del núcleo; lo de
-la tienda lo hace `edgefolio/your_data.py`, registrado en `app.py` con `privacy.add_privacy`, en el reloj
-de la tienda (sin la petición de nadie):
+My data (in the account, core 0.30) gives every account **«Descargar mis datos»** and **«Borrar mi cuenta»** in all
+tools. The pages, the zip, the queue and the check are the core's; the shop's part is done by
+`edgefolio/your_data.py`, registered in `app.py` with `privacy.add_privacy`, on the shop's clock (without anyone's
+request):
 
-- **Qué es de la cuenta:** lo hecho con la sesión abierta y lo hecho sin cuenta con un correo demostrado:
-  el de la cuenta, si lo demostró el núcleo (al entrar con un enlace por correo), y los que demostró aquí
-  («¿Compraste sin cuenta?»). Nunca lo que sólo coincide con un correo sin demostrar.
-- **El zip** lleva, en `edgefolio/`: sus pedidos y sus enlaces de descarga, sus gratis, sus favoritas, las
-  pruebas de sus correos y, de cada correo demostrado, su alta en las novedades y su fila del buzón. Sin
-  los enlaces, ni el hash de la cookie de quien compra, ni el de un enlace de confirmar.
-- **Al borrar la cuenta, los pedidos se quedan**: son el registro de una venta, que pide la ley fiscal
-  (lo vendido, el importe, la fecha). Pierden quién los hizo: el correo, el de PayPal y el hash de la
-  cookie del navegador que compró; los hechos con la sesión abierta siguen apuntando a la cuenta borrada,
-  y sus enlaces, que ya no ve nadie, caducan solos. Lo demás se va: sus gratis, sus favoritas, sus pruebas,
-  y sus novedades y su fila del buzón. Lo hecho sin cuenta con un correo demostrado se va también si otra
-  cuenta demostró el mismo correo (es de quien lo controla).
-- Desde el borrado, los avisos de las favoritas no le escriben (también antes de que se sirva la parte de
-  la tienda: pasan minutos), y un pedido suyo que vuelve de PayPal no se cobra (409 `errAccountClosed`).
+- **What belongs to the account:** what was done signed in, and what was done without an account with a proven
+  email: the account's own, if the core proved it (by signing in with an email link), and those proven here
+  («¿Compraste sin cuenta?»). Never what merely matches an unproven email.
+- **The zip** holds, in `edgefolio/`: its orders and download links, its free strategies, its favourites, its email
+  proofs and, for each proven email, its newsletter sign-up and its mailbox row. Without the link tokens, the buyer
+  cookie's hash or a confirmation link's hash.
+- **When the account is deleted, the orders stay**: they are the record of a sale, which tax law requires (what was
+  sold, the amount, the date). They lose who placed them: the email, the PayPal one and the hash of the buying
+  browser's cookie; those placed signed in still point to the deleted account, and their links, which nobody sees
+  any more, expire on their own. Everything else goes: its free strategies, favourites, proofs, newsletter sign-ups
+  and mailbox rows. What was done without an account with a proven email also goes if another account proved the
+  same email (it belongs to whoever controls it).
+- From the deletion on, favourite alerts do not write to it (even before the shop's part is served: it takes
+  minutes), and an order of the account coming back from PayPal is not captured (409 `errAccountClosed`).
 
-### Las gratis y las novedades
+### Free strategies and the newsletter
 
-Las 10 estrategias gratis se mandan por correo (`POST /api/free`): el enlace va en el correo, nunca en la
-respuesta. Como mucho 10 al día por dirección y por quien pide (la cuenta o la IP: nadie deja a otro sin las suyas) y
-20 al día por dirección de todos, contadas con la fila de la dirección bloqueada (diez peticiones a la vez no se
-cuelan), y 20 por IP a la hora. Con la sesión abierta, una gratis sale en Mis estrategias si se mandó al correo de la
-cuenta o a uno demostrado. Si pasa a ser de pago, su enlace sirve hasta que caduca la versión que se pidió, ya no se
-renueva y, caducado, se puede comprar. Las novedades son una casilla aparte, sin marcar: se apuntan sólo si se marca
-y sólo cuentan cuando se confirman desde el correo (`/api/news/confirm`, doble opt-in). Cada correo de novedades lleva
-su baja (`/api/news/unsubscribe`; `flask edgefolio subscribers` da el enlace de cada una), y la tarea `purge` borra
-cada día las altas sin confirmar de más de 30 días y las gratis caducadas hace más de 90.
+The 10 free strategies go by email (`POST /api/free`): the link is in the email, never in the response. At most 10 a
+day per address and per requester (the account or the IP: nobody can use up someone else's) and 20 a day per address
+from everyone, counted with the address's row locked (ten requests at once do not slip through), and 20 per IP per
+hour. Signed in, a free strategy shows in My strategies if it was sent to the account's email or to a proven one. If
+it becomes paid, its link works until the version claimed expires; it is no longer renewed and, once expired, can be
+bought. The newsletter is a separate, unticked box: you are signed up only if you tick it, and it only counts once
+confirmed from the email (`/api/news/confirm`, double opt-in). Every newsletter email carries its unsubscribe link
+(`/api/news/unsubscribe`; `flask edgefolio subscribers` gives each subscriber's link), and the `purge` task deletes,
+every day at 04:00, unconfirmed sign-ups older than 30 days, free strategies expired more than 90 days ago and
+mailbox rows silent for 90 days.
 
-### Idiomas y textos
+### Languages and texts
 
-Los textos de la tienda están en `i18n/ui.json`, en los 8 idiomas del núcleo; la página los lee del
-diccionario del núcleo (`/zt/i18n.json`, con los comunes) y sigue el idioma de la carcasa: al cambiarlo
-en su menú, se repinta sin recargar (`zt:language`). Los correos salen en el idioma de la petición. Un
-rechazo del servidor es una clave (`{"error": "errLinkExpired", "vars": {…}}`) y la página enseña su texto.
+The shop's texts are in `i18n/ui.json`, in the core's 8 languages; the page reads them from the core's dictionary
+(`/zt/i18n.json`, with the common ones) and follows the shell's language: when it changes in its menu, the page
+repaints without reloading (`zt:language`). Emails go out in the request's language. A server refusal is a key
+(`{"error": "errLinkExpired", "vars": {…}}`) and the page shows its text.
 
-## Rutas
+## Routes
 
 | | |
 |---|---|
-| `/`, `/thanks`, `/s/<id>`, `/s/<id>/tree` | la tienda (una sola plantilla; la página lee la ruta), públicas |
-| `/mine` | Mis estrategias, con sesión |
-| `GET /api/strategies` | el catálogo filtrado, ordenado y por páginas en el servidor: `q`, `tab` (`hot`, `win`, `stocks`, `crypto`, `new`, `free`), `free=1`, `paid=1`, `sort`, `page`, `size` (≤ 100), los rangos como `<clave>_min` / `<clave>_max`, las listas como `sym`, `tf`, `ind`, `idx`, `rel` repetidos; `facets=1` añade cada histograma y recuento |
-| `GET /api/strategies/<id>`, `GET /api/bundles` | una estrategia con su indicador y sus versiones; los lotes y el pack |
-| `POST /api/quote`, `POST /api/orders`, `POST /api/orders/<id>/capture` | el precio, el pedido de PayPal, el cobro y el recibo |
-| `GET /api/download/<token>`, `GET /api/download/all` | las descargas |
-| `POST /api/free`, `GET /api/news/confirm` | una gratis por correo; confirmar las novedades |
-| `GET /api/config`, `GET /api/fx`, `GET /api/me`, `GET /thumbs/<raíz>.webp` | lo que la página necesita (nunca un código), los cambios de moneda, quién es, las miniaturas |
-| `GET /api/mine`, `POST /api/mine/renew`, `GET /api/mine/<id>/script` | Mis estrategias, un enlace nuevo, el script del propietario (con sesión) |
-| `POST /api/mine/proofs`, `/peek`, `/confirm` | la prueba de un correo (con sesión) |
-| `PUT` / `DELETE /api/favourites/<id>` | las favoritas y sus avisos (con sesión) |
+| `/`, `/thanks`, `/s/<id>`, `/s/<id>/tree` | the shop (a single template; the page reads the route), public |
+| `/mine` | My strategies, with a session |
+| `GET /api/strategies` | the catalogue filtered, sorted and paged on the server: `q`, `tab` (`hot`, `win`, `stocks`, `crypto`, `new`, `free`), `free=1`, `paid=1`, `sort`, `page`, `size` (≤ 100), ranges as `<key>_min` / `<key>_max`, lists as repeated `sym`, `tf`, `ind`, `idx`, `rel`; `facets=1` adds every histogram and count |
+| `GET /api/strategies/<id>`, `GET /api/bundles` | one strategy with its indicator and versions; the bundles and the pack |
+| `POST /api/quote`, `POST /api/orders`, `POST /api/orders/<id>/capture` | the price, the PayPal order, the capture and the receipt |
+| `GET /api/download/<token>`, `GET /api/download/all` | the downloads |
+| `POST /api/free`, `GET /api/news/confirm`, `GET /api/news/unsubscribe` | a free strategy by email; confirming the newsletter; unsubscribing |
+| `GET /api/config`, `GET /api/fx`, `GET /api/me`, `GET /thumbs/<stem>.webp` | what the page needs (never a code), the FX rates, who is signed in, the thumbnails |
+| `GET /api/mine`, `POST /api/mine/renew`, `GET /api/mine/<id>/script` | My strategies, a new link, the owner's script (with a session) |
+| `POST /api/mine/proofs`, `/peek`, `/confirm` | the email proof (with a session) |
+| `PUT` / `DELETE /api/favourites/<id>` | favourites and their alerts (with a session) |
 
-Sin sesión, un script recibe `401 {"error": "errLoginRequired"}` en lo que la pide. Las cuentas
-(`/register`, `/login`, `/cuenta`), el idioma, lo legal (`/legal/…`) y el contacto son del núcleo.
+Without a session, a script gets `401 {"error": "errLoginRequired"}` on what needs one. Accounts (`/register`,
+`/login`, `/cuenta`), the language, the legal pages (`/legal/…`) and contact belong to the core.
 
-## Comandos
+## Commands
 
 ```
-flask --app app edgefolio import PAQUETE [--scripts DIR | --skip-scripts] [--prune]
-                                                      # un paquete del generador (ver «Publicar un catálogo nuevo»)
-flask --app app edgefolio levels                      # los niveles de cada script de STRATEGIES_DIR, para el árbol
-flask --app app edgefolio restore-scripts [--force]   # los scripts de pago, de la historia del repo
-flask --app app edgefolio fx-update                   # los cambios del día del BCE, a mano (el reloj los trae solo)
-flask --app app edgefolio send-alerts                 # los avisos de las favoritas, a mano (el reloj los manda solo)
-flask --app app edgefolio subscribers                 # quién confirmó las novedades, en CSV
+flask --app app edgefolio import PACKAGE [--scripts DIR | --skip-scripts] [--prune]
+                                                      # a generator package (see Publishing a new catalogue)
+flask --app app edgefolio levels                      # each script's levels from STRATEGIES_DIR, for the tree
+flask --app app edgefolio restore-scripts [--force]   # the paid scripts, from the repo history
+flask --app app edgefolio fx-update                   # the day's ECB rates, by hand (the clock fetches them)
+flask --app app edgefolio send-alerts                 # favourite alerts, by hand (the clock sends them)
+flask --app app edgefolio subscribers                 # who confirmed the newsletter, as CSV
 ```
 
-`levels` escribe `catalogue/levels.json`: con qué puntuación compra y con cuál cierra cada script del catálogo
-publicado (`buyThreshold` y `sellThreshold`), leídos de `STRATEGIES_DIR`, para que el árbol del visitante diga
-comprar, vender o esperar (API #3 los manda; sin ellos enseña la puntuación de cada resultado). Sólo vale el script
-que lleva el nombre de su estrategia: si ninguno lo lleva (las copias de prueba de otra máquina), no toca el
-fichero. Se ejecuta donde están los scripts de verdad, se sube el `levels.json` que deja y se reinicia la tienda.
+`levels` writes `catalogue/levels.json`: the score at which each script of the published catalogue buys and the one
+at which it closes (`buyThreshold` and `sellThreshold`), read from `STRATEGIES_DIR`, so that the visitor's tree can
+say buy, sell or wait. API #3 sends them (`buy_at`, `close_at`) only for forests of several trees (the owner,
+2026-11-15: with one tree, the preview's tree plus its levels would be the whole model that is sold); without them
+the tree shows each result's score. Only the script that carries its strategy's name counts: if none does (another
+machine's test copies), the file is left alone. Run it where the real scripts are, commit the `levels.json` it leaves
+and restart the shop. Today's file covers the 94 (2026-11-15, from the scripts in `tuisku_strategy_scripts`).
 
-Los scripts de pago **no están en el repo**; los del catálogo de antes, sólo en su historia
-(`c3fa796:d_result/pine_TW_b`). `restore-scripts` los copia a `STRATEGIES_DIR` con `git archive`, **sin tocar la
-copia de trabajo ni el índice**, y sólo si la carpeta está vacía (o con `--force`): es lo que hace el lanzador la
-primera vez. Traen los del catálogo de antes (4.578 scripts, el de 2024): ninguno es de las 94 de 2026-10, y sin el
-suyo una descarga o una gratis contesta `errFileMissing`. Los de las 94, como los de un catálogo nuevo, llegan con
-`import --scripts`, del `d_result/pine_TW_b/` de la ejecución del generador que los escribió.
-Como siguen en la historia, cualquiera con el repo puede sacarlos: para cerrarlo del todo, publicar la
-tienda en un repo nuevo (o reescribir la historia) antes de volver a vender.
+The paid scripts **are not in the repo**; the old catalogue's are only in its history
+(`c3fa796:d_result/pine_TW_b`). `restore-scripts` copies them to `STRATEGIES_DIR` with `git archive`, **without
+touching the working copy or the index**, and only if the folder is empty (or with `--force`): it is what the
+launcher does the first time. They are the old catalogue's (4,578 scripts, the 2024 one): none belongs to the 94 of
+2026-10, and without its own a download or a free strategy answers `errFileMissing`. Today's 94 are in the private
+repo `Leci37/tuisku_strategy_scripts` ([Deploying](#deploying), step 5); a new catalogue's arrive with
+`import --scripts`, from the `d_result/pine_TW_b/` of the generator run that wrote them. Since the old ones stay in
+the history, anyone with the repo can get them: to close that completely, publish the shop in a new repo (or rewrite
+the history) before selling again.
 
-`send-alerts` compara el catálogo con la vuelta anterior y manda un correo por persona con lo nuevo de
-sus favoritas (versión nueva, bajada de precio, un lote nuevo); la primera vez sólo apunta cómo está.
-`fx-update` escribe `<datos>/edgefolio/fx.json`; hasta entonces valen los cambios de ejemplo de
-`catalogue/fx.json`. Los dos los hace solos el reloj del núcleo (`"schedule"` de `tool.json`, núcleo 0.25),
-una vez entre todos los procesos y servidores: `fx_update` los días laborables a las 17:00 de Madrid
-(después de que publique el BCE) y `send_alerts` cada día a las 09:00. Los comandos son para correrlos a
-mano (una vez del reloj que falló, otra vez: `flask --app app zt task run fx_update`). Las dos
-tareas apuntan cada vez hecha en `edgefolio_task_done`: si se repite, no hace nada. Los enlaces de los avisos
-necesitan `ZLECITOOL_PUBLIC_URL`: sin ella, en producción, la vez falla («Sistema» y el aviso de errores)
-y no manda nada.
+`send-alerts` compares the catalogue with the previous round and sends one email per person with what is new in
+their favourites (new version, price drop, a new bundle); the first time it only records how things are.
+`fx-update` writes `<data>/edgefolio/fx.json`; until then the sample rates in `catalogue/fx.json` apply. The core's
+clock does both on its own (`"schedule"` in `tool.json`, core 0.25), once across all processes and servers:
+`fx_update` on weekdays at 17:00 Madrid time (after the ECB publishes) and `send_alerts` every day at 09:00; a third
+task, `purge`, runs at 04:00 (see [Free strategies and the newsletter](#free-strategies-and-the-newsletter)). The
+commands are for running by hand (to rerun a clock run that failed: `flask --app app zt task run fx_update`). The
+three tasks record each run done in `edgefolio_task_done`: if it repeats, it does nothing. The alert links need
+`ZLECITOOL_PUBLIC_URL`: without it, in production, the run fails («Sistema» and the error alert) and sends nothing.
 
-## Configuración
+## Configuration
 
-Lo común, con las variables del núcleo (todas en `.env.example`): `FLASK_SECRET_KEY` (el mismo en todas
-las herramientas), `ZLECITOOL_DATA_DIR`, `DATABASE_URL`, `ZLECITOOL_PUBLIC_URL` (la dirección pública:
-los enlaces de los correos y la vuelta de PayPal se hacen con ella, nunca con la cabecera Host),
-`ZLECITOOL_SMTP_*` y `ZLECITOOL_MAIL_FROM` (el correo), `ZLECITOOL_TRUSTED_PROXIES`,
-`ZLECITOOL_LEGAL_*`, `ZLECITOOL_ADMINS`… Lo propio de la tienda (`edgefolio/settings.py`):
+The common settings use the core's variables (all in `.env.example`): `FLASK_SECRET_KEY` (the same in every tool),
+`ZLECITOOL_DATA_DIR`, `DATABASE_URL`, `ZLECITOOL_PUBLIC_URL` (the public address: email links and the PayPal return
+are built with it, never with the Host header), `ZLECITOOL_SMTP_*` and `ZLECITOOL_MAIL_FROM` (email),
+`ZLECITOOL_TRUSTED_PROXIES`, `ZLECITOOL_LEGAL_*`, `ZLECITOOL_ADMINS`… The shop's own (`edgefolio/settings.py`):
 
-| Variable | Por defecto | |
+| Variable | Default | |
 |---|---|---|
-| `PAYPAL_MODE` | `fake` | `fake`, `sandbox` o `live`. Con `sandbox` o `live` no arranca sin `ZLECITOOL_PUBLIC_URL` |
-| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | | de una app REST del panel de desarrolladores de PayPal; obligatorias fuera de `fake` |
-| `DISCOUNT_CODES` | ninguno | pares `código=porcentaje`: `spring20=0.20,partner40=0.40` |
-| `FLAT_PRICE_CODES` | ninguno | pares `código=precio` que ponen un precio a cada estrategia suelta |
-| `MAX_DISCOUNT` | `0.70` | el tope del escalón más el código, juntos |
-| `PACK_SIZE`, `PACK_PRICE` | `5`, `249` | «Arma tu pack»: cuántas estrategias y por cuánto; su tarjeta dice ese tamaño («Elige N más · 5 por …») |
-| `DOWNLOAD_DAYS`, `MAX_DOWNLOADS` | `7`, `10` | lo que vale un enlace de descarga |
-| `NEW_DAYS` | `30` | lo que una estrategia sale en «Novedades» |
-| `GRADE_CUTOFFS` | `100,50,25` | las operaciones cerradas desde las que una estrategia lleva la nota A, B o C (con menos, D): cuánta prueba respalda su backtest. Su explicación en la página los dice |
-| `LIST_INTRADAY_STOCKS` | `0` | con `1`, `edgefolio import` publica también las estrategias intradía de acciones (de minutos u horas), que deja fuera: el plan gratis de TradingView enseña otros datos intradía de las acciones (sólo Cboe BZX), así que allí operan distinto que en su backtest |
-| `CONTACT_EMAIL` | `sales@tuisku.ai` | la dirección que la página da para los problemas |
-| `STRATEGIES_DIR` | `<datos>/edgefolio/strategies` | los `.pine` de pago |
-| `PORT` | `5105` | el de `python app.py` (y `gunicorn.conf.py`) |
+| `PAYPAL_MODE` | `fake` | `fake`, `sandbox` or `live`. With `sandbox` or `live` it does not start without `ZLECITOOL_PUBLIC_URL` |
+| `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` | | from a REST app in PayPal's developer dashboard; required outside `fake` |
+| `DISCOUNT_CODES` | none | `code=rate` pairs: `spring20=0.20,partner40=0.40` |
+| `FLAT_PRICE_CODES` | none | `code=price` pairs that set one price for every single strategy |
+| `MAX_DISCOUNT` | `0.70` | the cap on tier plus code, together |
+| `PACK_SIZE`, `PACK_PRICE` | `5`, `249` | «Arma tu pack»: how many strategies and for how much; its card states that size («Elige N más · 5 por …») |
+| `DOWNLOAD_DAYS`, `MAX_DOWNLOADS` | `7`, `10` | what a download link is worth |
+| `NEW_DAYS` | `30` | how long a strategy stays under «Novedades» |
+| `GRADE_CUTOFFS` | `100,50,25` | the closed trades from which a strategy gets grade A, B or C (with fewer, D): how much evidence backs its backtest. The page's explanation states them |
+| `LIST_INTRADAY_STOCKS` | `0` | with `1`, `edgefolio import` also publishes intraday stock strategies (minutes or hours), which it otherwise leaves out: TradingView's free plan shows other intraday stock data (only Cboe BZX), so they trade there differently from their backtest |
+| `CONTACT_EMAIL` | `sales@tuisku.ai` | the address the page gives for problems |
+| `STRATEGIES_DIR` | `<data>/edgefolio/strategies` | the paid `.pine` files |
+| `PORT` | `5105` | the one of `python app.py` (and `gunicorn.conf.py`) |
 
-Los escalones por importe (más de 160 $: 15 %, 290 $: 20 %, 500 $: 25 %, 1.000 $: 40 %, 2.500 $: 70 %)
-están en `edgefolio/settings.py`; la página pinta su escalera con `/api/config`, así que no pueden no
-coincidir.
+A malformed value (say, a discount code that is not a rate between 0 and 1 with at most two decimals) stops the shop
+from starting, with the reason. The amount tiers (over $160: 15 %, $290: 20 %, $500: 25 %, $1,000: 40 %, $2,500:
+70 %) are in `edgefolio/settings.py` (`DEFAULT_TIERS`); the page draws its ladder from `/api/config`, so the two
+cannot disagree.
 
-## La base de datos
+## The database
 
-La de **todas las herramientas** (la del núcleo, `DATABASE_URL`; sin ella, SQLite en
-`<ZLECITOOL_DATA_DIR>/zlecitool.db`). Las tablas se crean solas al arrancar (`create_tables`). La tienda
-no lee ni escribe ninguna `core_*`: sus filas apuntan a **`core_user.id`** (la cuenta del núcleo) y las
-cuentas, la sesión, el idioma elegido y lo demás de la familia los lleva el núcleo en sus tablas.
+The one shared by **all tools** (the core's, `DATABASE_URL`; without it, SQLite in
+`<ZLECITOOL_DATA_DIR>/zlecitool.db`). Tables are created on their own at start-up (`create_tables`). The shop reads
+and writes no `core_*` table: its rows point to **`core_user.id`** (the core account), and accounts, the session,
+the chosen language and the rest of the family's data are kept by the core in its tables.
 
-| Tabla | Columnas | Qué guarda |
+| Table | Columns | What it stores |
 |---|---|---|
-| `edgefolio_order` | `paypal_id` (clave), `user_id` → `core_user` (vacío sin cuenta), `items` (JSON: las claves), `code`, `total`, `currency`, `status` (`CREATED`, `PAID`, `FAILED`), `payer`, `email`, `lines` (JSON: lo cobrado, línea a línea), `buyer_hash`, `created_at` | un pedido de PayPal; `email` es el de la cuenta o, sin cuenta, el de PayPal (en minúsculas); `buyer_hash`, el SHA-256 de la cookie del navegador que compró |
-| `edgefolio_download` | `token` (clave), `paypal_id` → `edgefolio_order`, `item_key`, `expires_at`, `count`, `version`, `created_at` | un enlace de descarga de una estrategia de un pedido pagado (y los que lo renuevan) |
-| `edgefolio_free_claim` | `token` (clave), `user_id` → `core_user` (vacío sin cuenta), `email`, `item_key`, `news`, `consent_at`, `expires_at`, `count`, `version`, `lang` | una gratis mandada a un correo, con su enlace y su consentimiento |
-| `edgefolio_subscriber` | `email` (clave), `news`, `consent_at`, `source`, `lang`, `token_hash`, `confirmed_at` | quien pidió las novedades; sólo cuenta con `confirmed_at` (doble opt-in) |
-| `edgefolio_favourite` | `user_id` → `core_user` y `item_key` (clave), `alerts` (JSON: `nv`, `pd`, `bd`), `email`, `lang`, `created_at` | las favoritas de una cuenta, con sus avisos, y el correo y el idioma a los que van |
-| `edgefolio_alert_state` | `item_key` (clave), `version`, `price`, `bundles` (JSON), `updated_at` | cómo era cada estrategia en la última vuelta de los avisos: un cambio se avisa una vez |
-| `edgefolio_email_proof` | `id`, `user_id` → `core_user`, `email` (únicos juntos), `token_hash`, `requested_at`, `expires_at`, `verified_at` | que una cuenta ha demostrado un correo (`verified_at`); hasta entonces, el hash del enlace mandado |
-| `edgefolio_mailbox` | `email` (clave), `first_seen_at`, `last_seen_at` | una fila por dirección a la que escribe la tienda: se bloquea para contar lo que va por dirección (las gratis del día) de una vez, en SQLite y en Postgres |
-| `edgefolio_task_done` | `run_key` (clave: `run.key`), `task`, `scheduled_for`, `result` (JSON, en cifras), `done_at` | cada vez del reloj del núcleo que una tarea de la tienda (`fx_update`, `send_alerts`) ya hizo, apuntada en la misma transacción que lo que cambia: una repetición la encuentra y no hace nada |
+| `edgefolio_order` | `paypal_id` (key), `user_id` → `core_user` (empty without an account), `items` (JSON: the keys), `code`, `total`, `currency`, `status` (`CREATED`, `PAID`, `FAILED`), `payer`, `email`, `lines` (JSON: what was charged, line by line), `buyer_hash`, `created_at` | a PayPal order; `email` is the account's or, without an account, PayPal's (lower case); `buyer_hash`, the SHA-256 of the buying browser's cookie |
+| `edgefolio_download` | `token` (key), `paypal_id` → `edgefolio_order`, `item_key`, `expires_at`, `count`, `version`, `created_at` | a download link for one strategy of a paid order (and those that renew it) |
+| `edgefolio_free_claim` | `token` (key), `user_id` → `core_user` (empty without an account), `email`, `item_key`, `news`, `consent_at`, `expires_at`, `count`, `version`, `lang`, `requester_hash` | a free strategy sent to an email, with its link and its consent; `requester_hash` is who asked (account or IP), for the daily limit |
+| `edgefolio_subscriber` | `email` (key), `news`, `consent_at`, `source`, `lang`, `token_hash`, `confirmed_at` | who asked for the newsletter; it only counts with `confirmed_at` (double opt-in) |
+| `edgefolio_favourite` | `user_id` → `core_user` and `item_key` (key), `alerts` (JSON: `nv`, `pd`, `bd`), `email`, `lang`, `created_at` | an account's favourites, with their alerts, and the email and language they go to |
+| `edgefolio_alert_state` | `item_key` (key), `version`, `price`, `bundles` (JSON), `updated_at` | how each strategy was at the last alerts round: a change is announced once |
+| `edgefolio_email_proof` | `id`, `user_id` → `core_user`, `email` (unique together), `token_hash`, `requested_at`, `expires_at`, `verified_at` | that an account has proven an email (`verified_at`); until then, the hash of the link sent |
+| `edgefolio_mailbox` | `email` (key), `first_seen_at`, `last_seen_at` | one row per address the shop writes to: it is locked to count what goes per address (the day's free strategies) in one go, in SQLite and in Postgres |
+| `edgefolio_task_done` | `run_key` (key: `run.key`), `task`, `scheduled_for`, `result` (JSON, figures only), `done_at` | each clock run of a shop task (`fx_update`, `send_alerts`, `purge`) already done, recorded in the same transaction as what it changes: a repeat finds it and does nothing |
 
-Al borrar una cuenta («Tus datos», arriba), `edgefolio_order` se queda sin correo, sin `payer` y sin
-`buyer_hash`, y `edgefolio_download` con él; las filas de la cuenta de `edgefolio_free_claim`,
-`edgefolio_favourite` y `edgefolio_email_proof` se van, y las de sus correos demostrados en
-`edgefolio_free_claim`, `edgefolio_subscriber` y `edgefolio_mailbox`, también. `edgefolio_alert_state` y
-`edgefolio_task_done` no guardan nada de nadie.
+When an account is deleted (Your data, above), `edgefolio_order` loses its email, `payer` and `buyer_hash`, and
+`edgefolio_download` stays with it; the account's rows in `edgefolio_free_claim`, `edgefolio_favourite` and
+`edgefolio_email_proof` go, and so do those of its proven emails in `edgefolio_free_claim`, `edgefolio_subscriber`
+and `edgefolio_mailbox`. `edgefolio_alert_state` and `edgefolio_task_done` hold nothing about anyone.
 
-Los enlaces de un solo uso y la cookie de quien compra se guardan sólo como hash. Fuera de la base de
-datos, en `<ZLECITOOL_DATA_DIR>/edgefolio/`: `strategies/` (los scripts de pago), `thumbs/` (las
-miniaturas WebP, hechas la primera vez que se piden, y otra vez si su gráfico es más nuevo) y `fx.json`
-(los cambios del día). Con `flask --app app zt backup` (del núcleo) se copia la base de datos; la carpeta
-de datos, con el resto del servidor.
+Single-use links and the buyer cookie are stored only as hashes. Outside the database, in
+`<ZLECITOOL_DATA_DIR>/edgefolio/`: `strategies/` (the paid scripts), `thumbs/` (the WebP thumbnails, made the first
+time they are asked for, and again if their chart is newer) and `fx.json` (the day's rates). `flask --app app zt
+backup` (the core's) copies the database; the data folder goes with the rest of the server.
 
-## La aplicación gemela: el generador de estrategias
+## The twin app: the strategy generator
 
 | | |
 |---|---|
-| **Qué es** | [Leci37/tuisku_strategy_generator](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev), rama `_ztool_dev` (lo estable, en `_ztool_main`): el repo que genera los datos (privado). Su README cuenta los pasos, lo que tarda y lo que se arregló; su `CLAUDE.md`, esta conexión desde su lado |
-| **Qué hace** | velas de Alpaca (acciones) y Binance (cripto) → indicadores → bosques de scikit-learn → un script de Pine por bosque → backtest (en TradingView, o en Python con las mismas reglas) con sus dos gráficos → el export y el paquete para la tienda |
-| **Esta** | la interfaz: nunca entrena ni hace backtests, sólo publica el paquete del generador |
+| **What it is** | [Leci37/tuisku_strategy_generator](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev), branch `_ztool_dev` (stable work in `_ztool_main`): the repo that generates the data (private). Its README tells the steps, how long they take and what was fixed; its `CLAUDE.md`, this connection from its side |
+| **What it does** | Alpaca (stocks) and Binance (crypto) candles → indicators → scikit-learn forests → one Pine script per forest → backtest (in TradingView, or in Python with the same rules) with its two charts → the export and the package for the shop |
+| **This one** | the interface: it never trains or backtests, it only publishes the generator's package |
 
-**El contrato** es `catalogue/contract.json`, de la tienda (versión 1): las columnas del catálogo (y la
-opcional, `version`, y la que se quita, `pine_path`), en qué carpeta del paquete está cada fichero que
-nombra una fila, a qué carpeta de `static/assets/` va y cómo se llama el script completo de cada
-estrategia. `catalogue/publish.py` lo lee de ahí. El generador lleva `CONTRACT_VERSION = 1` junto a
-`SHOP_COLUMNS` (`S_04_ladding_file_info_to_see_in_web.py`) y sus pruebas del puente comparan los dos. Un
-cambio de columnas o de carpetas sube la versión y entra en los dos repos a la vez; un paquete de otra
-versión no se importa.
+**The contract** is `catalogue/contract.json`, the shop's (version 1): the catalogue's columns (plus the optional
+one, `version`, and the one dropped, `pine_path`), which package folder holds each file a row names, which
+`static/assets/` folder it goes to, and how each strategy's full script is named. `catalogue/publish.py` reads it
+from there. The generator keeps `CONTRACT_VERSION = 1` next to `SHOP_COLUMNS`
+(`S_04_ladding_file_info_to_see_in_web.py`) and its bridge tests compare the two. A change of columns or folders
+raises the version and goes into both repos at once; a package of another version is not imported.
 
-**El paquete** lo escribe el paso 7 del generador (`python S_04_ladding_file_info_to_see_in_web.py`,
-también desde `run_pipeline.py`), después del export, en su `d_result/package/`: fuera de git, vaciado y
-escrito de nuevo en cada vuelta, y borrado si no sale ninguna estrategia o si falla al escribirlo. Lleva:
+**The package** is written by the generator's step 7 (`python S_04_ladding_file_info_to_see_in_web.py`, also from
+`run_pipeline.py`), after the export, into its `d_result/package/`: outside git, emptied and rewritten on every run,
+and deleted if no strategy comes out or if writing it fails. It holds:
 
-- `manifest.json`: el contrato, cuándo se hizo (UTC), el generador (repo y commit), las filas, el sha256
-  de cada fichero del paquete y, en `private`, la carpeta `pine_TW_b` y el sha256 del script completo de
-  cada fila;
-- `catalogue.csv`: las columnas del contrato, sin `pine_path`;
-- `pine_TW_img/`, `icons/`, `pine_TW_hide/`: los gráficos, los logos y las vistas previas que nombran las
-  filas (enlaces duros a los de `d_result/`, o copias donde el disco no los deja). Un logo que no está
-  en `d_result/icons/` no va: con `SHOP_ICONS_DIR`, es uno que la tienda ya tiene.
+- `manifest.json`: the contract, when it was made (UTC), the generator (repo and commit), the rows, the sha256 of
+  every file in the package and, under `private`, the `pine_TW_b` folder and the sha256 of each row's full script;
+- `catalogue.csv`: the contract's columns, without `pine_path`;
+- `pine_TW_img/`, `icons/`, `pine_TW_hide/`: the charts, logos and previews the rows name (hard links to those in
+  `d_result/`, or copies where the disk does not allow it). A logo that is not in `d_result/icons/` is not included:
+  with `SHOP_ICONS_DIR`, it is one the shop already has.
 
-Los scripts completos no van en el paquete: se quedan en `d_result/pine_TW_b/`. Y **el paquete nunca se
-hace público**: las vistas previas de las gratis son el script entero; la tienda las corta al publicarlas.
+The full scripts are not in the package: they stay in `d_result/pine_TW_b/`. And **the package is never made
+public**: the free strategies' previews are the whole script; the shop cuts them when publishing.
 
-Dónde se conectan (lo que escribe el generador → lo que lee la tienda):
+Where they connect (what the generator writes → what the shop reads):
 
-| Qué | El generador escribe (su paso) | La tienda lo lee de | Cómo pasa |
+| What | The generator writes (its step) | The shop reads it from | How it passes |
 |---|---|---|---|
-| Las filas del catálogo | `d_result/pine_TW_img_info_6_WEB.csv` (paso 7, `S_04_ladding_file_info_to_see_in_web.py`; sus columnas son `SHOP_COLUMNS`) y, sin `pine_path`, el `catalogue.csv` del paquete | `catalogue/catalogue.csv` | en el paquete; `edgefolio import` comprueba sus columnas contra el contrato y lo escribe |
-| Los dos gráficos de cada estrategia | `d_result/pine_TW_img/*_profit.png`, `*_candel.png` (paso 6a o 6b) | `static/assets/charts/` | en el paquete (`pine_TW_img/`), con su sha256; `import` reemplaza los que cambiaron |
-| Los logos | `d_result/icons/` | `static/assets/icons/` | en el paquete (`icons/`); `import` añade los que faltan: uno de verdad de la tienda se queda aunque el del paquete sea otro, y uno provisional de la tienda (el círculo gris del generador) deja sitio al del paquete. Con `SHOP_ICONS_DIR=<tienda>/static/assets/icons`, el paso 7 no hace logos que la tienda ya tiene |
-| Las vistas previas públicas | `d_result/pine_TW_hide/` | `static/assets/previews/` | en el paquete (`pine_TW_hide/`); `import` las corta a su parte pública |
-| Los scripts de pago | `d_result/pine_TW_b/` | `STRATEGIES_DIR` (por defecto `<ZLECITOOL_DATA_DIR>/edgefolio/strategies`) | nunca en el paquete, sólo su sha256 en el manifiesto: `import --scripts <generador>/d_result/pine_TW_b` copia los de la lista, comprobados |
-| De qué ejecución es | `manifest.json` del paquete | `catalogue/release.json` | `import` copia el contrato, la fecha y el generador, y apunta las filas que publica, entre cuántas probadas se eligieron (`tried` del manifiesto, si lo trae) y las que deja fuera, con por qué |
-| El resultado desde la publicación | aún nada: cuando lo escriba, `since_release.csv` del paquete (`id`, `pct`, `as_of`) | `catalogue/since_release.csv` | `import` lo comprueba y lo copia; con `--prune`, borra uno de antes si el paquete no trae otro |
-| La vuelta a la tienda | cada script, al caducar, pide bajar la versión nueva de `SHOP_URL` (`settings.py` del generador, por defecto `tuisku.ai`) | — | el texto del script |
+| The catalogue rows | `d_result/pine_TW_img_info_6_WEB.csv` (step 7, `S_04_ladding_file_info_to_see_in_web.py`; its columns are `SHOP_COLUMNS`) and, without `pine_path`, the package's `catalogue.csv` | `catalogue/catalogue.csv` | in the package; `edgefolio import` checks its columns against the contract and writes it |
+| Each strategy's two charts | `d_result/pine_TW_img/*_profit.png`, `*_candel.png` (step 6a or 6b) | `static/assets/charts/` | in the package (`pine_TW_img/`), with their sha256; `import` replaces those that changed |
+| The logos | `d_result/icons/` | `static/assets/icons/` | in the package (`icons/`); `import` adds the missing ones: a real logo of the shop stays even if the package's is different, and a provisional one (the generator's grey circle) makes way for the package's. With `SHOP_ICONS_DIR=<shop>/static/assets/icons`, step 7 makes no logos the shop already has |
+| The public previews | `d_result/pine_TW_hide/` | `static/assets/previews/` | in the package (`pine_TW_hide/`); `import` cuts them to their public part |
+| The paid scripts | `d_result/pine_TW_b/` | `STRATEGIES_DIR` (default `<ZLECITOOL_DATA_DIR>/edgefolio/strategies`) | never in the package, only their sha256 in the manifest: `import --scripts <generator>/d_result/pine_TW_b` copies those on the list, checked |
+| Which run it is | the package's `manifest.json` | `catalogue/release.json` | `import` copies the contract, the date and the generator, and records the rows it publishes, out of how many tried they were chosen (the manifest's `tried`, if it has one) and those it leaves out, with why |
+| The result since release | nothing yet: when it writes one, the package's `since_release.csv` (`id`, `pct`, `as_of`) | `catalogue/since_release.csv` | `import` checks and copies it; with `--prune`, it deletes an earlier one if the package brings none |
+| The way back to the shop | each script, when it expires, asks to download the new version from `SHOP_URL` (the generator's `settings.py`, default `tuisku.ai`) | — | the script's text |
 
-Lo que no pasa: los mosaicos del paso 8 del generador (`d_result/mosaico/`) eran de la página de antes;
-esta no los usa.
+What does not pass: the generator's step 8 mosaics (`d_result/mosaico/`) were for the old page; this one does not use
+them.
 
-La prueba que vigila el puente está en los dos lados: `tests/test_publish.py` y `tests/test_release.py`
-aquí, y `tests/test_export.py` allí, que comprueba que su contrato es este `contract.json` y publica un
-paquete (y un export) de verdad con este `publish.py` cuando `tuisku_strategy_store` está clonado al lado
-del generador. Su CI (`.github/workflows/pruebas.yml`, Python 3.11, 3.12 y 3.13) pone al lado la carpeta
-`catalogue/` de la tienda y los ficheros de su raíz, sin los assets (es pública: no hace falta ningún secreto), de `_ztool_dev`, o de
-`_ztool_main` cuando corre en `_ztool_main` o en un pull request a ella; con `REQUIRE_SHOP=1` esas pruebas
-fallan en vez de saltarse. Por eso **importa el orden al subir**: un cambio del contrato llega a la rama de
-la tienda antes que el del generador, o a la vez; y lo mismo al fusionar en `_ztool_main`: la tienda,
-primero.
+The test watching the bridge is on both sides: `tests/test_publish.py` and `tests/test_release.py` here, and
+`tests/test_export.py` there, which checks that its contract is this `contract.json` and publishes a real package
+(and an export) with this `publish.py` when `tuisku_strategy_store` is cloned beside the generator. Its CI
+(`.github/workflows/pruebas.yml`, Python 3.11, 3.12 and 3.13) puts beside it the shop's `catalogue/` folder and its
+root files, without the assets (it is public: no secret is needed), from `_ztool_dev`, or from `_ztool_main` when it
+runs on `_ztool_main` or on a pull request into it; with `REQUIRE_SHOP=1` those tests fail instead of being skipped.
+So **the push order matters**: a contract change reaches the shop's branch before the generator's, or at the same
+time; and the same when merging into `_ztool_main`: the shop first.
 
-## Publicar un catálogo nuevo
+## Publishing a new catalogue
 
-Con el paquete del generador (arriba), desde la tienda:
+With the generator's package (above), from the shop:
 
 ```
-flask --app app edgefolio import ruta/al/generador/d_result/package --scripts ruta/al/generador/d_result/pine_TW_b --prune
+flask --app app edgefolio import path/to/generator/d_result/package --scripts path/to/generator/d_result/pine_TW_b --prune
 ```
 
-Necesita pandas, que está en `requirements-dev.txt` y no en `requirements.txt`: se importa con el entorno
-de desarrollo (el del lanzador), donde el generador está al lado.
+It needs pandas, which is in `requirements-dev.txt` and not in `requirements.txt`: import with the development
+environment (the launcher's), where the generator is beside the shop.
 
-- `--scripts DIR`: copia a `STRATEGIES_DIR` los scripts completos del manifiesto (sólo esos, nunca otro
-  fichero de la carpeta), con su sha256 comprobado. Sin `--scripts`, tienen que estar ya en
-  `STRATEGIES_DIR` con su sha256; si no, no se importa (dice cuántos faltan y cuántos tienen otro
-  contenido).
-- `--skip-scripts`: publica aunque falten o sean de antes, y dice cuántos: los que faltan no se entregan
-  hasta que estén, y los de antes se entregan en su versión de antes. No va con `--scripts`.
-- `--prune`: borra los gráficos y las vistas previas que ya no usa ninguna fila, y un
-  `catalogue/since_release.csv` de antes si el paquete no trae uno.
+- `--scripts DIR`: copies the manifest's full scripts to `STRATEGIES_DIR` (only those, never another file in the
+  folder), with their sha256 checked. Without `--scripts`, they must already be in `STRATEGIES_DIR` with their
+  sha256; otherwise nothing is imported (it says how many are missing and how many have other content).
+- `--skip-scripts`: publishes even if they are missing or old, and says how many: missing ones are not delivered
+  until they arrive, and old ones are delivered in their old version. Not with `--scripts`.
+- `--prune`: deletes the charts and previews no row uses any more, and an earlier `catalogue/since_release.csv` if
+  the package brings none.
 
-Sin `LIST_INTRADAY_STOCKS=1`, deja fuera las estrategias intradía de acciones (de minutos u horas; las de
-cripto, no): ni las publica ni pide o copia sus scripts, y dice cuántas y por qué. Por esa regla salieron del
-catálogo de 2026-10 sus 49 horarias de acciones (quedan 94, con las 6 horarias de cripto); `catalogue/release.json`
-las apunta en `left_out`, con por qué.
+Without `LIST_INTRADAY_STOCKS=1`, it leaves out intraday stock strategies (minutes or hours; crypto ones stay): it
+neither publishes them nor asks for or copies their scripts, and says how many and why. That rule took the 49 hourly
+stock strategies out of the 2026-10 catalogue (94 remain, with the 6 hourly crypto ones); `catalogue/release.json`
+records them under `left_out`, with why.
 
-Antes de escribir nada lo comprueba todo, y si algo falla dice todo lo que falla y no escribe nada: el
-contrato del paquete es el de `catalogue/contract.json` y sus columnas, las del contrato; cada fichero
-tiene el sha256 del manifiesto y no hay ninguno fuera de él; cada ruta del manifiesto es segura (dentro del
-paquete, en una carpeta del contrato); cada fichero que nombra una fila está en el paquete o ya en
-`static/assets/`; la lista privada trae un script por fila, y sólo esos; y ningún gráfico ni logo es un
-script completo. Luego comprueba los scripts, como dicen las opciones de arriba.
+Before writing anything it checks everything, and if something fails it lists every failure and writes nothing: the
+package's contract is that of `catalogue/contract.json` and its columns those of the contract; every file has the
+manifest's sha256 and none is outside it; every manifest path is safe (inside the package, in a contract folder);
+every file a row names is in the package or already in `static/assets/`; the private list has one script per row,
+and only those; and no chart or logo is a full script. Then it checks the scripts, as the options above say.
 
-Después copia los scripts, escribe en `catalogue/levels.json` los niveles de cada uno (de los comprobados con
-su sha256; ver `levels` en «Comandos») y publica `catalogue/catalogue.csv` y `static/assets/` como se
-comprobaron: una fila por estrategia, rutas relativas, sin `pine_path`, un nombre legible para los que tienen
-el código de la bolsa, cada vista previa cortada a su parte pública; los gráficos y las vistas previas que cambiaron se
-reemplazan, y los logos que faltan se añaden (ver la tabla de arriba). Apunta en
-`catalogue/release.json` de qué ejecución del generador es: su contrato, su fecha y su commit, las filas que
-enseña la tienda, entre cuántas estrategias probadas se eligieron (`tried`, si el manifiesto lo dice; si no lo
-dice y es la misma ejecución, se queda el que había: las de 2026-10, entre 1.531) y las que dejó fuera, con
-por qué. La página dice ese `tried` en el aviso de sobreajuste. Si el paquete trae `since_release.csv` (`id`,
-`pct`, `as_of`: lo que lleva cada estrategia desde su publicación; el generador aún no lo escribe), se
-comprueba con lo demás y se copia a `catalogue/`; mientras ninguna estrategia tiene cifra, la página no habla
-de «Desde su publicación». Todo se escribe primero al lado de su sitio y
-se renombra al final: un fallo a medias deja la tienda como estaba (si falla al renombrar, lo último, dice
-cuántos ficheros ya estaban en su sitio: se vuelve a importar). Por último vacía las miniaturas WebP,
-dice qué lotes de `catalogue/bundles.json` pierden una estrategia (la tienda deja fuera el lote entero:
-hay que cambiarlo o quitarlo) y recuerda **reiniciar la tienda**, que lee el catálogo al arrancar.
-Después, `pytest`. Lo publicado (`catalogue/`, `static/assets/`) va en el repo; los scripts, en la
-carpeta privada de la máquina donde se importa.
+Then it copies the scripts, writes each one's levels to `catalogue/levels.json` (from those checked with their
+sha256; see `levels` in [Commands](#commands)) and publishes `catalogue/catalogue.csv` and `static/assets/` as they
+were checked: one row per strategy, relative paths, no `pine_path`, a readable name for those that carry the stock
+exchange code, each preview cut to its public part; charts and previews that changed are replaced, and missing logos
+are added (see the table above). It records in `catalogue/release.json` which generator run it is: its contract,
+date and commit, the rows the shop shows, out of how many tried strategies they were chosen (`tried`, if the manifest
+says; if not and it is the same run, the existing value stays: the 2026-10 ones, out of 1,531) and those it left out,
+with why. The page states that `tried` in the overfitting notice. If the package brings `since_release.csv` (`id`,
+`pct`, `as_of`: what each strategy has made since release; the generator does not write it yet), it is checked with
+the rest and copied to `catalogue/`; while no strategy has a figure, the page says nothing about «Desde su
+publicación». Everything is written first next to its place and renamed at the end: a failure halfway leaves the
+shop as it was (if renaming, the last step, fails, it says how many files were already in place: import again).
+Finally it empties the WebP thumbnails, says which bundles in `catalogue/bundles.json` lose a strategy (the shop
+leaves the whole bundle out: change or remove it) and reminds you to **restart the shop**, which reads the catalogue
+at start-up. Then `pytest`. What is published (`catalogue/`, `static/assets/`) goes in the repo; the scripts, in the
+private folder of the machine where you import.
 
-Otras dos formas, sin Flask (sólo pandas):
+Two other ways, without Flask (pandas only):
 
-- `python catalogue/publish.py --package DIR [--prune] [--intraday-stocks]`: las mismas comprobaciones del
-  paquete y la misma publicación (sin `--intraday-stocks`, también sin las intradía de acciones), pero los
-  scripts se copian a mano, no escribe sus niveles (`flask --app app edgefolio levels`, con los scripts ya
-  copiados), no vacía las miniaturas (una más vieja que su gráfico se rehace sola) ni avisa de los lotes.
-- `python catalogue/publish.py EXPORT.csv [--assets DIR] [--prune] [--intraday-stocks]`, la de antes de los
-  paquetes: también comprueba las columnas contra el contrato (y deja fuera las intradía de acciones), pero no
-  hay sha256 ni lista privada, deja como están los ficheros que la tienda ya tiene y borra
-  `catalogue/release.json`, que ya no diría qué se enseña.
+- `python catalogue/publish.py --package DIR [--prune] [--intraday-stocks]`: the same package checks and the same
+  publishing (without `--intraday-stocks`, also without intraday stock strategies), but the scripts are copied by
+  hand, their levels are not written (`flask --app app edgefolio levels`, with the scripts already copied), the
+  thumbnails are not emptied (one older than its chart is remade on its own) and the bundles are not checked.
+- `python catalogue/publish.py EXPORT.csv [--assets DIR] [--prune] [--intraday-stocks]`, the way before packages: it
+  also checks the columns against the contract (and leaves out intraday stock strategies), but there is no sha256 or
+  private list, it leaves the files the shop already has as they are, and it deletes `catalogue/release.json`, which
+  would no longer say what is shown.
 
-`docs/catalogue-updates.md` cuenta la renovación mensual y la diaria.
+`docs/catalogue-updates.md` covers the monthly and the daily refresh.
 
-## Desplegar
+## Deploying
 
-1. **El servidor**: Python 3.10 o más (3.11 recomendado), con HTTPS delante.
-2. **El núcleo** es privado: un token de GitHub con lectura de `Leci37/zlecitool-core` para que `pip` lo
-   instale en la etiqueta que fija `requirements.txt` (**v0.35.0**).
+**Today** (2026-12-04) the shop runs at https://edgefolio.tuisku.ai on the family server, from `_ztool_main` (the
+core's `docs/familia/SERVIDOR.md` §9.5), still with `PAYPAL_MODE=fake` and without the paid scripts in its
+`STRATEGIES_DIR`: steps 4 and 5 are what is left (`docs/ESTADO.md`).
+
+1. **The server**: Python 3.10 or later (3.11 recommended), with HTTPS in front.
+2. **The core** is private: a GitHub token with read access to `Leci37/zlecitool-core` so that `pip` installs it at
+   the tag pinned in `requirements.txt` (**v0.35.0**).
 3. `pip install -r requirements.txt`
-4. **El entorno**: el común de la familia (`FLASK_SECRET_KEY` el mismo que las otras, `DATABASE_URL` a
-   Postgres, `ZLECITOOL_PUBLIC_URL`, el SMTP, `ZLECITOOL_TRUSTED_PROXIES=1` detrás de nginx, los datos
-   legales) y el de la tienda: `PAYPAL_MODE=sandbox` con sus claves de prueba primero; con `live`, la
-   primera compra de verdad es la prueba. Los códigos de descuento, en `DISCOUNT_CODES`.
-5. **Los scripts de pago**, a `STRATEGIES_DIR` (fuera de lo que se sirve, y que se conserve entre
-   despliegues): los de un catálogo nuevo, del `d_result/pine_TW_b/` del generador (`import --scripts`
-   los copia, comprobados con el manifiesto del paquete, al `STRATEGIES_DIR` de la máquina donde se
-   importa: al servidor se llevan de ahí); los de las 94 de hoy, igual: los de la ejecución 2d00ddc del
-   generador (`restore-scripts` sólo trae los del catálogo de antes, que ya no se vende). Con los scripts
-   de verdad en su sitio, `flask --app app edgefolio levels` escribe `catalogue/levels.json` (ver
-   «Comandos»): se sube al repo y se reinicia la tienda; hasta entonces, el árbol del visitante enseña la
-   puntuación de cada resultado.
-6. **Arrancar**: `gunicorn -c gunicorn.conf.py "app:create_app()"` (el `Procfile`), sin `--preload`: el
-   reloj del núcleo vive en cada proceso, y con él «Tus datos». Las tablas se crean solas. «Borrar mi
-   cuenta» sale sola cuando todas las herramientas de la base de datos van en la 0.30 o más nueva y han
-   latido; después de volver a una copia, `flask --app app zt privacy reclose` antes de abrir las puertas.
-7. **Los trabajos diarios** los hace el reloj del núcleo (las tareas `fx_update` y `send_alerts` de
-   `tool.json`), en los mismos procesos de gunicorn, una vez entre todos. Si el servidor tenía un cron de
-   `send-alerts` o `fx-update`, se quita: si no, correrían dos veces. Los avisos necesitan `ZLECITOOL_PUBLIC_URL`
-   (paso 4).
-8. **Los datos de la versión FastAPI** (`private/shop.db`) no se traen solos: sus pedidos no tienen cuenta
-   del núcleo, así que pasarían a ser pedidos sin cuenta (que cada comprador ve al demostrar su correo).
-   Si hace falta, se copian a `edgefolio_order` / `edgefolio_download` con un guion de una vez.
+4. **The environment**: the family's common one (`FLASK_SECRET_KEY` the same as the others, `DATABASE_URL` to
+   Postgres, `ZLECITOOL_PUBLIC_URL`, SMTP, `ZLECITOOL_TRUSTED_PROXIES=1` behind nginx, the legal data) and the
+   shop's: `PAYPAL_MODE=sandbox` with its test keys first; with `live`, the first real purchase is the test. Discount
+   codes, in `DISCOUNT_CODES`.
+5. **The paid scripts**, into `STRATEGIES_DIR` (outside what is served, and kept across deploys). Today's 94 are in
+   the private repo `Leci37/tuisku_strategy_scripts` (`strategies/`, generator run 2d00ddc, with `tuisku.ai` written
+   in; its README says how to clone it on the server and point `STRATEGIES_DIR` at it). A new catalogue's come from
+   the generator's `d_result/pine_TW_b/` (`import --scripts` copies them, checked against the package manifest, into
+   the `STRATEGIES_DIR` of the machine where you import: take them to the server from there). `restore-scripts` only
+   brings the old catalogue's, no longer sold. `catalogue/levels.json` is already in the repo for the 94; for scripts
+   published without it, `flask --app app edgefolio levels` with the real scripts in place writes it (see
+   [Commands](#commands)): commit it and restart the shop; until then the visitor's tree shows each result's score.
+6. **Start**: `gunicorn -c gunicorn.conf.py "app:create_app()"` (the `Procfile`), without `--preload`: the core's
+   clock lives in each process, and Your data with it. With `PAYPAL_MODE=fake`, `gunicorn.conf.py` forces a single
+   process (the fake PayPal lives in each process's memory). Tables are created on their own. «Borrar mi cuenta»
+   appears on its own once every tool on the database runs 0.30 or newer and has sent its heartbeat; after restoring
+   a backup, run `flask --app app zt privacy reclose` before opening the doors.
+7. **The daily jobs** are done by the core's clock (the `fx_update`, `send_alerts` and `purge` tasks of
+   `tool.json`), in the same gunicorn processes, once across all of them. If the server had a cron for
+   `send-alerts` or `fx-update`, remove it: otherwise they would run twice. The alerts need `ZLECITOOL_PUBLIC_URL`
+   (step 4).
+8. **The FastAPI version's data** (`private/shop.db`) is not brought over on its own: its orders have no core
+   account, so they would become orders without an account (each buyer sees them by proving their email). If
+   needed, copy them into `edgefolio_order` / `edgefolio_download` with a one-off script.
 
-## Antes de volver a vender
+## Before selling again
 
-Las estrategias de hoy, las 94 de 2026-10, son de la ejecución 2d00ddc de la rama `_ztool_dev` del
-generador, que ya corrige lo que encontró su revisión (un tercio calculaba sus indicadores en TradingView de
-forma distinta que el Python que las entrenó, y la familia Ichimoku usó precios futuros al entrenar): se
-crearon el 13 oct 2026 y caducan el 13 jun 2027 (la «Expiry date» de cada script). Su README avisa de que,
-probadas con datos que no vieron, las estrategias pierden de media después de costes, y deja al dueño cómo
-listarlas. Sin hacer, porque necesitan datos o trabajos que la tienda no tiene: el trabajo diario que mide
-cada estrategia desde su publicación (`catalogue/since_release.csv`) y las versiones de pago más allá de la v1.
+Today's strategies, the 94 of 2026-10, come from run 2d00ddc of the generator's `_ztool_dev` branch, which already
+fixes what its review found (a third computed their indicators in TradingView differently from the Python that
+trained them, and the Ichimoku family used future prices when training): they were created on 13 Oct 2026 and
+expire on 13 Jun 2027 (each script's «Expiry date»). Its README warns that, tested on data they did not see, the
+strategies lose on average after costs, and leaves to the owner how to list them. Not done, because they need data
+or jobs the shop does not have: the daily job that measures each strategy since release
+(`catalogue/since_release.csv`) and paid versions beyond v1.
 
-## Qué cambió desde la versión FastAPI
+## What changed since the FastAPI version
 
-- **Una herramienta zlecitool**: Flask sobre el núcleo (`app.py` como el de la plantilla, `tool.json`,
-  el paquete `edgefolio/`), con `testing.check_tool(app)` en las pruebas. FastAPI y uvicorn ya no están.
-- **La carcasa del núcleo**: la barra con la palabra Edgefolio, el menú de idioma, la cuenta («Entrar»),
-  la raya de colores, el pie y las páginas legales son los de la familia; lo de la tienda en la barra
-  (Lite | Pro, Mis estrategias, Ver tutorial, TradingView, la moneda) va en sus huecos, con el marcado
-  del diseño. La página se ve como antes; cambian «Entrar», «Preferencias de cookies» en el pie y el
-  aviso de cookies de la familia.
-- **Las cuentas del núcleo**: se fue el acceso por enlace de la tienda y su cookie `ef_session`. Lo de
-  una compra sin cuenta se ve al demostrar el correo (la tabla `edgefolio_email_proof`).
-- **La base de datos común** (SQLAlchemy, tablas `edgefolio_*`) en lugar de `private/shop.db`; los
-  ficheros privados, en la carpeta de datos de la herramienta.
-- **Los correos del núcleo** (`zlecitool_core.mail.send`): sin SMTP, en `<datos>/mail/`. Se fueron la
-  tabla `outbox`, `MAIL_MODE`, `SMTP_*`, `PUBLIC_URL` (ahora `ZLECITOOL_PUBLIC_URL`) y `tools/outbox.py`.
-  El núcleo los manda en segundo plano: un fallo de SMTP queda en su log (la descarga gratis ya está
-  apuntada y se puede pedir otra vez).
-- **Los textos** en `i18n/ui.json` con el diccionario y el idioma del núcleo; las claves que chocaban con
-  las suyas, renombradas; cada rechazo, una clave traducida.
-- **Los trabajos** son comandos: `restore-scripts`, `fx-update`, `send-alerts`, `subscribers` (antes
-  `tools/update_fx.py`, `tools/send_alerts.py`, `tools/outbox.py`).
-- **Los límites por dirección** se cuentan con la fila de la dirección bloqueada (también con varios
-  procesos y con Postgres); antes, con un candado del proceso.
+- **A zlecitool tool**: Flask on the core (`app.py` like the template's, `tool.json`, the `edgefolio/` package), with
+  `testing.check_tool(app)` in the tests. FastAPI and uvicorn are gone.
+- **The core's shell**: the bar with the Edgefolio wordmark, the language menu, the account («Entrar»), the colour
+  stripe, the footer and the legal pages are the family's; the shop's items in the bar (Lite | Pro, «Mis
+  estrategias», «Ver tutorial», TradingView, the currency) go in its slots, with the design's markup. The page looks
+  as before; what changes is «Entrar», «Preferencias de cookies» in the footer and the family's cookie notice.
+- **The core's accounts**: the shop's link sign-in and its `ef_session` cookie are gone. A purchase made without an
+  account shows once the email is proven (the `edgefolio_email_proof` table).
+- **The shared database** (SQLAlchemy, `edgefolio_*` tables) instead of `private/shop.db`; private files in the
+  tool's data folder.
+- **The core's emails** (`zlecitool_core.mail.send`): without SMTP, in `<data>/mail/`. The `outbox` table,
+  `MAIL_MODE`, `SMTP_*`, `PUBLIC_URL` (now `ZLECITOOL_PUBLIC_URL`) and `tools/outbox.py` are gone. The core sends
+  them in the background: an SMTP failure stays in its log (the free download is already recorded and can be asked
+  for again).
+- **The texts** in `i18n/ui.json` with the core's dictionary and language; the keys that clashed with its own,
+  renamed; every refusal, a translated key.
+- **The jobs** are commands: `restore-scripts`, `fx-update`, `send-alerts`, `subscribers` (before,
+  `tools/update_fx.py`, `tools/send_alerts.py`, `tools/outbox.py`); since 2026-10-26 the core's clock runs the daily
+  ones ([Commands](#commands)).
+- **Per-address limits** are counted with the address's row locked (also with several processes and with Postgres);
+  before, with a per-process lock.
 
-## El diseño
+## The design
 
-Las vistas de `static/js/views/` son las plantillas del diseño de Claude Design (`docs/design/`) hechas
-vistas de Preact una a una, con lo que la tienda adaptó (las rutas, la barra del núcleo, los enlaces
-contados…). Una exportación nueva entra con una mezcla a tres:
-
-```
-python tools/design_update.py RUTA/AL/ZIP             # dice qué cambiaría; no escribe nada
-python tools/design_update.py RUTA/AL/ZIP --apply     # lo aplica: vistas, textos, docs/design/ y notas
-```
-
-Donde la tienda y el diseño tocaron lo mismo queda el conflicto marcado: se resuelve quedándose con lo que
-adaptó la tienda y tomando el cambio del diseño; `tests/test_page_code.py` avisa de lo que quede a medias.
-Después, `pytest`, `python tools/screenshots.py` y comparar con la maqueta (`python docs/design/serve.py`,
-a 1366, 768 y 390 px). El zip se guarda tal cual en `docs/handoff/<fecha>/` con su `CAMBIOS.md`: cada
-diferencia, marcada herramienta o núcleo. Lo de la barra, el pie, la cuenta, el idioma o el tutorial del
-núcleo va a «Para el núcleo», nunca a un parche aquí.
-
-## Qué hay aquí
+The views in `static/js/views/` are the templates of the Claude Design design (`docs/design/`) turned into Preact
+views one by one, with what the shop adapted (the routes, the core's bar, the counted links…). A new export comes in
+with a three-way merge:
 
 ```
-app.py, tool.json          el arranque y la ficha
-edgefolio/                 la tienda: routes.py (las rutas), models.py (las tablas), cli.py (los comandos);
+python tools/design_update.py PATH/TO/ZIP             # says what would change; writes nothing
+python tools/design_update.py PATH/TO/ZIP --apply     # applies it: views, texts, docs/design/ and notes
+```
+
+Where the shop and the design touched the same thing, the conflict is left marked: resolve it by keeping what the
+shop adapted and taking the design's change; `tests/test_page_code.py` flags anything left half-done. Then `pytest`,
+`python tools/screenshots.py` and a comparison with the mock-up (`python docs/design/serve.py`, at 1366, 768 and
+390 px). The zip is kept as it came in `docs/handoff/<date>/` with its `CAMBIOS.md`: each difference, marked tool or
+core. Anything about the core's bar, footer, account, language or tutorial goes to «Para el núcleo», never to a
+patch here.
+
+## What is here
+
+```
+app.py, tool.json          start-up and the tool's manifest
+edgefolio/                 the shop: routes.py (the routes), models.py (the tables), cli.py (the commands);
                            catalogue, search, pricing, paypal, orders, downloads, formats, free, mine,
-                           proofs, alerts, media, fx, settings, shop, web (el trabajo, sin Flask);
-                           your_data (lo de una cuenta en «Tus datos»: exportarlo y borrarlo);
-                           release.py (importar un paquete del generador)
-templates/edgefolio/       shop.html, la página sobre zt/base.html
-static/                    la página tal cual (sin compilar): js/ (Preact + htm, las vistas del diseño),
-                           css/ (edgefolio.css y theme.css), vendor/, trees/, img/, assets/ (dos
-                           gráficos y una vista previa por estrategia, iconos)
-i18n/ui.json               los textos de la tienda, en 8 idiomas
-catalogue/                 catalogue.csv, indicators.csv, bundles.json, fx.json; contract.json (el contrato
-                           con el generador); release.json (de qué ejecución del generador es el catálogo:
-                           lo escribe la importación de un paquete); levels.json (los niveles de cada script,
-                           para el árbol: la importación y `levels`); publish.py (el puente con el
-                           generador) y previews.py
-tests/                     las pruebas (arriba)
-tools/screenshots.py       el recorrido en un navegador (las capturas de arriba)
-tools/design_update.py     aplicar una exportación nueva del diseño (con dc2htm.py, que hace las vistas)
-docs/                      en los cuatro bloques de su índice, docs/README.md: VISION, DECISIONES y COSTES;
-                           PANTALLAS, FLUJO_USUARIO y FLUJO_ADMINISTRADOR; API_ENDPOINTS (y su _referencia),
-                           DATOS y tecnico/LOGS.md; ESTADO. IMPLEMENTATION-v7.md, USER-FLOW-v7.md y
-                           catalogue-updates.md (el diseño, al día con cada exportación); design/ (el diseño de referencia y su flujo, con
-                           su vendor/: python docs/design/serve.py lo abre), handoff/<fecha>/ (cada
-                           exportación tal como llegó y su CAMBIOS.md), historico/, img/
-market/                    cómo se vende (la tienda es su propia web comercial): market/README.md
+                           proofs, alerts, levels, media, fx, settings, shop, web (the work, without Flask);
+                           tasks (the clock tasks); your_data (an account's part of Your data: export and
+                           erase); release.py (importing a generator package)
+templates/edgefolio/       shop.html, the page on zt/base.html
+static/                    the page as it is (not compiled): js/ (Preact + htm, the design's views),
+                           css/ (edgefolio.css and theme.css), vendor/, trees/, img/, assets/ (two
+                           charts and one preview per strategy, icons)
+i18n/ui.json               the shop's texts, in 8 languages
+catalogue/                 catalogue.csv, indicators.csv, bundles.json, fx.json; contract.json (the contract
+                           with the generator); release.json (which generator run the catalogue comes from:
+                           written by a package import); levels.json (each script's levels, for the tree:
+                           the import and `levels`); publish.py (the bridge with the generator) and previews.py
+tests/                     the tests (above)
+tools/screenshots.py       the browser walk-through (the screenshots above)
+tools/design_update.py     applying a new design export (with dc2htm.py, which makes the views)
+docs/                      in the four blocks of its index, docs/README.md: VISION, DECISIONES and COSTES;
+                           PANTALLAS, FLUJO_USUARIO, FLUJO_ADMINISTRADOR and GUIA_USO; API_ENDPOINTS (and its
+                           _referencia), DATOS and tecnico/LOGS.md; ESTADO. IMPLEMENTATION-v7.md, USER-FLOW-v7.md
+                           and catalogue-updates.md (the design's, updated with each export); design/ (the
+                           reference design and its flow, with its vendor/: python docs/design/serve.py opens
+                           it), handoff/<date>/ (each export as it came and its CAMBIOS.md), historico/, img/
+market/                    how it is sold (the shop is its own commercial website): market/README.md
 ```

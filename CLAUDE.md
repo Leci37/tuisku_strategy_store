@@ -1,216 +1,165 @@
-# CLAUDE.md — herramienta zlecitool `edgefolio`
+# CLAUDE.md — zlecitool tool `edgefolio`
 
-Esta es una herramienta **zlecitool**: una app Flask pequeña que sólo contiene
-lo suyo. Lo común lo pone el núcleo, `zlecitool-core`, instalado como
-dependencia (la versión la fija `requirements.txt`).
+This is a **zlecitool** tool: a small Flask app that holds only its own work. What is common comes from the core,
+`zlecitool-core`, installed as a dependency (its version is pinned in `requirements.txt`).
 
-Es **pública**: cualquiera mira la tienda sin cuenta y compra sin ella; las
-cuentas son las del núcleo (las mismas en todas las herramientas). Lleva la
-palabra Edgefolio en la barra y en el pie (`"wordmark"` en `tool.json`), sin
-publicidad, y **vende con PayPal, no con créditos** (sin `"prices"`).
+It is **public**: anyone browses the shop without an account and buys without one; accounts are the core's (the same
+in every tool). It shows the word Edgefolio in the top bar and the footer (`"wordmark"` in `tool.json`), has no ads,
+and **sells with PayPal, not credits** (no `"prices"`).
 
-Antes de escribir código, lee lo que el núcleo ofrece: su **CONTRATO.md**
-(en desarrollo, `../zlecitool-core/CONTRATO.md`; si no está, en GitHub:
-`Leci37/zlecitool-core`, en la etiqueta de `requirements.txt`). Y el
-README de aquí: la base de datos, las compras, la prueba de un correo.
+Before writing code, read what the core offers: its **CONTRATO.md** (in development, `../zlecitool-core/CONTRATO.md`;
+if missing, on GitHub: `Leci37/zlecitool-core`, at the tag in `requirements.txt`). And this repo's README: the
+database, purchases, the email proof.
 
-El orden de trabajo, `docs/estandar/CICLO.md` del núcleo: de la idea a la
-web publicada, qué documento va antes de cada cosa. Los de aquí, en
-`docs/` (su índice, `docs/README.md`, en los cuatro bloques de
-`docs/estandar/DOCS.md`); cómo se vende, en `market/`
-(`docs/estandar/MARKET.md`).
+The order of work is the core's `docs/estandar/CICLO.md`: from the idea to the published site, which document comes
+before each thing. This repo's documents are in `docs/` (index: `docs/README.md`, in the four blocks of
+`docs/estandar/DOCS.md`); how it is sold, in `market/` (`docs/estandar/MARKET.md`).
 
-## Reglas
+## Rules
 
-1. **Lo común no se escribe aquí.** Cuentas, seguridad, estética, idiomas,
-   correo, pruebas: vienen del núcleo. Si falta algo, **para y dilo**: se añade
-   al núcleo, en otra sesión y en su repo, sale una versión nueva y aquí se
-   sube. Nada de parches locales.
-2. **Nada copiado** del núcleo ni de otra herramienta.
-3. **Del núcleo sólo se importa lo que está en su CONTRATO.md.**
-4. **Tablas con prefijo:** `__tablename__ = "edgefolio_algo"`, siempre
-   explícito. Las tablas `core_*` son del núcleo: no se leen ni se escriben.
-5. **Cada cosa en su sitio:** `app.py` sólo arranca; `edgefolio/routes.py`
-   recibe la petición y responde; los módulos de al lado (`search`, `pricing`,
-   `orders`, `downloads`, `free`, `mine`, `proofs`, `alerts`…) hacen el
-   trabajo, sin Flask, para poder probarlos solos; `edgefolio/models.py` son
-   las tablas.
-6. **Ficheros sólo dentro de** `current_tool().data_dir` (los scripts de
-   pago, las miniaturas, los cambios del día). Lo publicado (catálogo,
-   gráficos, vistas previas cortadas) va en el repo.
-7. **Pruebas en verde:** `pytest`. `testing.check_tool(app)` es el contrato
-   del núcleo: no se quita ni se rodea.
-8. **Subir el núcleo** es una decisión: leer su CHANGELOG, cambiar la
-   etiqueta en `requirements.txt` y pasar las pruebas.
-9. **Idioma:** documentación y comentarios en español; nombres en el código,
-   en inglés. Lo que se entrega (los formatos del zip) va en inglés, como el
-   script.
-10. **Toda ruta pide sesión** sin hacer nada; lo que usa quien entra sin
-    cuenta (mirar, comprar, descargar con su enlace, la gratis) se marca con
-    `@public`. Nada de `login_required` a mano. Entrar es del núcleo, también
-    con un enlace por correo (0.26): nada de `login_user` ni de un «entrar por
-    correo» propio (la tienda perdió el suyo al pasar al núcleo); para llevar a
-    él, `url_for('zlecitool_accounts.link_request', next=…)`. Lo hecho con la
-    sesión abierta lleva `user_id` → `core_user.id`.
-11. **Un correo no es una cuenta.** El núcleo no comprueba el correo al darse
-    de alta: lo hecho sin cuenta con un correo (un pedido, una gratis) sólo es
-    de una cuenta que ha **demostrado** ese correo (`proofs`, tabla
-    `edgefolio_email_proof`). Nunca se enseña nada sólo porque el correo de la
-    cuenta coincide. Los avisos de las favoritas, tampoco sin demostrarlo.
-    Desde la 0.26 el núcleo demuestra el correo de la cuenta al entrar con un
-    enlace (`accounts.email_proven()`); Mis estrategias sigue pidiendo la
-    prueba de la tienda, y «Tus datos» (regla 23) vale con las dos.
-12. **Los precios, sólo en el servidor.** El navegador manda ids, claves de
-    lotes y el código tecleado; el servidor pone el precio, el descuento (con
-    el tope de `MAX_DISCOUNT`) y el total que se pide a PayPal, y comprueba el
-    importe al cobrar. Ningún código de descuento llega al navegador.
-13. **Los scripts completos** sólo salen por un enlace que dio la tienda, que
-    caduca y tiene descargas contadas (un `UPDATE` condicional, nunca leer y
-    después escribir). Las vistas previas públicas van cortadas.
-14. **La sesión es de todas las herramientas:** sólo claves `edgefolio.algo`,
-    pequeñas. La cookie propia (`edgefolio_buyer`, la de quien compra) sólo
-    lleva un token, y la base de datos su hash.
-15. **Un rechazo es una clave del diccionario** (`{"error": "errAlgo"}`),
-    nunca una frase en el código. Cada POST de la página lleva el token CSRF
-    (lo pone `csrf.js` del núcleo en cada `fetch`).
-16. **Textos de la interfaz** en `i18n/ui.json`, en los 8 idiomas a la vez;
-    ninguna clave puede repetir una del núcleo. La página los lee del
-    diccionario del núcleo (`zt.i18nReady`) y se repinta con `zt:language`.
-17. **La página extiende `zt/base.html`** (`templates/edgefolio/shop.html`, a
-    todo lo ancho): la barra, el idioma, la cuenta, el pie y lo legal son de la
-    carcasa; lo de la tienda en la barra va en `topbar_start` y `topbar_end`.
-    Las vistas son las del diseño (`docs/design/`), con su marcado y sus
-    estilos en línea: se cambian como el diseño, no a ojo. Una exportación
-    nueva entra con `tools/design_update.py` (mezcla a tres): en un conflicto,
-    lo que adaptó la tienda se queda (rutas, ganchos `data-*`, `dir="auto"`,
-    «Pagar» ocupado, avisos) y el cambio del diseño entra. El zip va tal cual
-    a `docs/handoff/<fecha>/` con su `CAMBIOS.md` («Para el núcleo»: barra,
-    pie, cuenta, idioma, cookies, el tutorial del núcleo). Una pantalla de app
-    (en el móvil, con `"app"` en la ficha) extiende `zt/app.html` (barra
-    compacta, pestañas de la ficha, sin pie).
-18. **Nada de JavaScript en línea** (ni `<script>…</script>` ni `onclick=`):
-    va en `static/js/`, con módulos.
-19. **Los correos** con `zlecitool_core.mail.send`, en el idioma de la
-    petición; sus enlaces, con `http.external_url(…, trusted_host_ok=False)`:
-    con `ZLECITOOL_PUBLIC_URL`, nunca con la cabecera Host.
-20. **Lo que toca a una hora o cada N minutos** se declara en `"schedule"` de
-    `tool.json`, y su función, en `edgefolio/`, se registra con
-    `add_task(app, "nombre", función)` en `create_app()`, antes de
-    `create_tables(app)` (núcleo 0.25). Nada de hilos con `sleep`, `cron` ni
-    APScheduler: con dos procesos o dos servidores correría dos veces. Corre en
-    otro hilo, sin la petición de nadie ni `current_user`, y **puede
-    repetirse**: se cuenta desde `run.scheduled_for` (cuándo tocaba), nunca
-    desde «ahora», y lo hecho se apunta con `run.key` en una columna única de
-    su tabla, en la misma transacción. Antes de esperar algo lento que no es
-    del núcleo (el BCE o PayPal, con httpx), `db.end_idle_transaction()`. Sus
-    enlaces, con `external_url(…, trusted_host_ok=False)`. En sus pruebas,
-    `testing.run_task(app, "nombre", at=…)` dos veces y `testing.tick(app, at)`.
-    Así van, desde el 2026-10-26, `fx_update` (los cambios del BCE, los días
-    laborables a las 17:00 de Madrid) y `send_alerts` (los avisos de las
-    favoritas, cada día a las 09:00), en `edgefolio/tasks.py`; los comandos
-    `fx-update` y `send-alerts` se quedan para hacerlo a mano. Un `cron` de
-    antes en el servidor se quita (README, «Desplegar»).
-21. **El móvil es del núcleo** (0.28). La app se pide en la ficha (`"app"`;
-    la tienda no la tiene); ni *service worker* ni manifiesto propios; nada de
-    nadie en las cachés del navegador (lo que es de alguien, nunca
-    `Cache-Control: public`). Las claves nuevas de `localStorage`, con el slug
-    (`edgefolio.algo`; las de antes, `tuisku-sf-…` y `edgefolio-…`, se quedan:
-    cambiarlas olvidaría lo elegido). La barra de abajo del diseño
-    (`views/phonebar.js`) lleva `data-zt-bottom`: la carcasa mide lo que tapa
-    y deja su sitio, nunca un `padding-bottom` a mano. Los diálogos y las hojas
-    nuevos, con `zt.openDialog`; las pruebas en un navegador, con
-    `testing.mobile` (`tests/test_phone_bar.py`).
-22. **Los avisos y el dispositivo, del núcleo** (0.29). Un aviso de la bandeja
-    o del móvil, con `notices.send` (sus tipos en `"notices"` de `tool.json` y
-    sus textos en `i18n/ui.json`; en una tarea o un trabajo, con `key`): nada
-    de push, campana ni permiso de avisos propios (el permiso, con
-    `zt.push.ask()` dentro de un toque). Los correos de la tienda (las
-    gratis, los avisos de las favoritas, el recibo) siguen siendo correos
-    (regla 19). El movimiento, la cámara, compartir y la pantalla encendida,
-    con `zt.motion`, `zt.scan`, `zt.share` y `zt.keepAwake`, con su permiso en
-    `"permissions"`; lo leído de un código es de fuera: se comprueba en el
-    servidor.
-23. **Tus datos, del núcleo** (0.30). «Mis datos» (descargar mis datos y
-    borrar la cuenta) es del núcleo; lo de la tienda lo exporta y lo borra
-    `edgefolio/your_data.py`, registrado con `privacy.add_privacy(app,
-    export=…, erase=…, keep=…)` en `create_app()`, antes de
-    `create_tables(app)`. Las dos corren en su reloj, sin `current_user`, y
-    **pueden repetirse**; `erase` no confirma. Cada columna con el id de una
-    cuenta, con `db.ForeignKey("core_user.id")`. Lo hecho sin cuenta es de una
-    cuenta sólo por un correo demostrado: el de la cuenta si lo demostró el
-    núcleo (`subject.email`) o uno de sus pruebas (regla 11); nunca por uno sin
-    demostrar. **Los pedidos se quedan** (`keep`: los pide la ley fiscal), sin
-    correo, sin el de PayPal y sin el hash de la cookie de quien compró; los de
-    la cuenta, apuntando a la cuenta borrada. Lo demás de la cuenta se va. Una
-    tabla o una columna nueva con algo de una persona entra en `export` y
-    `erase` en el mismo cambio. Lo que escribe o manda un correo a cuentas
-    fuera de una petición (los avisos de las favoritas) mira antes
-    `privacy.closed(ids)`, y el pedido de una cuenta borrada no se cobra. Nada
-    de borrar ni exportar por su cuenta. `check_tool(app, privacy_sample=…)` lo
-    comprueba (`tests/test_privacy.py`, con `testing.export_account` y
-    `testing.close_account`).
-24. **Un solo Chromium para toda la sesión de pytest.** La fixture `chromium`
-    de `tests/conftest.py` es de sesión (`scope="session"`), y cada prueba
-    abre su contexto con `mobile.open_page` y lo cierra. Nunca un
-    `with mobile.browser()` ni un `chromium.launch()` dentro de una prueba,
-    ni una fixture de navegador que no sea de sesión: lanzar Chromium cuesta
-    1-2 s cada vez y **los minutos de la CI se pagan** (en SolarVillage, uno
-    por prueba se comía 20 de sus 82 minutos). `tests/test_layout.py` lo
-    vigila. Regla del dueño, 15-11-2026: que no se repita en ninguna
-    herramienta.
-25. **Los logs.** Cada cambio trae sus líneas en el mismo commit: una ruta, una
-    pantalla, un servicio, una tarea o un trabajo nuevos, con las suyas; un
-    `except` o un `catch` nuevo, con su decisión (su línea, o un comentario que
-    diga por qué calla). `docs/tecnico/LOGS.md` se queda al día, capa a capa y
-    con su cuenta. **Ninguna capa por debajo de 30**: cliente, servidor y
-    endpoint (el 24-11-2026, 37, 71 y 30). En el endpoint (`edgefolio/routes.py`)
-    va lo que sólo sabe la ruta: lo que rechaza antes de llamar al servicio, qué
-    respuesta elige y por qué, cuántos resultados; nunca una copia de la línea
-    de cada petición del núcleo ni lo buscado. En el navegador, hasta la 0.36,
-    el ayudante de la tienda, `static/js/lib/log.js` (`log.debug`, `info`,
-    `warn`, `error` y `log.view(tipo, nombre)`, éste sólo al cambiar de
-    pantalla, pestaña o diálogo). Claves en minúsculas y sin tildes; nada
-    personal (ni correo, ni nombre, ni lo que tecleó la persona, ni la IP, ni
-    tokens, códigos o PIN: las cuentas, por su id; las estrategias, por el suyo);
-    y sin relleno: cada línea, un suceso de verdad; lo repetido, a DEBUG. Lo
-    nuevo que importa, con su prueba con `caplog` en `tests/test_logs.py`. La
-    pauta entera, en `docs/estandar/LOGS.md` y el CONTRATO §27 del núcleo.
+1. **What is common is not written here.** Accounts, security, look, languages, mail, tests: they come from the
+   core. If something is missing, **stop and say so**: it is added to the core, in another session and in its repo,
+   a new version is released and this repo upgrades. No local patches.
+2. **Nothing copied** from the core or from another tool.
+3. **Import from the core only what its CONTRATO.md lists.**
+4. **Prefixed tables:** `__tablename__ = "edgefolio_something"`, always explicit. `core_*` tables are the core's:
+   never read or written.
+5. **Everything in its place:** `app.py` only starts the app; `edgefolio/routes.py` takes the request and answers;
+   the modules beside it (`search`, `pricing`, `orders`, `downloads`, `free`, `mine`, `proofs`, `alerts`…) do the
+   work, without Flask, so they can be tested alone; `edgefolio/models.py` holds the tables.
+6. **Files only inside** `current_tool().data_dir` (the paid scripts, the thumbnails, the day's FX rates). What is
+   published (catalogue, charts, cut previews) goes in the repo.
+7. **Tests green:** `pytest`. `testing.check_tool(app)` is the core's contract: never removed or bypassed.
+8. **Upgrading the core** is a decision: read its CHANGELOG, change the tag in `requirements.txt` and run the tests.
+9. **Language: English** (the owner, 2026-12-04; the core's `docs/estandar/LANGUAGE.md`). Documents, log messages
+   (text and `key=value` keys), what an operator reads (the output of `flask --app app edgefolio …`, config and
+   PayPal errors) and new or edited comments and docstrings, in English; existing comments are translated when a
+   file is edited for a real change, model docstrings already are. Code names in English. What users see stays in
+   their language: templates, `i18n/ui.json`, mails to users, the published text of `market/` (the video scripts);
+   what the zip delivers (its formats) is in English, like the script. Paths and file names do not change, and history
+   is not rewritten (`docs/historico/`, the dated `docs/handoff/<date>/CAMBIOS.md`). `docs/design/**` stays as
+   Claude Design delivered it: it is the three-way-merge base of `tools/design_update.py` (rule 17).
+10. **Every route requires a session** by default; what a guest uses (browsing, buying, downloading with their link,
+    the free strategy) is marked `@public`. No hand-written `login_required`. Signing in is the core's, also with an
+    email link (0.26): no `login_user` and no shop-made "sign in by email" (the shop dropped its own when it moved to
+    the core); to send someone there, `url_for('zlecitool_accounts.link_request', next=…)`. What is done signed in
+    carries `user_id` → `core_user.id`.
+11. **An email is not an account.** The core does not verify the email at sign-up: what was done as a guest with an
+    email (an order, a free strategy) belongs only to an account that has **proven** that email (`proofs`, table
+    `edgefolio_email_proof`). Nothing is ever shown just because the account's email matches. Nor are favourite
+    alerts sent without proof. Since 0.26 the core proves the account's email when signing in with a link
+    (`accounts.email_proven()`); My strategies still asks for the shop's proof, and Your data (rule 23) accepts
+    either.
+12. **Prices only on the server.** The browser sends ids, bundle keys and the typed code; the server sets the price,
+    the discount (capped by `MAX_DISCOUNT`) and the total asked from PayPal, and checks the amount on capture. No
+    discount code ever reaches the browser.
+13. **Full scripts** only leave through a link the shop gave, which expires and has counted downloads (a conditional
+    `UPDATE`, never read-then-write). Public previews are cut.
+14. **The session is shared by every tool:** only `edgefolio.something` keys, small. The shop's own cookie
+    (`edgefolio_buyer`, the buyer's) carries only a token, and the database its hash.
+15. **A refusal is a dictionary key** (`{"error": "errSomething"}`), never a sentence in the code. Every POST from the
+    page carries the CSRF token (the core's `csrf.js` adds it to each `fetch`).
+16. **UI texts** in `i18n/ui.json`, in the 8 languages at once; no key may repeat one of the core's. The page reads
+    them from the core's dictionary (`zt.i18nReady`) and repaints on `zt:language`.
+17. **The page extends `zt/base.html`** (`templates/edgefolio/shop.html`, full width): the top bar, language,
+    account, footer and legal pages belong to the shell; the shop's items in the bar go in `topbar_start` and
+    `topbar_end`. The views are the design's (`docs/design/`), with its markup and inline styles: they change the
+    way the design changes, not by eye. A new export comes in with `tools/design_update.py` (three-way merge): in a
+    conflict, what the shop adapted stays (routes, `data-*` hooks, `dir="auto"`, busy «Pagar», notices) and the
+    design's change goes in. The zip goes as is to `docs/handoff/<date>/` with its `CAMBIOS.md` ("For the core":
+    top bar, footer, account, language, cookies, the core's tour). An app screen (on the phone, with `"app"` in the
+    tool file) extends `zt/app.html` (compact bar, the tool file's tabs, no footer).
+18. **No inline JavaScript** (no `<script>…</script>`, no `onclick=`): it goes in `static/js/`, as modules.
+19. **Mails** with `zlecitool_core.mail.send`, in the request's language; their links with
+    `http.external_url(…, trusted_host_ok=False)`: from `ZLECITOOL_PUBLIC_URL`, never from the Host header.
+20. **What runs at a time or every N minutes** is declared in `"schedule"` in `tool.json`, and its function, in
+    `edgefolio/`, is registered with `add_task(app, "name", function)` in `create_app()`, before
+    `create_tables(app)` (core 0.25). No threads with `sleep`, no `cron`, no APScheduler: with two processes or two
+    servers it would run twice. It runs in another thread, without anyone's request or `current_user`, and **may
+    repeat**: count from `run.scheduled_for` (when it was due), never from "now", and record what was done with
+    `run.key` in a unique column of its table, in the same transaction. Before waiting on something slow that is not
+    the core's (the ECB or PayPal, with httpx), `db.end_idle_transaction()`. Its links with
+    `external_url(…, trusted_host_ok=False)`. In its tests, `testing.run_task(app, "name", at=…)` twice and
+    `testing.tick(app, at)`. This is how `fx_update` (the ECB rates, weekdays at 17:00 Madrid) and `send_alerts`
+    (favourite alerts, daily at 09:00) run since 2026-10-26, and `purge` (04:00), in `edgefolio/tasks.py`; the
+    `fx-update` and `send-alerts` commands stay for running them by hand. An old `cron` on the server is removed
+    (README, «Deploying»).
+21. **The phone is the core's** (0.28). The app is requested in the tool file (`"app"`; the shop has none); no own
+    service worker or manifest; nothing of anyone's in browser caches (what is someone's is never
+    `Cache-Control: public`). New `localStorage` keys carry the slug (`edgefolio.something`; the old ones,
+    `tuisku-sf-…` and `edgefolio-…`, stay: renaming them would forget what was chosen). The design's bottom bar
+    (`views/phonebar.js`) carries `data-zt-bottom`: the shell measures what it covers and leaves room, never a
+    hand-made `padding-bottom`. New dialogs and sheets with `zt.openDialog`; browser tests with `testing.mobile`
+    (`tests/test_phone_bar.py`).
+22. **Notices and the device are the core's** (0.29). A tray or phone notice uses `notices.send` (its kinds in
+    `"notices"` in `tool.json` and its texts in `i18n/ui.json`; in a task or a job, with `key`): no own push, bell or
+    notification permission (the permission with `zt.push.ask()` inside a tap). The shop's mails (free strategies,
+    favourite alerts, the receipt) stay mails (rule 19). Motion, camera, sharing and keeping the screen on use
+    `zt.motion`, `zt.scan`, `zt.share` and `zt.keepAwake`, with their permission in `"permissions"`; what a scanned
+    code says is external input: check it on the server.
+23. **Your data is the core's** (0.30). "My data" (download my data, delete my account) belongs to the core; the
+    shop's part is exported and erased by `edgefolio/your_data.py`, registered with
+    `privacy.add_privacy(app, export=…, erase=…, keep=…)` in `create_app()`, before `create_tables(app)`. Both run on
+    their own clock, without `current_user`, and **may repeat**; `erase` does not commit. Every column holding an
+    account id uses `db.ForeignKey("core_user.id")`. What was done as a guest belongs to an account only through a
+    proven email: the account's if the core proved it (`subject.email`) or one of its proofs (rule 11); never an
+    unproven one. **Orders stay** (`keep`: tax law requires them), without email, without the PayPal email and
+    without the buyer cookie hash; an account's orders point at the deleted account. Everything else of the account
+    goes. A new table or column with personal data goes into `export` and `erase` in the same change. Whatever writes
+    or mails accounts outside a request (favourite alerts) checks `privacy.closed(ids)` first, and an order of a
+    deleted account is not captured. No exporting or erasing on our own. `check_tool(app, privacy_sample=…)` checks
+    it (`tests/test_privacy.py`, with `testing.export_account` and `testing.close_account`).
+24. **One Chromium for the whole pytest session.** The `chromium` fixture in `tests/conftest.py` is session-scoped
+    (`scope="session"`), and each test opens its context with `mobile.open_page` and closes it. Never a
+    `with mobile.browser()` or a `chromium.launch()` inside a test, nor a browser fixture that is not session-scoped:
+    launching Chromium costs 1-2 s each time and **CI minutes are paid for** (in SolarVillage, one per test ate 20 of
+    its 82 minutes). `tests/test_layout.py` guards it. The owner's rule, 15-11-2026: never again in any tool.
+25. **Logs.** Each change brings its lines in the same commit: a new route, screen, service, task or job, with its
+    own; a new `except` or `catch`, with its decision (its line, or a comment saying why it stays quiet).
+    `docs/tecnico/LOGS.md` stays up to date, layer by layer and with its count. **No layer below 30**: client,
+    server and endpoint (on 24-11-2026, 37, 71 and 30). In the endpoint (`edgefolio/routes.py`) goes what only the
+    route knows: what it refuses before calling the service, which response it picks and why, how many results;
+    never a copy of the core's per-request line, nor what was searched. In the browser, until 0.36, the shop's helper
+    `static/js/lib/log.js` (`log.debug`, `info`, `warn`, `error` and `log.view(type, name)`, the latter only on a
+    change of screen, tab or dialog). Format «What happened | key=value key=value», in English (since 2026-12-04),
+    keys in lowercase English snake_case; nothing personal (no email, name, typed text, IP, tokens, codes or PINs:
+    accounts by their id, strategies by theirs); no filler: each line a real event, repeats at DEBUG. What matters
+    gets its `caplog` test in `tests/test_logs.py`. The full guideline: the core's `docs/estandar/LOGS.md` and its
+    CONTRATO §27.
 
-## La aplicación gemela
+## The twin app
 
-Esta es la interfaz gráfica. Los datos (estrategias, resultados, gráficos, scripts) los genera
-[Leci37/tuisku_strategy_generator](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev) (rama `_ztool_dev`).
-Se conectan por **un paquete versionado**: su paso 7 lo deja en su `d_result/package/` y aquí se publica
-con `flask --app app edgefolio import <generador>/d_result/package --scripts <generador>/d_result/pine_TW_b
-[--prune]` (`edgefolio/release.py`), que lo comprueba entero antes de escribir nada y copia los scripts de
-pago a `STRATEGIES_DIR`. El paquete nunca se hace público: las vistas previas de las gratis van enteras.
+This is the user interface. The data (strategies, results, charts, scripts) are produced by
+[Leci37/tuisku_strategy_generator](https://github.com/Leci37/tuisku_strategy_generator/tree/_ztool_dev) (branch
+`_ztool_dev`). They connect through **a versioned package**: its step 7 leaves it in its `d_result/package/` and
+here it is published with `flask --app app edgefolio import <generator>/d_result/package --scripts
+<generator>/d_result/pine_TW_b [--prune]` (`edgefolio/release.py`), which checks it in full before writing anything
+and copies the paid scripts to `STRATEGIES_DIR`. The package is never made public: the free strategies' previews go
+in full.
 
-El contrato es `catalogue/contract.json` (versión 1): columnas, carpetas y nombre de los scripts de pago.
-`publish.py` lo lee de ahí; allí, `CONTRACT_VERSION` junto a `SHOP_COLUMNS`. Un cambio de columnas o de
-carpetas sube la versión y se hace en los dos repos a la vez: aquí `contract.json`, `tests/test_publish.py`
-y `tests/test_release.py`; allí `S_04_ladding_file_info_to_see_in_web.py` y `tests/test_export.py`. Se sube
-primero aquí (o a la vez), también al fusionar en `_ztool_main`: el CI del generador prueba contra el
-`catalogue/` de nuestra `_ztool_dev` (o `_ztool_main`). El README («La aplicación gemela») lo cuenta
-entero, y el `CLAUDE.md` del generador lo mismo desde su lado. Sus ramas son las mismas: `_ztool_dev` y
-`_ztool_main`.
+The contract is `catalogue/contract.json` (version 1): columns, folders and the name of the paid scripts.
+`publish.py` reads it from there; there, `CONTRACT_VERSION` next to `SHOP_COLUMNS`. A change of columns or folders
+bumps the version and is made in both repos at once: here `contract.json`, `tests/test_publish.py` and
+`tests/test_release.py`; there `S_04_ladding_file_info_to_see_in_web.py` and `tests/test_export.py`. It goes up here
+first (or at the same time), also when merging into `_ztool_main`: the generator's CI tests against the `catalogue/`
+of our `_ztool_dev` (or `_ztool_main`). The README («The twin app») tells it in full, and the generator's `CLAUDE.md`
+the same from its side. Its branches are the same: `_ztool_dev` and `_ztool_main`.
 
-## Ramas
+## Branches
 
-Se trabaja en `_ztool_dev`; `_ztool_main` sólo para lo estable (se fusiona
-desde `_ztool_dev` al publicar). Los mismos nombres en el núcleo y en todas
-las herramientas. `main` es la tienda de antes, y `main_2025-07-29` su copia tal
-como quedó en su último cambio, para el histórico (`main_original_2025-07-29` es
-el mismo commit): no se tocan.
+Work happens in `_ztool_dev`; `_ztool_main` only for what is stable (merged from `_ztool_dev` when publishing). The
+same names in the core and in every tool. `main` is the old shop, and `main_2025-07-29` its copy as it was at its
+last change, for the record (`main_original_2025-07-29` is the same commit): not touched.
 
-## Comandos
+## Commands
 
 ```
 pip install -r requirements-dev.txt
 playwright install chromium
-flask --app app edgefolio restore-scripts     # los scripts de pago, de la historia del repo
+flask --app app edgefolio restore-scripts     # the paid scripts, from the repo's history
 python app.py                                 # http://localhost:5105
 pytest
-python tools/screenshots.py                   # el recorrido en un navegador (con el servidor en marcha)
-python tools/design_update.py ZIP [--apply]   # una exportación nueva del diseño (sin --apply, sólo lo dice)
-python docs/design/serve.py                   # la maqueta del diseño, para comparar
+python tools/screenshots.py                   # the walkthrough in a browser (with the server running)
+python tools/design_update.py ZIP [--apply]   # a new design export (without --apply, it only reports)
+python docs/design/serve.py                   # the design mock-up, to compare
 ```

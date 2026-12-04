@@ -96,8 +96,8 @@ def test_the_readme_says_what_a_link_and_a_preview_give():
     # Lo que el INFORME del 14-11-2026 echó en falta: que el .zip y «Descargar todo» gastan del mismo enlace, y que la
     # vista previa acaba con el primer árbol (decía «50 líneas»)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "gastan del mismo enlace que el `.pine`" in readme and "cortadas al final de su primer árbol" in readme
-    assert "cortadas a 50 líneas de su primer árbol" not in readme
+    assert "spend from the same link as the `.pine`" in readme and "cut at the end of their first tree" in readme
+    assert "cut at 50 lines" not in readme
 
 
 def test_one_chromium_for_the_whole_test_session():
@@ -128,4 +128,4 @@ def test_one_chromium_for_the_whole_test_session():
     assert fixtures and all(scope == "session" for _, _, scope in fixtures), fixtures
     # y la regla, escrita donde la leen las sesiones (CLAUDE.md, regla 24), con su porqué
     rules = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
-    assert "Un solo Chromium para toda la sesión de pytest" in rules and "los minutos de la CI se pagan" in rules
+    assert "One Chromium for the whole pytest session" in rules and "CI minutes are paid for" in rules

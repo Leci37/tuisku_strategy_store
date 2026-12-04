@@ -35,9 +35,10 @@ las llamadas #1–#22.
 | [FLUJO_USUARIO.md](FLUJO_USUARIO.md) | Qué hace quien compra, clic a clic, y los estados de cada pantalla; con lo que es distinto del diseño |
 | [FLUJO_ADMINISTRADOR.md](FLUJO_ADMINISTRADOR.md) | Lo de quien administra: el panel del núcleo con la tienda (2026-11-25) |
 | [USER-FLOW-v7.md](USER-FLOW-v7.md) | El flujo del diseño v7, con lo esperado de cada acción (en inglés). Es del diseño: lo pone al día `tools/design_update.py` (abajo, «Proceso») |
+| [GUIA_USO.md](GUIA_USO.md) | El manual para quien usa la tienda, escrito sobre la web publicada (https://edgefolio.tuisku.ai, 2026-12-04): mirar, comprar, la instalación en TradingView, las gratis, la cuenta y Mis estrategias |
 
-No hay `GUIA_USO.md`: el manual es el tutorial de instalación de cinco pasos de la página de gracias y de
-Mis estrategias (`FLUJO_USUARIO.md`, pantallas 7 y 8). Los vídeos de los dos flujos, en
+Dentro de la página, el manual es el tutorial de instalación de cinco pasos de Gracias y de Mis estrategias
+(`FLUJO_USUARIO.md`, pantallas 7 y 8). Los vídeos de los dos flujos, en
 [../market/videos/VIDEOS.md](../market/videos/VIDEOS.md).
 
 ## Técnico: cómo está hecho

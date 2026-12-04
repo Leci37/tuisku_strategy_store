@@ -1,63 +1,63 @@
 # market/ · Edgefolio
 
-Cómo se vende Edgefolio: a quién, con qué palabras, con qué precio y con qué pruebas, sus ideas y sus
-vídeos. Aparte de `docs/`, que cuenta lo que hace. El estándar: `docs/estandar/MARKET.md` del núcleo. Lo de
-la familia (tuisku.ai, la oferta, las cifras de todas), en el `market/` del núcleo: aquí se enlaza, no se
-repite.
+How Edgefolio is sold: to whom, in what words, at what price and with what proof, plus its ideas and videos.
+Separate from `docs/`, which says what the shop does. The standard: the core's `docs/estandar/MARKET.md`. What is
+common to the family (tuisku.ai, the offer, everyone's figures) lives in the core's `market/`: linked here, not
+repeated.
 
-**La tienda es el producto y su propia web comercial.** Edgefolio no tiene portada (`templates/landing.html`):
-quien llega a `/` entra directamente en la tienda, y lo que vende está dentro de ella, en Lite (la cabecera,
-el aviso de sobreajuste, los packs), en la fila de confianza bajo «Pagar» y en el recorrido de bienvenida
-([web/PAGES.md](web/PAGES.md)). Lo aprobado aquí pasa a sus vistas y a `i18n/ui.json`, como cualquier cambio
-de la tienda (regla 17 de `CLAUDE.md`: las vistas son las del diseño).
+**The shop is the product and its own commercial website.** Edgefolio has no landing page
+(`templates/landing.html`): whoever arrives at `/` goes straight into the shop, and what sells is inside it, in
+Lite (the header, the overfitting notice, the packs), in the trust row under «Pagar» and in the welcome tour
+([web/PAGES.md](web/PAGES.md)). What is approved here goes into its views and `i18n/ui.json`, like any shop
+change (rule 17 of `CLAUDE.md`: the views are the design's).
 
-| Documento | Qué |
+| Document | What |
 |---|---|
-| [STATUS.md](STATUS.md) | qué está publicado, qué falta y la ronda en curso |
-| [PITCH.md](PITCH.md) | para quién es, qué problema resuelve y la promesa |
-| [AUDIENCE.md](AUDIENCE.md) | los dos tipos de cliente (Lite y Pro) y lo que objetan |
-| [MESSAGES.md](MESSAGES.md) | los textos que venden, con su clave de `i18n/ui.json` |
-| [PRICING.md](PRICING.md) | lo que la página enseña de precios y de dónde sale (nunca a mano) |
-| [PROOF.md](PROOF.md) | lo que la tienda afirma y su prueba |
-| [IDEAS.md](IDEAS.md) | las ideas, con su fecha, de dónde salen y su estado |
-| [web/PAGES.md](web/PAGES.md) | la parte de la tienda que vende, sección a sección |
-| [videos/VIDEOS.md](videos/VIDEOS.md) | cada vídeo (guía de usuario, de administración y comercial): su guion y su enlace de YouTube |
-| [artifacts/README.md](artifacts/README.md) | las rondas de diseño de la tienda y dónde está cada una |
-| [artifacts/BRIEF.md](artifacts/BRIEF.md) | el encargo de una ronda con Artifacts: qué leer y qué reglas cumplir |
+| [STATUS.md](STATUS.md) | what is published, what is missing and the current round |
+| [PITCH.md](PITCH.md) | who it is for, what problem it solves and the promise |
+| [AUDIENCE.md](AUDIENCE.md) | the two kinds of customer (Lite and Pro) and their objections |
+| [MESSAGES.md](MESSAGES.md) | the texts that sell, with their `i18n/ui.json` key |
+| [PRICING.md](PRICING.md) | the prices the page shows and where they come from (never by hand) |
+| [PROOF.md](PROOF.md) | what the shop claims and its proof |
+| [IDEAS.md](IDEAS.md) | the ideas, with date, origin and status |
+| [web/PAGES.md](web/PAGES.md) | the selling part of the shop, section by section |
+| [videos/VIDEOS.md](videos/VIDEOS.md) | each video (user guide, admin guide and commercial): its script and its YouTube link |
+| [artifacts/README.md](artifacts/README.md) | the shop's design rounds and where each one is |
+| [artifacts/BRIEF.md](artifacts/BRIEF.md) | the brief for an Artifacts round: what to read and which rules to follow |
 
-No tocan (MARKET.md §1, «cuando tocan»): `OFFER.md` (no se vende a empresas ni on-premise) y `stores/` (no va
-a ninguna tienda de apps: su ficha no tiene `"app"`).
+Not needed (MARKET.md §1, «when they apply»): `OFFER.md` (no sales to companies or on-premise) and `stores/` (it
+goes to no app store: its strategy page has no `"app"`).
 
-## Lo que se enlaza
+## What is linked
 
-Se queda donde está, porque lo lee el código o es de `docs/`:
+Stays where it is, because the code reads it or it belongs to `docs/`:
 
-- **La tienda**, `templates/edgefolio/shop.html` (sobre `zt/base.html` del núcleo), con sus vistas
-  (`static/js/views/`) y sus textos (`i18n/ui.json`).
-- **Sus capturas**, `docs/img/edgefolio_*.png` (las del README y, en español, `edgefolio_es_*.png`), que hace
-  `tools/screenshots.py` con la tienda en marcha. `web/img/`, aún vacía: el mismo script podría dejar ahí las
-  de la venta (IDEAS.md).
-- **Lo que hace la tienda**: `docs/VISION.md`, `docs/PANTALLAS.md`, `docs/FLUJO_USUARIO.md` y `docs/COSTES.md`.
-- **Las rondas de diseño de la tienda** (abajo).
+- **The shop**, `templates/edgefolio/shop.html` (on the core's `zt/base.html`), with its views
+  (`static/js/views/`) and its texts (`i18n/ui.json`).
+- **Its screenshots**, `docs/img/edgefolio_*.png` (the README's and, in Spanish, `edgefolio_es_*.png`), made by
+  `tools/screenshots.py` with the shop running. `web/img/`, still empty: the same script could leave the sales
+  ones there (IDEAS.md).
+- **What the shop does**: `docs/VISION.md`, `docs/PANTALLAS.md`, `docs/FLUJO_USUARIO.md` and `docs/COSTES.md`.
+- **The shop's design rounds** (below).
 
-## Las rondas de la tienda
+## The shop's rounds
 
-**Se quedan en `docs/`** y se enlazan desde [artifacts/README.md](artifacts/README.md), con dónde está cada una
-(la v7 en `docs/design/`; de la v2 a la v6, «Storefront Redesign» y el «Improvements Lab», dentro del zip de
-`docs/handoff/2026-10-06/`). MARKET.md §7 del núcleo pedía moverlas a `artifacts/`, pero son la base de la mezcla
-a tres de `tools/design_update.py` y las leen `tests/test_design_update.py` y `tests/test_site.py`; decidido con
-la coordinadora del ciclo 0.36 el 2026-11-25.
+**They stay in `docs/`** and are linked from [artifacts/README.md](artifacts/README.md), with where each one is
+(v7 in `docs/design/`; v2 to v6, «Storefront Redesign» and the «Improvements Lab», inside the zip of
+`docs/handoff/2026-10-06/`). The core's MARKET.md §7 asked to move them to `artifacts/`, but they are the base of
+the three-way merge of `tools/design_update.py` and `tests/test_design_update.py` and `tests/test_site.py` read
+them; decided with the 0.36 cycle coordinator on 2026-11-25.
 
-## Antes de escribir aquí
+## Before writing here
 
-Leer `docs/VISION.md`, `docs/PANTALLAS.md` (nada se promete que no esté ahí), `docs/COSTES.md`, `tool.json` e
-`i18n/ui.json`. Y, para cualquier cifra de una estrategia, lo que dice `docs/VISION.md` en «Principios»: son
-backtests, y probadas con datos que no vieron pierden de media después de costes.
+Read `docs/VISION.md`, `docs/PANTALLAS.md` (nothing is promised that is not there), `docs/COSTES.md`, `tool.json`
+and `i18n/ui.json`. And, for any strategy figure, what `docs/VISION.md` says under «Principios»: they are
+backtests, and tested on data they did not see they lose on average after costs.
 
-**Las imágenes, en GitHub; los vídeos, en YouTube**: en el repo sólo va el guion y el enlace de cada vídeo, nunca
-el vídeo (el `.gitignore` deja fuera los `.mp4`, `.mov`, `.webm` y `.mkv` de aquí).
+**Images on GitHub; videos on YouTube**: only the script and the link of each video go in the repo, never the
+video (`.gitignore` leaves out the `.mp4`, `.mov`, `.webm` and `.mkv` here).
 
-**Quién manda:** el código, luego `docs/` (lo que hace), luego `tool.json`, luego esto. Ningún precio se escribe a
-mano. `artifacts/<fecha>/` y `archive/` no mandan nunca.
+**Who rules:** the code, then `docs/` (what it does), then `tool.json`, then this. No price is written by hand.
+`artifacts/<date>/` and `archive/` never rule.
 
-Un cambio sólo de `market/` no gasta CI (`paths-ignore` en `.github/workflows/pruebas.yml`).
+A change only in `market/` spends no CI (`paths-ignore` in `.github/workflows/pruebas.yml`).

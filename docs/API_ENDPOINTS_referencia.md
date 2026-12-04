@@ -1,13 +1,13 @@
 # Edgefolio · API
 
-What the shop's server receives and answers, read from the code on branch `_ztool_dev` on 12 Oct 2026, and checked again on 26 Oct 2026, after the fixes of the browser walk of 25 and 26 Oct and the owner's decisions of 26 Oct.
+What the shop's server receives and answers, read from the code on branch `_ztool_dev` on 12 Oct 2026, and checked again on 26 Oct 2026, after the fixes of the browser walk of 25 and 26 Oct and the owner's decisions of 26 Oct. Corrected on 4 Dec 2026 where the code had moved on (the levels of #3, the refusals of #7, #9 and #16, the free and proof limits, the unsubscribe link, the `purge` task).
 
-- **Repository:** `Leci37/tuisku_strategy_store`. It was renamed from `tuisku_Web_selling`, and the old name still redirects. It runs on zlecitool-core 0.31.2, with the catalogue of 2026-10: 94 strategies (84 paid, 10 free) of 36 tickers, all released on 13 Oct 2026. Its 49 hourly stock strategies left it on 26 Oct 2026 (`catalogue/release.json` lists them, with why).
+- **Repository:** `Leci37/tuisku_strategy_store`. It was renamed from `tuisku_Web_selling`, and the old name still redirects. It runs on zlecitool-core 0.35.0, with the catalogue of 2026-10: 94 strategies (84 paid, 10 free) of 36 tickers, all released on 13 Oct 2026. Its 49 hourly stock strategies left it on 26 Oct 2026 (`catalogue/release.json` lists them, with why).
 - **Code:**
   - Routes: `edgefolio/routes.py`.
   - The work, in the modules next to it: `search`, `catalogue`, `pricing`, `orders`, `paypal`, `downloads`, `free`, `mine`, `proofs`, `media`, `alerts`, `levels`, `tasks`.
   - The page's calls: `static/js/app.js`, through `static/js/lib/api.js`.
-- The numbers (#1–#22) are the ones `docs/FLUJO_USUARIO.md` and `docs/API_ENDPOINTS.md` use. `docs/API_ENDPOINTS.md` (in Spanish) groups the same calls by screen.
+- The numbers (#1–#22) are the ones `docs/FLUJO_USUARIO.md` and `docs/API_ENDPOINTS.md` use. `docs/API_ENDPOINTS.md` groups the same calls by screen.
 
 ## Rules for every request
 
@@ -61,6 +61,7 @@ The page reads these query parameters, then removes them from the address bar (`
 | `/?checkout=cancel` | PayPal, when the user cancels | The shop, with the cart unchanged |
 | `?link=<error key>` | A download link opened in the tab that no longer works | The reason, as a toast |
 | `/?news=confirmed` or `/?news=expired` | The news confirmation link (#13) | A notice |
+| `/?news=unsubscribed` | The unsubscribe link (`GET /api/news/unsubscribe`, see #13) | A notice |
 | `/mine?proof=<token>` | The link that proves an email (#18), signed in only | The confirm step. This one is not removed on load: it stays in the address bar until the address is confirmed (#20), or until #19 says the link no longer works |
 
 The old `#s=<id>` and `#s=<id>/tree` addresses still open the strategy page. Any other path, and a trailing slash (`/mine/`, `/s/<id>/`), gets the core's 404 page.
@@ -92,6 +93,8 @@ The old `#s=<id>` and `#s=<id>/tree` addresses still open the strategy page. Any
 | 21 | `PUT /api/favourites/<id>` | session | Add or update a favourite and its alerts | Heart, alert switches, sign-in |
 | 22 | `DELETE /api/favourites/<id>` | session | Remove a favourite | Heart |
 
+Not numbered: `GET /api/news/unsubscribe?t=…` (public), the unsubscribe link in the news emails (see #13).
+
 ---
 
 ### 1 · GET /api/config
@@ -120,7 +123,7 @@ The old `#s=<id>` and `#s=<id>/tree` addresses still open the strategy page. Any
 | Parameter | Values | Meaning |
 |---|---|---|
 | `q` | Text, up to 100 characters | Searches the name, ticker, indicator name (the one the row shows, `ind`) and key. Case and outer spaces don't matter; a partial match counts. The page's search boxes take 100 characters, and every query cuts at 100. |
-| `tab` | `hot`, `win`, `stocks`, `crypto`, `new`, `free` | The Lite tabs. `new` means released in the last `NEW_DAYS` days: today all 94 (released 13 Oct 2026), until 12 Nov 2026. |
+| `tab` | `hot`, `win`, `stocks`, `crypto`, `new`, `free` | The Lite tabs. `new` means released in the last `NEW_DAYS` days: all 94 were released on 13 Oct 2026, so none has counted as new since 12 Nov 2026 (the page then hides the tab). |
 | `sort` | `np`, `npp`, `win`, `price`, `trades`, `avg`, `months`, `hot` | Always highest first. `hot` sorts by net profit %, with tickers taking turns (each ticker's best first). |
 | `free`, `paid` | `1`, `true`, `yes` or `on` (`0`, `false`, `no`, `off` or empty for no) | Only free, or only paid, strategies |
 | `<range>_min`, `<range>_max` | A number | A range filter; either end can be left out. The range keys are in the next table. |
@@ -227,7 +230,7 @@ Any missing number is `null`.
 - **Answers:** the row, plus:
   - `ind_author` (the page doesn't show it);
   - `versions`: `[{"v": 1, "date": "2026-10-13", "note": ""}]`, from the current version down to 1. Only the current version has a date, and no version has a note. All 94 strategies are at version 1 today;
-  - `buy_at` and `close_at`: the scores at which its script buys and closes (its `buyThreshold` and `sellThreshold`), from `catalogue/levels.json`; `null` when the shop has none (today, for all: there is no such file). The visitor's tree reads its results with them; without them each result shows only its score, never Buy, Sell or Wait.
+  - `buy_at` and `close_at`: the scores at which its script buys and closes (its `buyThreshold` and `sellThreshold`), from `catalogue/levels.json` (published since 15 Nov 2026, 94 of 94, written by `flask edgefolio levels`). They are sent only for a strategy of several trees (28 of 94: the forest size comes from its preview's `//RANDOM FOREST AI: N tree(s)` line), the owner's decision E9 of 15 Nov 2026: with one tree, the preview's tree and its levels would be the whole model that is sold. Otherwise, or when the shop has none, `null`. The visitor's tree reads its results with them; without them each result shows only its score, never Buy, Sell or Wait.
 - **Errors:** `404 errUnknownStrategy`.
 - **When the page asks:**
   - for the strategy page;
@@ -323,10 +326,11 @@ Any missing number is `null`.
 8. `next_tier.missing` is what the cart still needs to pass the next tier: the difference plus one cent.
 9. Codes are trimmed and compared in lower case.
 
-**Errors** (400, except `errAlreadyOwned`, 409):
+**Errors** (400, except `errAlreadyOwned`, 409, and `errTooMany`, 429):
 
 | Key | When | Extra |
 |---|---|---|
+| `errTooMany` (429) | With a code, from an IP (an IPv6 /64 network) that has already tried 20 invalid codes in the last hour (`CODE_LIMIT`): any code is refused, a valid one too, until the window passes. A cart without a code is still priced. The same in #8 | — |
 | `errRequest` | A field has the wrong type or is too long | `field` |
 | `errUnknownItems` | Some ids aren't in the catalogue | `items` |
 | `errUnknownBundles` | Some bundle keys don't exist | `bundles` |
@@ -388,11 +392,12 @@ For a signed-in account, #7 and #8 refuse a single strategy it already owns (`40
 1. An unknown order → `404 errUnknownOrder`.
 2. An order that is already paid → the same receipt again. Nothing is charged twice.
 3. An order placed by an account that has since been deleted (core 0.30, «Mis datos») → `409 errAccountClosed`. Nothing is charged; PayPal lets the approval lapse.
-4. Takes the payment in PayPal. If PayPal fails → `502 errPayPal`.
-5. If PayPal's status isn't `COMPLETED`, or the amount or currency differ from the order, the order becomes `FAILED` → `402 errPayment`. `paid` says what PayPal reported.
-6. Marks the order `PAID`, only once, even if two captures arrive at the same time.
+4. An order with a strategy that left the catalogue while the buyer was in PayPal → `409 errStrategyGone`. Nothing is charged (until 14 Nov 2026 it was charged and not delivered).
+5. Takes the payment in PayPal. If that fails, it first asks PayPal about the order (the payment may have gone through without its answer arriving) and takes that capture if there is one; if not → `502 errPayPalCapture`, whose text asks to reload rather than pay again.
+6. If PayPal leaves the payment `PENDING` (under review) for the right amount, the order becomes `PENDING` → `402 errPaymentPending`; opening the page again makes it paid once PayPal completes it. If the status is anything else than `COMPLETED`, or the amount or currency differ from the order, the order becomes `FAILED` → `402 errPayment`. `paid` says what PayPal reported.
+7. Marks the order `PAID`, only once, even if two captures arrive at the same time.
    - For a buyer without an account, it also stores the PayPal payer's email on the order. An account can prove that address later (#18–#20).
-7. On that first change to `PAID`, it emails a receipt, in the page's language, to the account's email or the PayPal email. The receipt has:
+8. On that first change to `PAID`, it emails a receipt, in the page's language, to the account's email or the PayPal email. The receipt has:
    - each line with its price;
    - the total;
    - the link to My strategies;
@@ -400,7 +405,7 @@ For a signed-in account, #7 and #8 refuse a single strategy it already owns (`40
    - the contact address.
 
    Amounts are written `47.45 USD` in every language: the core has no server-side money formatter yet (`CAMBIOS.md`, «Para el núcleo» 8). Without `ZLECITOOL_PUBLIC_URL`, the email is skipped and logged; the payment still stands.
-8. Gives every strategy one download link (7 days, 10 downloads) if the order doesn't have one yet. Asking again returns the newest link of each.
+9. Gives every strategy one download link (7 days, 10 downloads) if the order doesn't have one yet. Asking again returns the newest link of each.
 
 **Response:**
 
@@ -427,7 +432,7 @@ Anyone else gets `links_hidden: true`, `downloads: []` and `download_all: null`.
 - It empties this browser's cart (strategies, bundles, own pack; the applied code stays) only when `paid_now` is true, so reopening an old thank-you page, or someone else's, leaves the cart alone. Until the capture answers, the cart asks for no quote.
 - Then it asks again, quietly, for #15 on the shop and the strategy page: what was just bought says «Ya es tuya» without a reload.
 - With the links shown, it opens the install tutorial until it has been closed once (`edgefolio-install-v1`). With the links hidden, there is no install block and no tutorial.
-- On an error, it shows a toast and goes back to the shop.
+- On an error, it shows a toast. On `errPayPalCapture`, `errPaymentPending` or no network, the shop shows but the address keeps `/thanks?token=…`, so a reload asks again (until 14 Nov 2026 it went back to the shop without the order); on any other error it goes back to the shop.
 
 ### 10 · GET /api/download/<token>[?format=zip]
 
@@ -444,6 +449,7 @@ Anyone else gets `links_hidden: true`, `downloads: []` and `download_all: null`.
 - Each request uses up one of the link's 10 downloads, before anything is sent. If two requests race for the last download, only one gets it.
 - A zip counts as one download.
 - The token can be a paid link, whose order must be `PAID`, or a free claim.
+- A `HEAD` request (mail scanners, link previews) only checks the link and uses up nothing (#11 too).
 
 **Errors:**
 
@@ -488,9 +494,9 @@ The page then shows the reason, and My strategies offers a new link.
    - be 254 characters or fewer;
    - pass the core's rule.
 3. `news` must be `true` or `false` → otherwise `400 errRequest`, with `field: "news"`.
-4. Per IP address, 20 requests an hour → `429 errTooMany`.
+4. Per IP address (for IPv6, its /64 network), 20 requests an hour → `429 errTooMany`.
 5. The script isn't on the server → `404 errFileMissing`. There's no public URL → `503 errLater`. Nothing is stored in either case.
-6. Per email address, 10 free strategies a day → `429 errFreeDaily`.
+6. Per email address, 10 free strategies a day from the same requester (the account, or the IP network without one), and 20 a day from everyone → `429 errFreeDaily`.
 
 **What it does next:**
 1. Stores the claim with its own link (7 days, 10 downloads). The claim records:
@@ -501,7 +507,7 @@ The page then shows the reason, and My strategies offers a new link.
 2. Emails, in the page's language:
    - the `.pine` and `.zip` links;
    - the link to My strategies.
-3. If `news` is ticked and the address hasn't confirmed before, the email also has a confirmation link (double opt-in). Until it is confirmed, the address waits as pending.
+3. If `news` is ticked and the address hasn't confirmed before, the email also has a confirmation link (double opt-in) and the unsubscribe link. Until it is confirmed, the address waits as pending (30 days at most: the `purge` task deletes it after that).
 
 **Response:** `{"sent": true}`. The link is never in the response, so the address has to be real.
 
@@ -515,7 +521,8 @@ The page then shows the reason, and My strategies offers a new link.
 
 - Confirms a pending news opt-in, once, within 30 days of the request.
 - Redirects (`303`) to `/?news=confirmed`. A used, old or unknown token goes to `/?news=expired`.
-- Only confirmed addresses are on the news list (`flask edgefolio subscribers`).
+- Only confirmed addresses are on the news list (`flask edgefolio subscribers`, which prints each with its unsubscribe URL).
+- **Unsubscribe** (not numbered): `GET /api/news/unsubscribe?t=<token>`, the link in every news email since 15 Nov 2026. The token is the address signed with the server's key (`FLASK_SECRET_KEY`; nothing stored). It deletes the subscription, confirmed or pending, and redirects (`303`) to `/?news=unsubscribed` whatever the token. A GET, as in any email: a scanner that opens it can only unsubscribe.
 
 ### 14 · GET /api/me
 
@@ -567,12 +574,13 @@ Nothing is included just because it matches the account's sign-up email, which t
 
 **What the server does:**
 - A newer version of a paid strategy that has expired is refused: `403 errUpdateExpired`. The shop keeps one script per strategy, today's, so a new link of the old version would give the new one too. Renewing the link of the version bought, while it is today's, stays allowed.
+- A strategy the account only got free and that has since become paid is refused: `403 errNoLongerFree`. Its link works until it expires; then it can be bought (15 Nov 2026).
 - If the newest link still works and there's no newer version, it returns the same item and changes nothing, so a working link's counter can't be reset.
 - Otherwise it makes a new link (7 days, 0 of 10 downloads used) with the catalogue's current version:
   - **paid:** the link is added to the same order;
   - **free:** a new claim that keeps the first request's time, so it doesn't count towards the daily limit.
 
-**Errors:** `400 errRequest` (`field: "id"`); `404 errNotOwned`; `404 errUnknownStrategy`; `403 errUpdateExpired`.
+**Errors:** `400 errRequest` (`field: "id"`); `404 errNotOwned`; `404 errUnknownStrategy`; `403 errUpdateExpired`; `403 errNoLongerFree`.
 
 **Called by:** «Pedir un enlace nuevo» and «Obtener la actualización · vN».
 
@@ -596,9 +604,10 @@ Nothing is included just because it matches the account's sign-up email, which t
 - no public URL → `503 errLater`.
 
 **What it sends:** `<public URL>/mine?proof=<token>`, valid for 24 hours, usable once and only by this account. Nothing is sent when:
-- the address is already proven;
+- the address is already proven (a proof lasts 365 days; after that it is asked again like the first time);
 - a link went to it less than 60 seconds ago;
-- the account already has 5 addresses waiting for confirmation.
+- the account already has 5 addresses waiting for confirmation;
+- the address has already received 5 in the last 24 hours, from any account.
 
 **How the page uses it:** it checks the field first, with the core's texts under it (`errEmailRequired`, `errEmailInvalid`), and a server refusal of the address goes there too; other refusals are toasts. It doesn't call #18 for an address already in #15's `emails`: it shows the notice «Ya está confirmado» (`proofProvenTitle`, `proofProvenText`) instead. Enter sends, except while an input method is composing.
 
@@ -642,7 +651,7 @@ While signed out, the page keeps favourites and alerts in this browser (`edgefol
 
 ## What the core provides
 
-- Sign-in (`/login?next=…`): password, a link by email (0.26) and a passkey (0.31, with `ZLECITOOL_PUBLIC_URL` over https or on localhost). Sign-out (`POST /logout`) and the account menu (Mi cuenta, Créditos, Historial de créditos, Contacto, Salir).
+- Sign-in (`/login?next=…`): password, a link by email (0.26) and a passkey (0.31, with `ZLECITOOL_PUBLIC_URL` over https or on localhost). Sign-out (`POST /logout`) and the account menu («Mi cuenta», «Créditos», «Historial de créditos», «Contacto», «Salir»).
 - «Mis datos» (0.30): export and delete the account. The shop's part is `edgefolio/your_data.py`; orders are kept for tax law, without the email, the PayPal email or the buyer cookie's hash.
 - The room under the page for the shop's phone bar, measured from its `data-zt-bottom` (0.28).
 - The dictionary: `zt.i18nReady`, with the shop's texts and the core's.
@@ -674,22 +683,23 @@ The language belongs to the core.
 
 ## Commands and scheduled jobs
 
-The core's clock runs two tasks (`"schedule"` in `tool.json`, functions in `edgefolio/tasks.py`), each scheduled run once across every process and server. A run may still happen twice (a process that dies as it finishes, `flask --app app zt task run`): each task records its run (`run.key`) in `edgefolio_task_done`, in the same transaction as what it changes, and a repeat that finds it does nothing.
+The core's clock runs three tasks (`"schedule"` in `tool.json`, functions in `edgefolio/tasks.py`), each scheduled run once across every process and server. A run may still happen twice (a process that dies as it finishes, `flask --app app zt task run`): each task records its run (`run.key`) in `edgefolio_task_done`, in the same transaction as what it changes, and a repeat that finds it does nothing.
 
 | Task | When | What it does |
 |---|---|---|
 | `fx_update` | Weekdays at 17:00 Madrid time, after the ECB publishes | Fetches rates from frankfurter.app into `<data>/edgefolio/fx.json`, with no database transaction open while it waits. SAR is fixed at 3.75. On a failure the run fails and the old rates stay. |
 | `send_alerts` | Daily at 09:00 Madrid time | Compares each strategy's version, price and bundles with the last run. Each person gets one email listing the changes to the favourites where they have that alert on. Details below the table. |
+| `purge` | Daily at 04:00 Madrid time | Deletes what is no longer kept (15 Nov 2026, GDPR; before, kept forever): news opt-ins unconfirmed after 30 days, free claims 90 days after their link expired, and `mailbox` rows silent for 90 days. Counted from the run's scheduled time. |
 
 Each command runs as `flask --app app edgefolio <command>`.
 
 | Command | When | What it does |
 |---|---|---|
-| `fx-update`, `send-alerts` | By hand | The same as the two tasks |
+| `fx-update`, `send-alerts` | By hand | The same as those two tasks |
 | `import <package> --scripts <dir> [--prune]` | Each catalogue release | Checks the whole package from the generator before writing anything, then copies the paid scripts to `STRATEGIES_DIR`, writes their levels to `catalogue/levels.json` and publishes. Without `LIST_INTRADAY_STOCKS=1` it leaves out intraday stock strategies (minutes or hours, not crypto), neither asking for nor copying their scripts, and says how many and why. It records in `catalogue/release.json` the run, the rows, how many strategies they were chosen among (`tried`, from the manifest; kept for the same run when the manifest has none) and what it left out. It checks and copies a package's `since_release.csv`; `--prune` also removes a stale one. |
 | `levels` | After copying the real scripts | Writes `catalogue/levels.json` from `STRATEGIES_DIR`: each published strategy's buy and close levels, only from a script named after its own strategy (`strategy("Tuisku_<id>")`). With none (another machine's stand-ins), it leaves the file alone. Then restart the shop. |
 | `restore-scripts` | Setup | Gets the paid scripts back from the repository's history |
-| `subscribers` | As needed | Lists the confirmed news addresses |
+| `subscribers` | As needed | Lists the confirmed news addresses, as CSV, each with its unsubscribe URL |
 
 **`send_alerts` details:**
 - Alerts go only to addresses the account has proven in the shop (#18–#20); signing in with the core's link is not enough. Never to a deleted account (`privacy.closed`).
@@ -731,10 +741,13 @@ The tiers are set in the code (`DEFAULT_TIERS` in `edgefolio/settings.py`):
 |---|---|
 | Download link | 7 days, 10 downloads |
 | Buyer cookie | 30 days |
-| Free strategies per email | 10 a day |
+| Free strategies per email | 10 a day from the same requester (account or IP network); 20 a day from everyone |
 | Free requests per IP address | 20 an hour |
+| Invalid discount codes per IP address | 20 an hour; then every code gets `429 errTooMany` until the window passes |
 | Proof emails per IP address | 10 every 10 minutes |
-| Proofs per account | 5 waiting at a time; 1 per address every 60 seconds; each link lasts 24 hours |
+| Proof emails per address | 5 every 24 hours, from any account (the answer doesn't change) |
+| Proofs per account | 5 waiting at a time; 1 per address every 60 seconds; each link lasts 24 hours; a proof lasts 365 days |
+| Kept data | unconfirmed news opt-ins 30 days; free claims 90 days after their link expires (`purge`) |
 | Request sizes | up to 500 items, 50 bundles, 50 pack ids; ids up to 200 characters, the code up to 64, `q` up to 100; `size` up to 100; up to 100 tokens in `download/all` |
 
 ## Tables

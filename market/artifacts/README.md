@@ -1,23 +1,24 @@
 # artifacts/ · Edgefolio
 
-Las rondas de diseño de lo que vende la tienda. Con Artifacts, cada una irá aquí, en `<fecha>/`, con su
-`CHANGES.md`; el encargo de la próxima, en [BRIEF.md](BRIEF.md). No manda nunca: cuenta de dónde salió cada cosa.
+The design rounds of what the shop sells. With Artifacts, each one will go here, in `<date>/`, with its
+`CHANGES.md`; the brief for the next one, in [BRIEF.md](BRIEF.md). It never rules: it tells where each thing came
+from.
 
-## Las rondas de la tienda, que se quedan en `docs/`
+## The shop's rounds, which stay in `docs/`
 
-Las de antes son de Claude Design (2026-10-06) y **no se mueven aquí** (MARKET.md §7 del núcleo pedía
-moverlas; decidido con la coordinadora del ciclo 0.36 el 2026-11-25): `docs/design/` es la base de la mezcla a
-tres con la que entra cada exportación nueva (`tools/design_update.py`, que comprueba
-`tests/test_design_update.py`), y el zip de `docs/handoff/2026-10-06/` lo lee `tests/test_site.py` (ninguna
-vista previa de pago entera). Tampoco se sacan del zip: duplicarlas en git no aporta nada. Están aquí:
+The earlier ones are from Claude Design (2026-10-06) and **are not moved here** (the core's MARKET.md §7 asked to
+move them; decided with the 0.36 cycle coordinator on 2026-11-25): `docs/design/` is the base of the three-way
+merge through which each new export enters (`tools/design_update.py`, checked by `tests/test_design_update.py`),
+and `tests/test_site.py` reads the zip of `docs/handoff/2026-10-06/` (no full paid preview). They are not taken
+out of the zip either: duplicating them in git adds nothing. They are here:
 
-| Ronda | Qué | Dónde |
+| Round | What | Where |
 |---|---|---|
-| Storefront v7 (2026-10-06) | la tienda que hay: Lite, Pro, la ficha, Gracias, Mis estrategias y los diálogos | [`docs/design/Storefront v7.dc.html`](../../docs/design/) (`python docs/design/serve.py` la abre), con sus notas en `docs/design/` y `docs/design/handoff/` |
-| Storefront v2 a v6 y «Storefront Redesign» | las rondas de antes | dentro del zip [`docs/handoff/2026-10-06/edgefolio-design-2026-10-06.zip`](../../docs/handoff/2026-10-06/), en `versions/` |
-| «Improvements Lab» | las 10 ideas que se probaron antes de pasar a la tienda | en el mismo zip, `versions/Improvements Lab.dc.html`; su estado, en [../IDEAS.md](../IDEAS.md) |
-| «Tree Styles» | los estilos de «Cómo decide» | en el mismo zip, `versions/Tree Styles.dc.html` |
-| La tienda en un fichero | la maqueta v7 sin servidor | en el mismo zip, `offline/storefront-offline.html` |
+| Storefront v7 (2026-10-06) | the shop that exists: Lite, Pro, the strategy page, Thanks, Mis estrategias and the dialogs | [`docs/design/Storefront v7.dc.html`](../../docs/design/) (`python docs/design/serve.py` opens it), with its notes in `docs/design/` and `docs/design/handoff/` |
+| Storefront v2 to v6 and «Storefront Redesign» | the earlier rounds | inside the zip [`docs/handoff/2026-10-06/edgefolio-design-2026-10-06.zip`](../../docs/handoff/2026-10-06/), in `versions/` |
+| «Improvements Lab» | the 10 ideas tried before moving them into the shop | in the same zip, `versions/Improvements Lab.dc.html`; their status, in [../IDEAS.md](../IDEAS.md) |
+| «Tree Styles» | the styles of «Cómo decide» | in the same zip, `versions/Tree Styles.dc.html` |
+| The shop in one file | the v7 mock-up without a server | in the same zip, `offline/storefront-offline.html` |
 
-Lo que la tienda hace distinto del diseño, a propósito, y lo que se decidió de cada ronda: en
+What the shop does differently from the design, on purpose, and what was decided in each round: in
 [`docs/handoff/2026-10-06/CAMBIOS.md`](../../docs/handoff/2026-10-06/CAMBIOS.md).

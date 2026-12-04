@@ -1,36 +1,36 @@
-# Páginas · Edgefolio
+# Pages · Edgefolio
 
-La tienda es su propia web comercial: no hay portada (`templates/landing.html`) ni otras páginas de venta. Quien
-llega a `/` entra en Lite, y lo que vende está repartido por la tienda. Aquí, sección a sección, sólo lo que
-vende (lo demás, en `docs/PANTALLAS.md`); sus textos, con su clave, en [MESSAGES.md](../MESSAGES.md). Todo
-está en `templates/edgefolio/shop.html` y sus vistas (`static/js/views/`), sobre `zt/base.html` del núcleo.
+The shop is its own commercial website: there is no landing page (`templates/landing.html`) or other sales pages.
+Whoever arrives at `/` enters Lite, and what sells is spread across the shop. Here, section by section, only what
+sells (the rest, in `docs/PANTALLAS.md`); its texts, with their key, in [MESSAGES.md](../MESSAGES.md). All of it is
+in `templates/edgefolio/shop.html` and its views (`static/js/views/`), on the core's `zt/base.html`.
 
 ![Lite: la cinta, la cabecera con la búsqueda, las pestañas, el aviso de sobreajuste, los packs y las tarjetas](../../docs/img/edgefolio_lite.png)
 
-La captura es de `tools/screenshots.py` (en `docs/img/`, la del README); la venta aún no tiene las suyas en
-`web/img/`.
+The screenshot is from `tools/screenshots.py` (in `docs/img/`, the README's); the sales side has none of its own in
+`web/img/` yet.
 
-1. **La barra** (del núcleo): la palabra Edgefolio y «Estrategias de TradingView»; los chips de la tienda (Lite |
-   Pro, Mis estrategias, ? Ver tutorial, Conectar TradingView, la moneda), el idioma y «Entrar».
-2. **La cinta de tickers**, con la curva de cada uno.
-3. **La cabecera de Lite**: «Estrategias para TradingView», «Elige un mercado, mira la curva y descarga el Pine
-   Script.» y el buscador.
-4. **Las pestañas**: Destacadas, Tasa de acierto, Acciones, Cripto, Novedades y Gratis.
-5. **El aviso de sobreajuste**: el riesgo, entre cuántas probadas se eligieron y que sus cifras salen de datos que
-   los modelos no vieron.
-6. **Los packs**: los lotes con «Ahorra un N %» y «Arma tu pack».
-7. **Las tarjetas**: la curva, la nota, la tasa de acierto, las operaciones y el precio (o «Gratis»), con
-   Comparar y Favorita; «Ya es tuya» en lo que ya es de la cuenta.
-8. **El recorrido de bienvenida** (la primera visita, y con «? Ver tutorial»): Elige un mercado, Lee la curva,
-   Compra y cárgala en TradingView.
-9. **El carrito y la fila de confianza** bajo «Pagar»: PayPal, los enlaces y el recibo
+1. **The bar** (the core's): the word Edgefolio and «Estrategias de TradingView»; the shop's chips (Lite | Pro,
+   Mis estrategias, ? Ver tutorial, Conectar TradingView, the currency), the language and «Entrar».
+2. **The ticker strip**, with each ticker's curve.
+3. **The Lite header**: «Estrategias para TradingView», «Elige un mercado, mira la curva y descarga el Pine
+   Script.» and the search box.
+4. **The tabs**: Destacadas, Tasa de acierto, Acciones, Cripto, Novedades and Gratis.
+5. **The overfitting notice**: the risk, how many tested it was chosen from and that its figures come from data the
+   models did not see.
+6. **The packs**: the bundles with «Ahorra un N %» and «Arma tu pack».
+7. **The cards**: the curve, the grade, the hit rate, the trades and the price (or «Gratis»), with Compare and
+   Favourite; «Ya es tuya» on what is already the account's.
+8. **The welcome tour** (the first visit, and with «? Ver tutorial»): Elige un mercado, Lee la curva, Compra y
+   cárgala en TradingView.
+9. **The cart and the trust row** under «Pagar»: PayPal, the links and the receipt
    («Recibo por correo»; [MESSAGES.md](../MESSAGES.md)).
-10. **Gracias** (después de pagar): las descargas y el tutorial de instalación en cinco pasos.
-11. **El pie** (de la carcasa): lo legal y Contacto.
+10. **Thanks** (after paying): the downloads and the install tutorial in five steps.
+11. **The footer** (the shell's): legal and Contacto.
 
-**El SEO**: lo pone el núcleo con la ficha (`name` y `description` de `tool.json`) y el título de la pestaña
-(«Edgefolio · Estrategias de TradingView»; en la ficha, la estrategia). Sin `web/SEO.md` todavía.
+**SEO**: the core puts it with the tool sheet (`name` and `description` of `tool.json`) and the tab title
+(«Edgefolio · Estrategias de TradingView»; on the strategy page, the strategy). No `web/SEO.md` yet.
 
-**Los vídeos:** cuando la guía de usuario esté en YouTube ([videos/VIDEOS.md](../videos/VIDEOS.md)), su enlace
-iría dentro de la tienda, como un enlace o una miniatura que lleva a YouTube (la CSP del núcleo no deja cargar el
-reproductor): dónde, en [IDEAS.md](../IDEAS.md).
+**Videos:** once the user guide is on YouTube ([videos/VIDEOS.md](../videos/VIDEOS.md)), its link would go inside
+the shop, as a link or a thumbnail leading to YouTube (the core's CSP does not allow loading the player): where,
+in [IDEAS.md](../IDEAS.md).

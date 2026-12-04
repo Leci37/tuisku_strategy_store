@@ -1,864 +1,834 @@
-# Edgefolio · Flujo de usuario (la tienda en `_ztool_dev`)
+# Edgefolio · User flow (the shop on `_ztool_dev`)
 
-- **Qué es:** cómo funciona hoy la tienda, paso a paso. Leído del código de `_ztool_dev` el 12 oct 2026, recorrido en un navegador (1366 px y 390 px) y corregido el 25 y el 26 oct 2026, con los arreglos de ese recorrido y las decisiones del dueño del 26 oct 2026.
-- **Documentos hermanos,** con la misma numeración de pantallas (1–9):
-  - `docs/PANTALLAS.md`: qué contiene cada pantalla;
-  - `docs/API_ENDPOINTS.md`: qué manda y qué recibe cada pantalla.
-  - Lo de quien administra (el panel del núcleo), en `docs/FLUJO_ADMINISTRADOR.md` (2026-11-25).
-- **Llamadas al servidor:** cada paso dice cuál hace. El número (API #7) es el de `docs/API_ENDPOINTS_referencia.md` y `docs/API_ENDPOINTS.md`.
-- **Repositorio:** `Leci37/tuisku_strategy_store` (antes `tuisku_Web_selling`), rama `_ztool_dev`, núcleo zlecitool-core 0.31.2.
-- **Catálogo:** el de 2026-10, 94 estrategias (84 de pago y 10 gratis) de 36 tickers, todas publicadas el 13 oct 2026: 88 de 1Day y 6 de cripto de 1Hour. Las 49 horarias de acciones salieron el 26 oct 2026 (`catalogue/release.json` dice cuáles y por qué).
-- **Del núcleo, desde la 0.23:** entrar con un enlace por correo (0.26) y con una llave de acceso (0.31), el menú de la cuenta, el sitio de la barra de abajo medido por el núcleo (0.28) y «Mis datos» (0.30).
-- **Sustituye** al `docs/FLUJO_USUARIO.md` del repositorio, que era el flujo del diseño (exportación del 6 oct; ahora en `docs/design/FLUJO_USUARIO.md`).
-- **Diferencias con el diseño:** cada pantalla las apunta en «Distinto del diseño». Vienen de `docs/handoff/2026-10-06/CAMBIOS.md` o del código.
-- **Decisiones del dueño:** las del 26 oct 2026 ya están hechas, y cada pantalla cuenta lo suyo. Lo que aún está por decidir lo dice cada pantalla, y la lista entera está en «Las preguntas abiertas» de `CAMBIOS.md`.
-- **Textos:** entre comillas, los de la página en español. Los que solo tiene la tienda, a veces por su clave de `i18n/ui.json`.
+- **What it is:** how the shop works today, step by step. Read from the `_ztool_dev` code on 12 Oct 2026, walked in a browser (1366 px and 390 px) and corrected on 25 and 26 Oct 2026 with that walk's fixes and the owner's decisions of 26 Oct 2026; checked against the code and translated to English on 2026-12-04.
+- **Sibling documents,** with the same screen numbering (1–9):
+  - `docs/PANTALLAS.md`: what each screen contains;
+  - `docs/API_ENDPOINTS.md`: what each screen sends and receives;
+  - the admin's side (the core's panel): `docs/FLUJO_ADMINISTRADOR.md` (2026-11-25).
+- **Server calls:** each step names its call. The number (API #7) is the one in `docs/API_ENDPOINTS_referencia.md` and `docs/API_ENDPOINTS.md`.
+- **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.35.0.
+- **Catalogue:** the 2026-10 one, 94 strategies (84 paid, 10 free) on 36 tickers, all published on 13 Oct 2026: 88 on 1Day and 6 crypto on 1Hour. The 49 intraday stock strategies left on 26 Oct 2026 (`catalogue/release.json` says which and why).
+- **From the core, since 0.23:** sign-in with an email link (0.26) and with a passkey (0.31), the account menu, the bottom bar's room measured by the core (0.28) and «Mis datos» (0.30).
+- **Replaces** the repository's former `docs/FLUJO_USUARIO.md`, the design's flow (export of 6 Oct; now `docs/design/FLUJO_USUARIO.md`).
+- **Differences from the design:** each screen lists them under "Differs from the design". They come from `docs/handoff/2026-10-06/CAMBIOS.md` or from the code.
+- **Owner's decisions:** those of 26 Oct 2026 are done, and each screen tells its own. What is still open is said per screen; the full list is in «Las preguntas abiertas» of `CAMBIOS.md`.
+- **Texts:** quoted texts are the page's, in Spanish. Shop-only texts sometimes come with their `i18n/ui.json` key.
 
-**Etiquetas:**
-- **[Servidor]:** lo decide el servidor.
-- **[Navegador]:** lo guarda este navegador (localStorage).
-- **📱:** diferencia en el móvil (390 px) frente al escritorio (1366 px).
+**Tags:**
+- **[Server]:** the server decides.
+- **[Browser]:** kept in this browser (localStorage).
+- **📱:** differs on a phone (390 px) from the desktop (1366 px).
+- **Plural-aware:** a count takes the form its number asks for (see «Language» below).
 
 ---
 
-## Común a todas las pantallas
+## Common to all screens
 
-**Archivos:**
-- `templates/edgefolio/shop.html`: una sola plantilla para todas las direcciones, dentro de `zt/base.html` del núcleo.
-- `static/js/app.js`: el estado, las llamadas y las acciones.
-- `static/js/lib/vals*.js`: pasan el estado a los valores que leen las vistas.
-- `static/js/lib/modal.js`: el teclado de los diálogos.
-- `static/js/views/*.js`: las vistas, con el marcado del diseño.
+**Files:**
+- `templates/edgefolio/shop.html`: one template for every address, inside the core's `zt/base.html`.
+- `static/js/app.js`: state, calls and actions.
+- `static/js/lib/vals*.js`: turn the state into the values the views read.
+- `static/js/lib/modal.js`: the dialogs' keyboard.
+- `static/js/views/*.js`: the views, with the design's markup.
 
-![La barra superior sin sesión: la marca y el idioma del núcleo, los dos huecos de la tienda y «Entrar»](img/edgefolio_es_bar.png)
+![The top bar signed out: the core's brand and language, the shop's two slots and «Entrar»](img/edgefolio_es_bar.png)
 
-<sub>Sin sesión: «Edgefolio» y «Estrategias de TradingView» (núcleo), Lite | Pro y Mis estrategias, Ver tutorial, Conectar TradingView y EUR (tienda), el idioma y «Entrar» (núcleo). Debajo, la cinta.</sub>
+<sub>Signed out: «Edgefolio» and «Estrategias de TradingView» (core), Lite | Pro and Mis estrategias, Ver tutorial, Conectar TradingView and EUR (shop), the language and «Entrar» (core). Below, the ticker strip.</sub>
 
-**Barra superior.** Es del núcleo: «Edgefolio» y, al lado, el nombre de la herramienta («Estrategias de TradingView», en el idioma de la página), que llevan a `/` recargando la página; el menú de idioma («ES Español»), la cuenta y la raya. Sin sesión, la cuenta es «Entrar». Con sesión, la inicial y el correo; su menú: Mi cuenta, Créditos, Historial de créditos, Contacto y Salir (los créditos son del núcleo: la tienda cobra con PayPal). Lo de la tienda va en sus dos huecos:
-- al principio, **Lite | Pro** y **Mis estrategias**;
-- antes del idioma, **? Ver tutorial**, **TradingView** y la **moneda**.
+**Top bar.** The core's: «Edgefolio» and, next to it, the tool name («Estrategias de TradingView», in the page language), both linking to `/` with a reload; the language menu («ES Español»), the account and the stripe. Signed out, the account is «Entrar»; signed in, the initial and the email, with a menu: Mi cuenta, Créditos, Historial de créditos, Contacto and Salir (credits are the core's: the shop charges through PayPal). The shop fills two slots:
+- at the start, **Lite | Pro** and **Mis estrategias**;
+- before the language, **? Ver tutorial**, **TradingView** and the **currency**.
 
-| Elemento | Clic → resultado |
+| Element | Click → result |
 |---|---|
-| **Lite \| Pro** | Cambia de modo [Navegador `tuisku-sf-mode`] y va a la tienda desde cualquier página. Es un grupo de radio: las flechas también cambian de modo |
-| **Mis estrategias** | Con sesión, pantalla 8, sin recargar. Sin sesión, va a `/mine` y el núcleo manda a `/login?next=/mine` (pantalla 8, «Entrar»). Después vuelve a `/mine` |
-| **? Ver tutorial** | El recorrido de bienvenida, desde el paso 1 (pantalla 1), encima de la página en la que se está (también la ficha, Gracias o Mis estrategias), como en el diseño. El paso 1 dice lo de Lite o lo de Pro, según el modo |
-| **TradingView** | Apagado dice «Conectar TradingView». Al pulsarlo abre tradingview.com en otra pestaña y pasa a «TradingView ● Conectado» (título «Desconectar»); se recuerda [Navegador `edgefolio-tv`]. Al apagarlo no abre nada. No conecta nada: TradingView no tiene una API para eso |
-| **Moneda** | Alterna entre la moneda del idioma y USD: EUR en es, pt, fr y de; INR en hi; CNY en zh; SAR en ar. En la moneda del idioma los precios van redondeados y con «≈» («≈ 67 €»), y el carrito dice lo que se paga en USD («Pagas 73,00 US$ con PayPal»). Usa los cambios de API #5. En inglés (su moneda es USD), o si API #5 no llega, se queda en USD, desactivado (`aria-disabled`): el clic no hace nada. No se guarda: al recargar, otra vez la del idioma |
-| **Idioma** (núcleo) | Ocho idiomas, cada uno con su código («ES Español»). La primera vez, el del navegador; si no es uno de los ocho, español. Cambia la página al momento, sin recargar (evento `zt:language`): textos, barra, pie y título de la pestaña, y la explicación de cada indicador, que la página vuelve a pedir en el idioma nuevo (API #2 y #3 con `ind_lang=`) sin moverse de donde está. El árabe va de derecha a izquierda, con cifras latinas. Cada recuento lleva la forma que pide su número (en árabe, 2 el dual, de 3 a 10 el plural, «9 صفقات», y de 11 a 99 el singular, «36 صفقة»): la nota y las operaciones de cada tarjeta, el aviso de sobreajuste, el recuento de Pro, sus desplegables y las barras de sus histogramas, las estrategias de cada pack, los días y las descargas de un enlace (la fila de confianza, el «Hecho» de la gratis, Gracias y los correos del recibo y de la gratis) y los días que le quedan en Mis estrategias, lo que falta en «Arma tu pack», las estrategias de un pack (`errPackSize`) y las de un pack en las alertas por correo y, en Cómo decide, los árboles del bosque, las reglas, los resultados y las ramas de pago. Se recuerda en la cookie `zt_lang` y, con sesión, en la cuenta, que manda. Esc lo cierra el núcleo, no la tienda |
-| **Entrar** (núcleo) | Va a `/login` y, después, a la dirección con la que se llegó a la página, no a la de ahora: si se ha ido a otra ficha sin recargar, vuelve a la primera. Lo mismo el `from=` de Contacto. Pedido al núcleo en `CAMBIOS.md` («Para el núcleo» 9) |
+| **Lite \| Pro** | Switches mode [Browser `tuisku-sf-mode`] and goes to the shop from any page. A radio group: the arrow keys switch too |
+| **Mis estrategias** | Signed in: screen 8, without reload. Signed out: goes to `/mine`, the core sends to `/login?next=/mine` (screen 8, «Sign-in») and then back to `/mine` |
+| **? Ver tutorial** | The welcome tour from step 1 (screen 1), over whatever page is open (also the strategy page, Thanks or Mis estrategias), as in the design. Step 1 tells Lite's or Pro's text, by mode |
+| **TradingView** | Off, it reads «Conectar TradingView». Clicking opens tradingview.com in a new tab and turns into «TradingView ● Conectado» (title «Desconectar»), remembered [Browser `edgefolio-tv`]. Turning it off opens nothing. It connects nothing: TradingView has no API for it |
+| **Currency** | Toggles between the language's currency (EUR for es, pt, fr, de; INR hi; CNY zh; SAR ar) and USD. Local prices are rounded, with «≈» («≈ 67 €»), and the cart says the USD paid («Pagas 73,00 US$ con PayPal»). Needs the day's dated rates from API #5 (the ECB's, from the `fx_update` task): in English (USD), with only the repository's undated example rates (`catalogue/fx.json`; since 2026-11-15) or without API #5, it stays on USD, disabled (`aria-disabled`). Not saved: a reload resets it |
+| **Language** (core) | Eight, each with its code («ES Español»); first the browser's, else Spanish. Switches at once, without reload (`zt:language`): texts, bar, footer, tab title and each indicator's explanation, fetched again in the new language (API #2 and #3 with `ind_lang=`) without moving. Arabic runs right to left, with Latin digits. Every count is plural-aware (in Arabic, 2 takes the dual, 3–10 the plural, «9 صفقات», 11–99 the singular, «36 صفقة»): each card's grade and trades, the overfitting notice, Pro's count, dropdowns and histogram bars, bundles' strategies, a link's days and downloads (trust row, the free dialog's «Hecho», Thanks, receipt and free emails), Mis estrategias' days left, what «Arma tu pack» still needs, `errPackSize`, the alert emails, and Cómo decide's trees, rules, results and paid branches. Kept in the `zt_lang` cookie and, signed in, on the account, which wins. Esc closes it (the core does) |
+| **Entrar** (core) | Goes to `/login` and then back to the address the page was loaded with, not the current one (after moving to another strategy page without reload, back to the first). Same for Contacto's `from=`. Asked of the core in `CAMBIOS.md` («Para el núcleo» 9) |
 
-- **Página:** 1320 px de ancho, con bandas a todo el ancho bajo la barra.
-- **Pie (núcleo):** Privacidad, Cookies, Condiciones de uso, Aviso legal y Contacto (el formulario del núcleo, `/contacto`). A la derecha, «Edgefolio» y debajo «Estrategias de TradingView»; el título de «Edgefolio» dice la versión del núcleo.
-- **Sin anuncios ni aviso de cookies** (`tool.json`: `"ads": false`).
-- **Título de la pestaña:** «Edgefolio · Estrategias de TradingView»; en la ficha, la estrategia (pantalla 3).
-- **Precios** [Servidor]:
-  - PayPal, en USD, sin créditos (`tool.json` no tiene `"prices"`).
-  - Cada precio, descuento y total lo calcula el servidor (API #7).
-  - Ningún código de descuento llega a la página.
+- **Page:** 1320 px wide, with full-width bands under the bar.
+- **Footer (core):** Privacidad, Cookies, Condiciones de uso, Aviso legal and Contacto (the core's form, `/contacto`). On the right, «Edgefolio» with «Estrategias de TradingView» below; the title of «Edgefolio» shows the core version.
+- **No ads, no cookie banner** (`tool.json`: `"ads": false`).
+- **Tab title:** «Edgefolio · Estrategias de TradingView»; on a strategy page, the strategy (screen 3).
+- **Prices** [Server]: PayPal, in USD, no credits (`tool.json` has no `"prices"`). Every price, discount and total is the server's (API #7); no discount code ever reaches the page.
 
-**Direcciones:**
+**Addresses:**
 
-| Pantalla | Dirección | Qué hace el servidor |
+| Screen | Address | What the server does |
 |---|---|---|
-| Tienda | `/` | — |
-| Ficha | `/s/<id>` | Un id que no existe → 302 a `/`, sin aviso. Un alias o una clave → 301 a `/s/<id>` |
-| Cómo decide | `/s/<id>/tree` | Igual que la ficha |
-| Gracias | `/thanks?token=<pedido>` | — (la página cobra el pedido, API #9). Sin `token`, vuelve a la tienda. Con un pedido que no existe, la tienda y el aviso `errUnknownOrder` («No encontramos ese pedido.») |
-| Mis estrategias | `/mine` | Pide sesión |
+| Shop | `/` | — |
+| Strategy page | `/s/<id>` | An unknown id → 302 to `/`, no notice. An alias or a key → 301 to `/s/<id>` |
+| Cómo decide | `/s/<id>/tree` | Same as the strategy page |
+| Thanks | `/thanks?token=<order>` | — (the page captures the order, API #9). Without `token`, back to the shop. An unknown order: the shop and the notice `errUnknownOrder` («No encontramos ese pedido.») |
+| Mis estrategias | `/mine` | Needs a session |
 
-- Atrás, Adelante y recargar mantienen la página.
-- Con una barra al final (`/s/<id>/`, `/mine/`, `/thanks/`), y en cualquier otra dirección, sale la página «Esta página no existe.» del núcleo.
-- Los enlaces antiguos `#s=<id>` siguen abriendo la ficha, y `#s=<id>/tree`, Cómo decide. La dirección se queda con el `#s=`; con un alias pasa a `/s/<id>`. Con un id que no existe, la tienda y el aviso `errUnknownStrategy` («No encontramos esa estrategia.»).
+- Back, Forward and reload keep the page.
+- With a trailing slash (`/s/<id>/`, `/mine/`, `/thanks/`), and at any other address, the core's «Esta página no existe.» page.
+- Old `#s=<id>` links still open the strategy page, and `#s=<id>/tree` Cómo decide. The address keeps the `#s=`; an alias turns into `/s/<id>`. An unknown or malformed id (a cut link): the shop and the notice `errUnknownStrategy` («No encontramos esa estrategia.»).
 
-**Al llegar:**
-1. Llegan los textos del núcleo (`zt.i18nReady`). **Hasta que llegan, no se pinta nada de la tienda.**
-2. A la vez se llaman API #1 (configuración), #4 (packs), #5 (cambios) y #2 (la cinta, en cualquier pantalla); en la tienda, también #2 de su lista. Si la página llegó con sesión, también #14. Después, API #3 de cada estrategia que la página nombra y aún no tiene: las de los packs, el carrito, el pack propio, Comparar y las favoritas (en una visita nueva, hoy, hasta 9: las de los tres packs que no llegaron ya con la cinta). Las llamadas al catálogo (#2 y #3) llevan el idioma de la página (`ind_lang=`).
-3. Con sesión, las favoritas guardadas en el navegador pasan a la cuenta (API #21, una llamada por favorita). Una que ya no está en el catálogo (404) se borra del navegador, sin aviso. Si el servidor rechaza otra, se queda en el navegador para la próxima vez y sale un aviso. Después, en cualquier pantalla, se piden Mis estrategias y las favoritas de la cuenta (API #15), que sustituyen a las de este navegador; si falla, sale un aviso, y sin sesión (401) va a `/login`. Con ellas, lo que ya es de la cuenta dice «Ya es tuya» (pantallas 1–3). Después de un cobro, de una gratis pedida con la sesión abierta o de un correo demostrado, la tienda y la ficha las piden otra vez, en silencio, sin recargar.
-4. La dirección decide la pantalla. Estos parámetros valen una vez y se borran de la barra de direcciones al llegar, salvo el último:
-   - `?checkout=cancel`: se vuelve de PayPal sin pagar, y el carrito sigue igual.
-   - `?link=<clave>`: un enlace de descarga que ya no vale. Sale un aviso con el motivo.
-   - `?news=confirmed` / `?news=expired`: sale el aviso de las novedades.
-   - `/mine?proof=<token>`: lleva a la pantalla 8, a demostrar un correo. Este no se borra al llegar: se queda en la barra hasta que se confirma el correo, o hasta que la página ve que el enlace ya no vale (recargar vuelve a preguntar, sin gastarlo).
-5. Una estrategia guardada que ya no está en el catálogo (API #3 contesta 404) sale, sin aviso, del carrito, del pack propio, de Comparar y de las favoritas de este navegador. Si era la de la dirección, la tienda y el aviso `errUnknownStrategy`.
+**On arrival:**
+1. The core's texts arrive (`zt.i18nReady`). **Until then nothing of the shop is drawn.**
+2. Meanwhile API #1 (config), #4 (bundles), #5 (FX rates) and #2 (the ticker strip, on every screen) go out; in the shop, also #2 for its list; if the page came with a session, also #14. Then API #3 for each strategy the page names and doesn't have yet: those in bundles, the cart, the pack, Compare and favourites (on a fresh visit, today up to 9: the strategies of the three bundles that didn't come with the strip). Catalogue calls (#2, #3) carry the page language (`ind_lang=`).
+3. Signed in, the browser's favourites move to the account (API #21, one call each): one gone from the catalogue (404) is dropped silently; one the server refuses stays in the browser for next time, with a notice. Then, on any screen, Mis estrategias and the account's favourites are fetched (API #15), replacing the browser's; on failure a notice (on 401, to `/login`). With them, what the account owns says «Ya es tuya» (screens 1–3). After a capture, a signed-in free claim or a proven email, the shop and the strategy page fetch it again, quietly.
+4. The address picks the screen. These parameters work once and are removed from the address bar on arrival, except the last:
+   - `?checkout=cancel`: back from PayPal without paying; the cart is unchanged.
+   - `?link=<key>`: a download link that no longer works; a notice says why.
+   - `?news=confirmed` / `?news=expired` / `?news=unsubscribed`: the newsletter notice («Suscripción confirmada», «Ese enlace de confirmación ha caducado», «Baja hecha»).
+   - `/mine?proof=<token>`: screen 8, to prove an email. It stays in the address bar until the email is confirmed or the page sees the link no longer works (a reload asks again, without spending it).
+5. A saved strategy no longer in the catalogue (API #3 answers 404) leaves the cart, the pack, Compare and this browser's favourites silently. If it was the address's, the shop and `errUnknownStrategy`.
 
-**Avisos** (los de la tienda; el diseño no tiene avisos):
-- Cada rechazo del servidor sale como un aviso flotante, «No se pudo hacer» y su texto traducido. Se queda hasta pulsar su ×: no se va solo y Esc no lo cierra. Hay uno cada vez: uno nuevo sustituye al anterior.
-- Los de las novedades («Suscripción confirmada», «Ese enlace de confirmación ha caducado»), el de un correo ya demostrado («Ya está confirmado», pantalla 8) y el de un carrito que llevaba algo que ya es de la cuenta («Carrito actualizado», pantalla 5) van en el mismo sitio, con su propio título e icono, y esperan a que se cierre un rechazo.
-- Su × se llama «Cerrar» (`dialogClose`, del núcleo), para un lector de pantalla.
-- En Lite van encima del carrito flotante y de la píldora Comparar; la página mide su alto.
-- Con un diálogo abierto, van arriba, y el diálogo les deja su sitio (baja o se acorta): un aviso nunca tapa un diálogo. Al cerrarlo, vuelven a su sitio.
+**Notices** (the shop's; the design has none):
+- Every server refusal is a floating notice: «No se pudo hacer» plus its translated text. Only its × closes it (not Esc, not a timer); a new one replaces it.
+- The newsletter ones (step 4), «Ya está confirmado» (screen 8) and «Carrito actualizado» (screen 5) use the same place with their own title and icon, after any refusal is closed.
+- Their × is named «Cerrar» (`dialogClose`, the core's) for screen readers.
+- In Lite they sit above the floating cart and the Compare pill (the page measures their height). With a dialog open they go to the top and the dialog moves down or shrinks: a notice never covers a dialog.
 
-**Estados al llegar:**
-- **Cargando:** se ven la barra y el pie del núcleo, sin los chips de la tienda (Lite | Pro, Mis estrategias, Ver tutorial, TradingView y la moneda). El contenido queda en blanco hasta que llegan los textos; las llamadas de la tienda ya han salido.
+**States on arrival:**
+- **Loading:** the core's bar and footer, without the shop's chips (Lite | Pro, Mis estrategias, Ver tutorial, TradingView, currency). The content stays blank until the texts arrive; the shop's calls have already gone out.
 - **Error:**
-  - si los textos no llegan, sale `errShopNetwork` («No hay conexión con la tienda. Comprueba tu internet e inténtalo de nuevo.»), escrito por el servidor en la plantilla; el resto del contenido se queda en blanco;
-  - si falla otra llamada del arranque, la página se pinta con un aviso: `errLater` (el servidor falla), `errShopNetwork` (sin red, o con una respuesta cortada a medias) o `errTooMany` (429);
-  - sin API #5, todo en USD y sin aviso.
-- **Sin JavaScript:** la barra y el pie del núcleo, sin los chips, y el texto `noScript` («Edgefolio necesita JavaScript para enseñar las estrategias.»).
-- **Hecho:** la pantalla de la dirección.
+  - if the texts don't arrive, `errShopNetwork` («No hay conexión con la tienda. Comprueba tu internet e inténtalo de nuevo.»), written by the server into the template; the rest stays blank;
+  - if another start-up call fails, the page draws with a notice: `errLater` (server failure), `errShopNetwork` (no network, or a response cut halfway) or `errTooMany` (429);
+  - without API #5 (or with only the example rates), everything in USD, no notice.
+- **No JavaScript:** the core's bar and footer, without the chips, and the `noScript` text («Edgefolio necesita JavaScript para enseñar las estrategias.»).
+- **Done:** the address's screen.
 
-**Distinto del diseño:**
-- Direcciones de verdad, en lugar de `#s=`.
-- La barra, el idioma, la cuenta y el pie son del núcleo:
-  - con sesión en el escritorio, la barra enseña el correo entero de la cuenta y solo cabe en una fila con un correo corto: hasta unos 136 px en español (unos 23 caracteres; «cuenta@example.com» cabe) y unos 145 px en inglés. Con uno más largo baja a dos filas (88 px en lugar de 59) a 1366, 1440 y 1600 px, y «Lite | Pro» pasa a la segunda. Está pedido al núcleo en `CAMBIOS.md` («Para el núcleo» 6);
-  - el idioma lleva su código («ES Español»), no una bandera.
-- 📱 Igual que en el diseño, a 390 px la barra ocupa cuatro filas (165 px; cinco en portugués) y se queda fija arriba al bajar. Con sesión también son cuatro: de la cuenta solo se ve la inicial.
-- El chip de TradingView empieza apagado; la maqueta lo enseña encendido, como ejemplo.
-- El chip de la moneda no cambia nada en inglés ni sin cambios; en el diseño cambia siempre.
-- En árabe, los importes en USD se leen «US$ 172.25» y el chip del descuento de Lite, «−15%»; el diseño los pinta «$US 172.25» y «35%−».
-- Los avisos flotantes son de la tienda.
+**Differs from the design:**
+- Real addresses instead of `#s=`.
+- The bar, language, account and footer are the core's:
+  - signed in on the desktop, the bar shows the full email and fits one row only up to about 136 px of it in Spanish (about 23 characters; «cuenta@example.com» fits) and 145 px in English. A longer one wraps to two rows (88 px instead of 59) at 1366, 1440 and 1600 px, with «Lite | Pro» on the second. Asked of the core in `CAMBIOS.md` («Para el núcleo» 6);
+  - the language shows its code («ES Español»), not a flag.
+- 📱 As in the design, at 390 px the bar takes four rows (165 px; five in Portuguese), fixed at the top; signed in, still four (only the initial shows).
+- The TradingView chip starts off (the mock-up shows it on, as an example); the currency chip changes nothing in English or without the day's rates (in the design it always does).
+- In Arabic, USD amounts read «US$ 172.25» and Lite's discount chip «−15%»; the design draws «$US 172.25» and «35%−».
+- The floating notices.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_arabic.png" alt="La tienda en árabe, de derecha a izquierda"></td>
-<td width="50%"><img src="img/edgefolio_spanish.png" alt="La ficha de una estrategia en español, con los precios en euros"></td>
+<td width="50%"><img src="img/edgefolio_arabic.png" alt="The shop in Arabic, right to left"></td>
+<td width="50%"><img src="img/edgefolio_spanish.png" alt="A strategy page in Spanish, with prices in euros"></td>
 </tr>
 <tr>
-<td><sub>En árabe, de derecha a izquierda, con los precios en moneda local.</sub></td>
-<td><sub>En español, con los precios en euros. El idioma lo cambia el menú del núcleo, al momento.</sub></td>
+<td><sub>In Arabic, right to left, with prices in the local currency.</sub></td>
+<td><sub>In Spanish, with prices in euros. The core's menu switches the language at once.</sub></td>
 </tr>
 </table>
 
 ---
 
-## 1 · Lite (por defecto)
+## 1 · Lite (default)
 
-**Archivos:** `static/js/views/lite.js`, `views/dialogs.js` (el recorrido y el selector del pack), `lib/vals_shop.js`, `lib/vals_cart.js`, `lib/vals.js` (cada tarjeta) y `lib/vals_pages.js` (el recorrido).
+**Files:** `static/js/views/lite.js`, `views/dialogs.js` (the tour and the pack picker), `lib/vals_shop.js`, `lib/vals_cart.js`, `lib/vals.js` (each card) and `lib/vals_pages.js` (the tour).
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_es_lite.png" alt="Lite con el carrito vacío: la cinta, el buscador, las pestañas, el aviso de sobreajuste, los packs y las primeras tarjetas"></td>
-<td width="50%"><img src="img/edgefolio_lite.png" alt="Lite con tres estrategias y un código en el carrito flotante"></td>
+<td width="50%"><img src="img/edgefolio_es_lite.png" alt="Lite with an empty cart: the ticker strip, the search, the tabs, the overfitting notice, the bundles and the first cards"></td>
+<td width="50%"><img src="img/edgefolio_lite.png" alt="Lite with three strategies and a code in the floating cart"></td>
 </tr>
 <tr>
-<td><sub>Al llegar, con el carrito vacío: la cinta, el titular con el buscador, las pestañas con «Novedades · 94», el aviso con «Estas 94 estrategias se eligieron entre 1531 probadas…», los packs «Top 5 por beneficio», «Inicio en cripto» y «Pareja Amazon», «Arma tu pack» y las primeras tarjetas.</sub></td>
-<td><sub>Lite con tres estrategias en el carrito y el código «demo20»: −35 % (15 % del tramo y 20 % del código).</sub></td>
+<td><sub>On arrival, empty cart: the strip, the headline with the search, the tabs with «Novedades · 94» (October 2026: the tab is hidden since 13 Nov, see «The list»), the notice «Estas 94 estrategias se eligieron entre 1531 probadas…», the bundles «Top 5 por beneficio», «Inicio en cripto» and «Pareja Amazon», «Arma tu pack» and the first cards.</sub></td>
+<td><sub>Lite with three strategies in the cart and the code «demo20»: −35 % (15 % tier and 20 % code).</sub></td>
 </tr>
 </table>
 
-### Recorrido de bienvenida
+### Welcome tour
 
-![El recorrido de bienvenida, paso 1 de 3](img/edgefolio_tour.png)
+![The welcome tour, step 1 of 3](img/edgefolio_tour.png)
 
-<sub>El paso 1, con seis logos de tickers que vende el catálogo: MSFT, NVDA, AMZN, ADBE, BTC y SOL.</sub>
+<sub>Step 1, with six logos of tickers the catalogue sells: MSFT, NVDA, AMZN, ADBE, BTC and SOL.</sub>
 
-- Es el de la tienda, no el del núcleo, porque el del núcleo solo sale con sesión.
-- Sale en la tienda la primera vez que se carga `/` desde este navegador [Navegador `edgefolio-tour-v1`]. Si se entra por otra dirección (una ficha, `/mine`), no sale ni queda como visto. Pasar a la tienda sin recargar (Lite, Pro, «Volver a la tienda») tampoco lo abre: sale la próxima vez que se cargue `/`.
-- Tiene 3 pasos, cada uno con «Paso N de 3»:
-  1. «Elige un mercado», con el texto de Lite o el de Pro. El de Pro no lleva cifra: «Acota el catálogo con los filtros del panel: beneficio neto, precio, símbolo, temporalidad, indicadores y 16 más.»;
+- The shop's own, not the core's: the core's only shows with a session.
+- Shows in the shop the first time `/` loads in this browser [Browser `edgefolio-tour-v1`]. Entering by another address (a strategy page, `/mine`) neither shows it nor marks it seen; nor does moving to the shop without reload (Lite, Pro, «Volver a la tienda»): it shows the next time `/` loads.
+- 3 steps, each with «Paso N de 3»:
+  1. «Elige un mercado», with Lite's or Pro's text. Pro's has no figure: «Acota el catálogo con los filtros del panel: beneficio neto, precio, símbolo, temporalidad, indicadores y 16 más.»;
   2. «Lee la curva»;
-  3. «Compra y cárgala en TradingView», que acaba con lo que valen los enlaces de descarga: los días de `DOWNLOAD_DAYS` (API #1), con la forma que pide su número, como la fila de confianza («Los enlaces de descarga valen 7 días.»; decía 7, escrito en el texto, hasta el 2026-11-25).
-- **Controles:**
-  - **Continuar**, **Atrás** (desde el paso 2) y **Empezar** (paso 3);
-  - **×**, **Esc** o **Empezar** lo cierran y lo dejan como visto; un clic en el fondo oscuro no lo cierra;
-  - **→ / ←** cambian de paso (al revés en árabe), y se paran en el primero y en el último;
-  - un toque en la imagen avanza, y deslizar más de 40 px cambia de paso, con el dedo o con el ratón: también si empieza en la curva o en un logo, o si acaba fuera de la imagen;
-  - abierto, la página de detrás no se toca ni se desplaza, y el foco empieza en **Continuar** (en una pantalla táctil, en el propio recorrido). Si se abrió solo, al cerrarlo el foco va a la página (`<main>`); con «Ver tutorial», vuelve al chip.
+  3. «Compra y cárgala en TradingView», ending with how long download links last: `DOWNLOAD_DAYS` (API #1), plural-aware, like the trust row («Los enlaces de descarga valen 7 días.»; until 2026-11-25 the 7 was written into the text).
+- **Controls:**
+  - **Continuar**, **Atrás** (from step 2) and **Empezar** (step 3);
+  - **×**, **Esc** or **Empezar** close it and mark it seen; a click on the dark backdrop doesn't;
+  - **→ / ←** change step (reversed in Arabic), stopping at the first and last;
+  - a tap on the picture moves on, and a swipe of more than 40 px changes step, by finger or mouse: also when it starts on the curve or a logo, or ends outside the picture;
+  - focus and the page behind: see «Keyboard» (opened from «Ver tutorial», focus returns to the chip).
 
-### La lista
+### The list
 
-| Zona | Qué pasa | Llamada |
+| Zone | What happens | Call |
 |---|---|---|
-| **Cinta** | 12 estrategias de pago, en orden `hot`: el mejor % de cada ticker, por turnos (hoy empieza por SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 y CRWD 1SQU). No se pulsa. No se mueve sola: se desliza de lado | API #2 `paid=1&sort=hot&size=12` |
-| **Buscador** | Busca al escribir en el nombre, el ticker, el indicador y la clave. No distingue mayúsculas ni cuenta los espacios de los lados. Busca trozos de palabra: «eth» encuentra las 26 cripto, porque todas se llaman «… / TetherUS». Va dentro de la pestaña marcada, y cambiar de pestaña no borra lo escrito. Admite hasta 100 caracteres, lo que acepta el servidor | API #2 `q=…` (100 como mucho), 150 ms después de la última tecla |
-| **Pestañas** | En este orden: Destacadas (`hot`, también las gratis), Tasa de acierto (`win`, de más a menos acierto), Acciones, Cripto, **Novedades · N** (las publicadas en los últimos 30 días; N = `counts.new`, del catálogo entero) y Gratis. Salvo Tasa de acierto, todas en orden `hot`. Pulsar la pestaña marcada vuelve a pedir su primera página, con la búsqueda de ahora | API #2 `tab=…` |
-| **Lista** | 24 tarjetas. «Mostrando N de M», con el total del servidor | API #2 `size=24&page=1` |
-| **Ver más** | Añade las 24 siguientes. Solo sale mientras queda algo | API #2 `page=2…` |
-| **Aviso de sobreajuste** | Siempre visible. Cuando se sabe entre cuántas estrategias probadas se eligieron las del catálogo (`tried`), lo dice al final: «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`) | API #1: `strategies` y `tried` (de `catalogue/release.json`) |
+| **Ticker strip** | 12 paid strategies in `hot` order: each ticker's best %, in turns (today starting with SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU). Not clickable. It doesn't move by itself: it scrolls sideways | API #2 `paid=1&sort=hot&size=12` |
+| **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts | API #2 `q=…` (100 at most), 150 ms after the last key |
+| **Tabs** | In this order: Destacadas (`hot`, free ones included), Tasa de acierto (`win`, highest first), Acciones, Cripto, **Novedades · N** (published in the last `NEW_DAYS`, 30 days, counted by UTC day; N = `counts.new`, over the whole catalogue) and Gratis. All in `hot` order except Tasa de acierto. Novedades is hidden while N is 0, unless it is the selected tab: since the whole catalogue was published on 13 Oct 2026, from 13 Nov 2026 on (today). Clicking the selected tab fetches its first page again, with the current search | API #2 `tab=…` |
+| **List** | 24 cards. «Mostrando N de M», with the server's total | API #2 `size=24&page=1` |
+| **Ver más** | Adds the next 24. Only while more remain | API #2 `page=2…` |
+| **Overfitting notice** | Always visible. When it is known among how many tested strategies the catalogue's were chosen (`tried`), it ends with it: «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`) | API #1: `strategies` and `tried` (from `catalogue/release.json`) |
 
-Solo cuenta la respuesta más nueva: una búsqueda vieja que llega tarde no pisa la nueva.
+Only the newest response counts: an old search arriving late doesn't overwrite the new one.
 
-### Packs
+### Bundles and «Arma tu pack»
 
-- Los packs y el pack propio salen cuando llega API #4; hasta entonces, o si falla (un aviso), no hay sección «Packs».
-- **Packs del catálogo** (API #4, de `catalogue/bundles.json`). Hoy, tres:
-  - «Top 5 por beneficio»: SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 y CRWD 1SQU, las cinco primeras de la cinta; 249 US$ (sueltas, 365 US$: «Ahorra un 32 %»);
-  - «Inicio en cripto»: LTCUSDT 2BC0 y ADAUSDT 1C00; 119 US$ (sueltas, 142 US$: un 16 %);
-  - «Pareja Amazon»: AMZN 1S00 y AMZN 2MV0, de 1Day; 119 US$ (sueltas, 138 US$: un 14 %);
-  - cada uno muestra un icono por ticker, su nombre, «N estrategias · TICKERS», el «antes» tachado (sus estrategias sueltas), el precio y «Ahorra un N %»;
-  - para los iconos y los tickers, la página pide cada estrategia que aún no tiene (API #3);
-  - no sale un pack que perdió una estrategia, ni uno que no es más barato que sus estrategias por separado.
-- **Añadir pack:** entra en el carrito [Navegador]. Su botón pasa a «✓ En el carrito»; pulsarlo otra vez lo saca.
-  - Sus estrategias sueltas salen del carrito.
-  - También salen los packs que comparten alguna estrategia con él.
-  - [Servidor] Un carrito con la misma estrategia en dos packs se rechaza (`errBundleOverlap`).
-- **Pack propio** («Arma tu pack», `packTitle`): 5 estrategias por 249 US$ (`PACK_SIZE`, `PACK_PRICE`). Su tarjeta dice cuántas faltan y el tamaño que pone `PACK_SIZE`: «Elige 5 más · 5 por ≈ 229 €» y, con las 5, «5 por ≈ 229 €» (`packHint`, `packReady`).
-  - Su «Ahorra un N %» compara 249 US$ con 5 × el precio mediano de las estrategias de pago (API #4; hoy 345 US$, un 28 %). Con el pack en el carrito, con la suma de las 5 elegidas (API #7). No enseña un precio tachado.
-  - El selector («Arma tu pack», «N / 5») se abre con cualquiera de los 5 huecos, o con **Añadir pack** mientras faltan. Busca en todo el catálogo de pago (API #2 `paid=1&sort=hot&size=40&q=…`, hasta 100 caracteres) y enseña arriba las elegidas y, debajo, hasta 40 de las que encuentra, sin repetirlas (con 5 elegidas fuera de esas 40, 45 filas).
-  - Se puede marcar una estrategia que ya va en un pack del carrito, que sale marcada «✓ En el carrito». Al añadir el pack propio, ese otro pack sale del carrito.
-  - Con 5 elegidas, otra no se marca (sin aviso).
-  - Al abrirse, el cursor va a su buscador (en una pantalla táctil, no). No tiene ×: **Hecho** o **Esc** lo cierran y devuelven el foco al «+» o a **Añadir pack** que lo abrió. Un clic en el velo no lo cierra (ni Comparar, ni la gratis), como en el diseño.
-  - El pack propio solo va al presupuesto con las 5 elegidas: con menos, **Añadir pack** sale gris y abre el selector. Quitar una de las 5 saca el pack del carrito; hay que volver a añadirlo.
-  - [Servidor] Cuesta 249 US$, o la suma de sus precios si es menor (con los precios de hoy, de 48 a 73 US$, no pasa).
+- Bundles and the pack appear when API #4 arrives; until then, or if it fails (a notice), there is no «Packs» section.
+- **Catalogue bundles** (API #4, from `catalogue/bundles.json`). Today, three:
+  - «Top 5 por beneficio»: SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU, the first five of the strip; 249 US$ (loose, 365 US$: «Ahorra un 32 %»);
+  - «Inicio en cripto»: LTCUSDT 2BC0 and ADAUSDT 1C00; 119 US$ (loose, 142 US$: 16 %);
+  - «Pareja Amazon»: AMZN 1S00 and AMZN 2MV0, on 1Day; 119 US$ (loose, 138 US$: 14 %);
+  - each shows an icon per ticker, its name, «N estrategias · TICKERS», the crossed-out "before" (its strategies loose), the price and «Ahorra un N %»;
+  - for icons and tickers, the page fetches each strategy it doesn't have yet (API #3);
+  - a bundle that lost a strategy doesn't show, nor one that isn't cheaper than its strategies bought separately.
+- **Add bundle:** goes into the cart [Browser]. Its button becomes «✓ En el carrito»; clicking again removes it.
+  - Its loose strategies leave the cart, and so do the bundles sharing any strategy with it.
+  - [Server] A cart with the same strategy in two bundles is refused (`errBundleOverlap`).
+  - [Server] A bundle or the pack never makes the cart dearer: if at the tier its offer price reaches the cart would cost more than with its strategies loose, the tier is counted on their loose value (2026-11-15).
+- **The pack** («Arma tu pack», `packTitle`): 5 strategies for 249 US$ (`PACK_SIZE`, `PACK_PRICE`). Its card says how many are missing and the `PACK_SIZE` size: «Elige 5 más · 5 por ≈ 229 €» and, with all 5, «5 por ≈ 229 €» (`packHint`, `packReady`).
+  - Its «Ahorra un N %» compares 249 US$ with 5 × the median paid price (API #4; today 345 US$, 28 %); with the pack in the cart, with the sum of the 5 picked (API #7). No crossed-out price.
+  - The picker («Arma tu pack», «N / 5») opens from any of the 5 slots, or from **Añadir pack** while some are missing. It searches the whole paid catalogue (API #2 `paid=1&sort=hot&size=40&q=…`, up to 100 characters) and shows the picked ones on top and, below, up to 40 matches, without repeats (with 5 picked outside those 40, 45 rows).
+  - A strategy already in a bundle in the cart can be picked; it shows «✓ En el carrito». Adding the pack then removes that bundle from the cart.
+  - With 5 picked, no more can be ticked (no notice).
+  - No ×: **Hecho** or **Esc** close it (focus: «Keyboard»). As in the design, a click on the backdrop closes neither it, Compare nor the free dialog.
+  - The pack only goes into the quote with all 5: with fewer, **Añadir pack** is grey and opens the picker. Removing one of the 5 takes the pack out of the cart; it has to be added again.
+  - [Server] It costs 249 US$, or the sum of its prices if lower (with today's prices, 48 to 73 US$, that doesn't happen).
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_es_pack_picker.png" alt="Arma tu pack: el selector buscando «USDT», con las dos estrategias de «Inicio en cripto» marcadas «En el carrito»"></td>
-<td width="50%"><img src="img/edgefolio_pack.png" alt="Arma tu pack: el selector con cinco estrategias elegidas"></td>
+<td width="50%"><img src="img/edgefolio_es_pack_picker.png" alt="Arma tu pack: the picker searching «USDT», with the two strategies of «Inicio en cripto» marked «En el carrito»"></td>
+<td width="50%"><img src="img/edgefolio_pack.png" alt="Arma tu pack: the picker with five strategies picked"></td>
 </tr>
 <tr>
-<td><sub>Buscando «USDT», con «Inicio en cripto» en el carrito: sus dos estrategias dicen «✓ En el carrito» y se pueden elegir.</sub></td>
-<td><sub>Con las cinco elegidas, arriba.</sub></td>
+<td><sub>Searching «USDT», with «Inicio en cripto» in the cart: its two strategies say «✓ En el carrito» and can be picked.</sub></td>
+<td><sub>With all five picked, on top.</sub></td>
 </tr>
 </table>
 
-### Tarjetas
+### Cards
 
-| Elemento | Clic → resultado |
+| Element | Click → result |
 |---|---|
-| Ticker o curva | La ficha (pantalla 3). El nombre bajo el ticker no hace nada |
-| «?» de cada cifra | Una burbuja con la explicación, sobre la curva y la fila de cifras (una a la vez). Se cierra con su × («Cerrar») o, la del beneficio, con el mismo «?». Esc y un clic fuera no la cierran, y mientras está abierta tapa los «?» de acierto y de operaciones |
-| **Nota** A–D | [Servidor] Cuánta prueba respalda el backtest, según sus operaciones cerradas: A desde 100, B desde 50, C desde 25, D por debajo (`GRADE_CUTOFFS`, que manda API #1). Al pasar el ratón, la explicación, con los cortes: «Muestra: 37 operaciones cerradas. Menos operaciones, más riesgo de sobreajuste. A desde 100 operaciones, B desde 50, C desde 25; D, menos de 25.» (`gradeTip`, `gradeCuts`); 📱 sin ratón no se ve. Hoy 8 son B, 22 C y 64 D: ninguna pasa de 63 operaciones |
-| «Novedades» | Sale si `is_new` [Servidor, `NEW_DAYS`]. Hoy, en todas |
-| «Desde su publicación» | El `live` del servidor. No sale mientras ninguna estrategia tiene cifra (`since_release` de API #1 a 0: hoy no hay `catalogue/since_release.csv`). Con la primera cifra vuelve sola: la suya o, en las que no la tienen, «—» |
-| ♡ | Sin sesión, se guarda en el navegador [`edgefolio-favs-v1`]. Con sesión, API #21 / #22; si el servidor no lo guarda, vuelve como estaba y sale el aviso |
-| Comparar | Hasta 3 estrategias; la cuarta no entra, sin aviso. No se guarda: al recargar se pierde. Sale la píldora **Comparar · N**, abajo a la izquierda o, si el carrito tiene algo, encima del carrito flotante; sin recargar, sigue en la ficha, Cómo decide, Gracias y Mis estrategias, y abre Comparar encima de ellas. El diálogo, en la pantalla 2 |
-| **Ficha técnica** / **Cómo decide** | Pantallas 3 y 4 |
-| **Comprar** / «✓ En el carrito» | Entra en el carrito o sale de él [Navegador `edgefolio-cart-v1`]. Si va dentro de un pack, quita el pack. Cada cambio pide presupuesto (API #7), salvo el que deja el carrito vacío |
-| **Descargar** (gratis) | Pantalla 6 |
-| «Ya es tuya · Descargar» / «Ya es tuya · Mis estrategias» | Con la sesión abierta, en una estrategia que ya es de la cuenta (API #15: comprada o pedida gratis, también con un correo demostrado), en verde y sin el precio, en lugar de **Comprar** o **Descargar**. «Descargar» baja su .pine (gasta una de sus descargas) si su enlace vale y es de la versión de hoy; si no, «Mis estrategias» lleva a la pantalla 8 sin recargar. Nunca la añade al carrito. Al volver de Gracias o al pedir una gratis, ya lo dice, sin recargar |
+| Ticker or curve | The strategy page (screen 3). The name under the ticker does nothing |
+| «?» on each figure | A bubble with the explanation, over the curve and the figures row (one at a time). Closed by its × («Cerrar») or, for net profit, by the same «?». Esc and a click outside don't close it; while open it covers the win-rate and trades «?» |
+| **Grade** A–D | [Server] How much evidence backs the backtest, by closed trades: A from 100, B from 50, C from 25, D below (`GRADE_CUTOFFS`, sent by API #1). On hover, the explanation with the cut-offs: «Muestra: 37 operaciones cerradas. Menos operaciones, más riesgo de sobreajuste. A desde 100 operaciones, B desde 50, C desde 25; D, menos de 25.» (`gradeTip`, `gradeCuts`); 📱 without a mouse it can't be seen. Today 8 are B, 22 C and 64 D: none has more than 63 trades |
+| «Novedades» | Shows if `is_new` [Server, `NEW_DAYS`]. Today on none (see the Novedades tab) |
+| «Desde su publicación» | The server's `live`. Hidden while no strategy has a figure (`since_release` of API #1 is 0: today there is no `catalogue/since_release.csv`). It comes back by itself with the first figure: its own or, on those without one, «—» |
+| ♡ | Signed out, saved in the browser [`edgefolio-favs-v1`]. Signed in, API #21 / #22; if the server doesn't save it, it reverts, with a notice |
+| Comparar | Up to 3 strategies; a fourth is ignored, no notice. Not saved: lost on reload. The **Comparar · N** pill appears bottom left or, with something in the cart, above the floating cart; without reload it follows to the strategy page, Cómo decide, Thanks and Mis estrategias, and opens Compare over them. The dialog: screen 2 |
+| **Ficha técnica** / **Cómo decide** | Screens 3 and 4 |
+| **Comprar** / «✓ En el carrito» | Into or out of the cart [Browser `edgefolio-cart-v1`]. If it is in a bundle, removes the bundle. Each change asks for a quote (API #7), except the one that empties the cart |
+| **Descargar** (free) | Screen 6 |
+| «Ya es tuya · Descargar» / «Ya es tuya · Mis estrategias» | Signed in, on a strategy the account already owns (API #15: bought or claimed free, also via a proven email), in green and without the price, instead of **Comprar** or **Descargar**. «Descargar» downloads its .pine (spending one of its downloads) if its link works and is today's version; otherwise «Mis estrategias» goes to screen 8 without reload. Never adds it to the cart. It counts as owned while its link works or can be renewed: a free claim of a strategy that has since become paid, with its link spent or expired, or v1 of an expired strategy whose v2 isn't included, can be bought (2026-11-15). Back from Thanks or after a free claim it already says so, without reload |
 
-Las imágenes de las tarjetas son miniaturas WebP (API #6).
+Card images are WebP thumbnails (API #6).
 
 <table>
 <tr>
-<td><img src="img/edgefolio_es_owned.png" alt="Con la sesión abierta, la tarjeta de una estrategia ya comprada dice «Ya es tuya · Descargar», sin precio, y la de al lado sigue con su precio y «Comprar»"></td>
+<td><img src="img/edgefolio_es_owned.png" alt="Signed in, the card of a strategy already bought says «Ya es tuya · Descargar», without price, and the next one keeps its price and «Comprar»"></td>
 </tr>
 <tr>
-<td><sub>Con la sesión abierta, la tarjeta de AMZN recién comprada dice «Ya es tuya · Descargar», sin precio, y la de al lado (NIO) sigue con su precio y «Comprar».</sub></td>
+<td><sub>Signed in, the card of the AMZN strategy just bought says «Ya es tuya · Descargar», without price, and the next one (NIO) keeps its price and «Comprar».</sub></td>
 </tr>
 </table>
 
-**El carrito flotante** se explica en la pantalla 5.
+**The floating cart** is in screen 5.
 
-**Estados:**
-- **Vacío:** «Ninguna estrategia coincide» (`noMatch`) y, debajo, «Mostrando 0 de 0», sin **Ver más**. Las pestañas, el aviso y los packs siguen.
-- **Cargando:**
-  - la primera vez, la lista sale vacía, sin indicador; los packs, hasta que llega API #4;
-  - al cambiar la búsqueda o la pestaña, se ve la lista anterior hasta que llega la nueva.
-- **Error:** un aviso con el motivo («El servicio no respondió…»; sin red, o con una respuesta cortada a medias, «No hay conexión con la tienda…»). La lista anterior se queda, aunque la pestaña nueva ya sale marcada. Para volver a intentarlo, se pulsa otra vez la pestaña marcada. Si falla **Ver más**, el botón sigue para volver a intentarlo.
-- **Hecho:** las tarjetas y el contador.
+**States:**
+- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and below «Mostrando 0 de 0», no **Ver más**. The tabs, notice and bundles stay.
+- **Loading:** the first time the list is empty, no indicator; the bundles wait for API #4. When the search or tab changes, the previous list shows until the new one arrives.
+- **Error:** a notice with the reason («El servicio no respondió…»; with no network, or a response cut halfway, «No hay conexión con la tienda…»). The previous list stays, though the new tab already shows selected. To retry, click the selected tab again. If **Ver más** fails, the button stays to retry.
+- **Done:** the cards and the counter.
 
 **📱 (390 px):**
-- Las pestañas se desplazan de lado: «Cripto» queda cortada en el borde, y «Novedades · N» y «Gratis», fuera hasta deslizar.
-- Los packs, «Arma tu pack» y las tarjetas van en una columna.
-- El carrito flotante va encima de la barra de abajo y mide unos 190 px con su fila de PayPal, enlaces y recibo (abrir la casilla del código no lo cambia; con un código aplicado, su mensaje y el subtotal tachado lo llevan a unos 265 px). La píldora Comparar va dentro de él, encima, y le suma unos 46 px.
-- El recorrido y el selector del pack ocupan el ancho menos 16 px por lado.
-- Los «?» de acierto y operaciones (13 px de alto), **Ficha técnica** y **Cómo decide** (20 px) son pequeños para un dedo.
+- The tabs scroll sideways: «Cripto» is cut at the edge, and the rest off-screen until swiped.
+- Bundles, «Arma tu pack» and the cards in one column.
+- The floating cart sits above the bottom bar, about 190 px with its PayPal row, links and receipt (opening the code box doesn't change it; with a code applied, its message and the crossed-out subtotal take it to about 265 px). The Compare pill goes inside it, on top, adding about 46 px.
+- The tour and the pack picker take the width minus 16 px per side.
+- The win-rate and trades «?» (13 px tall), **Ficha técnica** and **Cómo decide** (20 px) are small for a finger.
 
-**Distinto del diseño:**
-- Cifras de verdad:
-  - el total de la lista;
-  - «Novedades · N», que hoy es 94: todo el catálogo se publicó el 13 oct 2026 y sale en Novedades hasta el 12 nov 2026; después, 0;
-  - «Desde su publicación», que no sale mientras ninguna estrategia tiene cifra (el diseño la enseña siempre, con sus cifras de ejemplo).
-- El aviso de sobreajuste dice entre cuántas estrategias probadas se eligieron (decisión del dueño E1), y la explicación de la nota, desde cuántas operaciones es cada letra (E10). El diseño no lo dice.
-- Con la sesión abierta, lo que ya es de la cuenta dice «Ya es tuya», sin el precio (E8). El diseño no tiene ese estado.
-- 24 tarjetas por página (el diseño enseña 8); «Ver más» funciona, y el selector del pack busca en todo el catálogo.
-- Los packs son los de `catalogue/bundles.json`, no los del diseño, y salen cuando llegan (el diseño no espera). «Arma tu pack» dice el tamaño de `PACK_SIZE`; el diseño escribe un 5.
-- El paso 1 de Pro no lleva cifra y dice «16 más» (el diseño: «las 2.834 estrategias» y «15 más»).
-- Los logos del paso 1 son de tickers del catálogo (el diseño traía Apple y Ethereum, que no se venden).
-- Los diálogos se quedan con el teclado (ver «Teclado»).
-- Los buscadores admiten 100 caracteres.
+**Differs from the design:**
+- Real figures: the list's total; «Novedades · N», hidden at 0; «Desde su publicación», hidden while no strategy has a figure (the design always shows both, with sample figures).
+- The overfitting notice says among how many tested strategies they were chosen (owner's decision E1), and the grade explanation the trades of each letter (E10).
+- «Ya es tuya», without the price (E8): not in the design.
+- 24 cards per page (the design shows 8); «Ver más» works, and the pack picker searches the whole catalogue.
+- Bundles are those of `catalogue/bundles.json` and show when they arrive (the design doesn't wait); «Arma tu pack» says `PACK_SIZE` (the design writes 5).
+- Pro's step 1 has no figure and says «16 más» (the design: «las 2.834 estrategias» and «15 más»); the step 1 logos are catalogue tickers (the design had Apple and Ethereum, which aren't sold).
+- Dialogs keep the keyboard (see «Keyboard»); the search boxes take 100 characters.
 
 ---
 
 ## 2 · Pro
 
-**Archivos:** `views/pro.js`, `lib/filters.js` (arma la consulta) y `lib/vals_shop.js`.
+**Files:** `views/pro.js`, `lib/filters.js` (builds the query) and `lib/vals_shop.js`.
 
-![Pro: el panel de filtros, la lista en filas y la franja del carrito](img/edgefolio_pro.png)
+![Pro: the filter panel, the list in rows and the cart strip](img/edgefolio_pro.png)
 
-**Panel de filtros** (📱 encima de la lista). Cada cambio de filtro, de orden o de búsqueda vuelve a pedir la lista (API #2) 150 ms después del último cambio, con `facets=1` (histogramas y recuentos). Al pasar de página o con «Ver más», sin `facets`.
-- El recuento («94», y debajo «estrategias mostradas»; con una, «1 estrategia mostrada») y **Restablecer filtros**. Hace lo mismo que **Borrar filtros**: quita los rangos, los desplegables, «Solo GRATIS» y la búsqueda, y pliega lo abierto. El orden y la vista se quedan.
+**Filter panel** (📱 above the list). Each filter, sort or search change fetches the list again (API #2) 150 ms after the last change, with `facets=1` (histograms and counts); paging and «Ver más», without `facets`.
+- The count («94», with «estrategias mostradas» below; with one, «1 estrategia mostrada») and **Restablecer filtros**, the same as **Borrar filtros**: clears the ranges, dropdowns, «Solo GRATIS» and the search, and folds what is open. Sort and view stay.
 - **Solo GRATIS** → `free=1`.
-- **16 rangos** → `<clave>_min` / `<clave>_max`. Las claves son `np`, `price`, `npp`, `trades`, `win`, `pf`, `months`, `mlu`, `mlp`, `avg`, `avgp`, `bars`, `act`, `candles`, `prec` y `tree`.
-  - Los histogramas y la escala de cada barra los da el servidor, y salen del catálogo: cada barra va del mínimo al máximo de sus estrategias, redondeados hacia fuera. Con el de 2026-10: Operaciones cerradas 0–70, Beneficio neto ($) 0–5000 US$, Beneficio neto (%) 0–0,5 % y Actividad por vela 0–0,3.
-  - Solo pueden ir en escala logarítmica los rangos que el diseño pone así (Beneficio neto en $ y en %, Factor de beneficio y Beneficio medio en $), y solo si sus valores abarcan más de dos órdenes de magnitud: hoy, solo Factor de beneficio (1–200).
-  - Cada histograma cuenta con todos los demás filtros, pero sin el suyo.
-  - Un asa en el extremo no manda nada: quiere decir «sin límite».
-  - Hasta que llega la primera respuesta, las cajas de mínimo y máximo salen vacías; lo que se escribe o se arrastra antes conserva su valor cuando llega la escala del catálogo.
-  - Las etiquetas y las cajas enseñan la cifra que se manda: Beneficio neto (%) y Beneficio medio (%), con dos decimales por debajo de 10; Pérdida máxima (%), con dos; Factor de beneficio, con hasta dos por debajo de 10; Actividad por vela, con hasta tres; los demás, sin decimales.
-  - «Actividad por vela» (`act`) son las operaciones por vela del backtest: la columna `Trade Activity Per Candle` del catálogo, de 0,002 a 0,238.
-  - Una estrategia sin el dato no pasa un rango activo de ese dato. Por ejemplo, SPOT 1Day 1FIB no tiene factor de beneficio.
-  - Beneficio neto ($) y Precio ($) están siempre abiertos. Los otros 14 se despliegan de uno en uno: abrir uno pliega el anterior, y otro clic lo pliega. Sin límite dicen «cualquiera»; un rango activo sale en negrita, con sus valores.
-  - **Casillas mín. y máx.:** se aplican con Intro o al salir de la casilla. Aceptan la coma decimal y «$» o «%», y se redondean a lo que muestra la etiqueta (70,5 → 71 US$). Si no es un número, no se manda nada y vuelve el valor anterior. Un mínimo por encima del máximo se queda en el máximo, y el extremo de la barra no pone límite.
-- **5 desplegables** → `sym`, `tf`, `ind`, `idx` y `rel`, repetidos tantas veces como opciones marcadas. Con todas marcadas (al llegar) no se manda nada; quitar una manda las demás.
-  - La fila dice «N seleccionados» («1 seleccionado» con una: hoy, la Fecha de publicación, con una sola fecha); con una o dos elegidas, sus nombres; sin ninguna, «—».
-  - Las opciones, su recuento y los iconos los da el servidor. El buscador del desplegable filtra las opciones en la página, sin llamar al servidor.
-  - **Quitar todo** manda la clave vacía (`sym=`) y la lista se queda vacía («Ninguna estrategia coincide», «0–0 de 0»). **Seleccionar todo** quita el filtro.
-  - Abierto, tapa las filas de debajo. Se cierra con Esc (el foco vuelve a su botón) o con un clic fuera (también en su fila); ese clic solo cierra: no ordena ni abre otro desplegable.
-- [Servidor] Los filtros se combinan con Y, y las opciones de un mismo desplegable, con O.
+- **16 ranges** → `<key>_min` / `<key>_max`. Keys: `np`, `price`, `npp`, `trades`, `win`, `pf`, `months`, `mlu`, `mlp`, `avg`, `avgp`, `bars`, `act`, `candles`, `prec` and `tree`.
+  - Histograms and each bar's scale come from the server, from the catalogue: each bar runs from its strategies' minimum to maximum, rounded outward. With the 2026-10 catalogue: Operaciones cerradas 0–70, Beneficio neto ($) 0–5000 US$, Beneficio neto (%) 0–0,5 % and Actividad por vela 0–0,3.
+  - Only the ranges the design makes logarithmic (Beneficio neto in $ and %, Factor de beneficio and Beneficio medio in $) can be, and only if their values span more than two orders of magnitude: today only Factor de beneficio (1–200).
+  - Each histogram counts with all other filters but its own.
+  - A handle at the end sends nothing: it means "no limit".
+  - Until the first response, the min and max boxes are empty; what is typed or dragged before keeps its value when the catalogue's scale arrives.
+  - Labels and boxes show the figure that is sent: Beneficio neto (%) and Beneficio medio (%), two decimals below 10; Pérdida máxima (%), two; Factor de beneficio, up to two below 10; Actividad por vela, up to three; the rest, none.
+  - «Actividad por vela» (`act`) is the backtest's trades per candle: the catalogue's `Trade Activity Per Candle` column, 0.002 to 0.238.
+  - A strategy without the value doesn't pass an active range on it (e.g. SPOT 1Day 1FIB has no profit factor).
+  - Beneficio neto ($) and Precio ($) are always open. The other 14 unfold one at a time: opening one folds the previous, another click folds it. Unlimited they read «cualquiera»; an active range is bold, with its values.
+  - **Min and max boxes:** applied with Enter or on leaving the box. They accept a decimal comma and «$» or «%», and round to what the label shows (70,5 → 71 US$). Not a number: nothing is sent and the previous value returns. A minimum above the maximum stays at the maximum, and the bar's end sets no limit.
+- **5 dropdowns** → `sym`, `tf`, `ind`, `idx` and `rel`, repeated once per ticked option. All ticked (on arrival) sends nothing; unticking one sends the rest.
+  - The row says «N seleccionados» («1 seleccionado» with one: today Fecha de publicación, with a single date); with one or two picked, their names; with none, «—».
+  - Options, their counts and icons come from the server. The dropdown's search filters the options in the page, without calling the server.
+  - **Quitar todo** sends the key empty (`sym=`) and the list goes empty («Ninguna estrategia coincide», «0–0 de 0»). **Seleccionar todo** removes the filter.
+  - Open, it covers the rows below. Closed by Esc (focus back to its button) or a click outside (also on its row); that click only closes: it doesn't sort or open another dropdown.
+- [Server] Filters combine with AND, a dropdown's options with OR.
 
-![Pro con el desplegable Símbolo abierto, dos símbolos y una tasa de acierto del 60 % o más](img/edgefolio_es_pro_filters.png)
+![Pro with the Símbolo dropdown open, two symbols and a win rate of 60 % or more](img/edgefolio_es_pro_filters.png)
 
-<sub>El desplegable Símbolo abierto, con Cardano y Avalanche (ADAUSDT y AVAXUSDT) marcados, y la tasa de acierto desde el 60 %: «4 estrategias mostradas», las etiquetas con «Borrar filtros», los histogramas y la lista salen del servidor.</sub>
+<sub>The Símbolo dropdown open, with Cardano and Avalanche (ADAUSDT and AVAXUSDT) ticked, and win rate from 60 %: «4 estrategias mostradas»; the tags with «Borrar filtros», the histograms and the list come from the server.</sub>
 
-**Encima de la lista:**
-- **Pestañas de orden** (Beneficio neto, Tasa de acierto, Precio, Operaciones cerradas; sin rótulo «Ordenar») → `sort`, siempre de mayor a menor: en Precio, la más cara primero.
-- El buscador → `q` (hasta 100 caracteres), una vez, 150 ms después de la última tecla.
-- **Filas / Tarjetas / Tabla** [Navegador `tuisku-sf-pview5`].
-- Una etiqueta por filtro activo, con su × («Quitar» y el filtro): también «Solo GRATIS» y la búsqueda («“texto”»); un desplegable sin nada marcado sale «Símbolo: —». **Borrar filtros** lo quita todo, búsqueda incluida (como **Restablecer filtros**).
-- El aviso de sobreajuste, en azul, que dice al final entre cuántas probadas se eligieron, como el de Lite (`riskTried`).
-- Los filtros, el orden, la búsqueda y la lista de Comparar no se guardan: siguen al abrir una ficha y volver con Atrás, o al pasar por Lite, pero se pierden al recargar. La vista sí se recuerda.
+**Above the list:**
+- **Sort tabs** (Beneficio neto, Tasa de acierto, Precio, Operaciones cerradas; no «Ordenar» label) → `sort`, always descending: on Precio, the dearest first.
+- The search → `q` (up to 100 characters), once, 150 ms after the last key.
+- **Filas / Tarjetas / Tabla** [Browser `tuisku-sf-pview5`].
+- One tag per active filter, with its × («Quitar» plus the filter): also «Solo GRATIS» and the search («“texto”»); a dropdown with nothing ticked shows «Símbolo: —». **Borrar filtros** clears everything, search included (like **Restablecer filtros**).
+- The overfitting notice, in blue, ending with `riskTried`, as in Lite.
+- Filters, sort, search and the Compare list aren't saved: they survive opening a strategy page and coming back with Back, or a trip through Lite, but are lost on reload. The view is remembered.
 
-**Vistas:**
-- **Filas** y **Tarjetas:** 25 por página; «Ver más» añade la página siguiente («1–50 de 94»).
+**Views:**
+- **Filas** and **Tarjetas:** 25 per page; «Ver más» adds the next page («1–50 de 94»).
 - **Tabla:**
-  - 25 por página, fijas («Filas por página 25 ▾» no se cambia), y el paginador cambia de página («a–b de N»). Si se llega desde Filas o Tarjetas después de «Ver más», sale la última página cargada;
-  - las cabeceras numéricas ordenan, de mayor a menor. Beneficio neto %, Beneficio medio y Meses de entrenamiento solo se ordenan desde aquí: con ellos, ninguna pestaña de orden queda marcada, tampoco en Filas;
-  - un clic en una fila (fuera de sus botones) la despliega, una cada vez, y otro la pliega; con el teclado, **Intro** o **Espacio** en su ticker, que es un botón (`aria-expanded`). Desplegada, enseña sus dos gráficos y la explicación del indicador, con **Abrir en TradingView** (la página del símbolo), **Ficha técnica** y **Cómo decide**, que se quedan en la parte visible aunque la tabla se desplace de lado; 📱 en una columna;
-  - Comparar y el carrito (o Descargar) van al final de la fila. Con la sesión abierta, en lo que ya es de la cuenta, en vez del carrito o de Descargar, un ✓ verde que se llama «Ya es tuya · Descargar» o «Ya es tuya · Mis estrategias» (como en Lite) y no abre la fila; el precio sigue en su columna;
-  - es más ancha que la lista y se desplaza de lado también en el escritorio (a 1366 px, unos 1.744 px en español).
-- En **Filas** y **Tarjetas**, lo que ya es de la cuenta dice «Ya es tuya · Descargar» o «Ya es tuya · Mis estrategias», en verde y sin el precio, en vez de **Añadir al carrito** o **Descargar** (como en Lite).
-- «CLAVE · indicador»: en Tarjetas abre la página del indicador en TradingView (`ind_url`); en Filas y en la Tabla es texto. Al pasar el ratón, sale su explicación (`ind_text`) en el idioma de la página: `catalogue/indicators.csv` la tiene en los 8. Al cambiar de idioma, Pro vuelve a pedir las páginas que se ven (API #2 con `ind_lang=`) y la explicación cambia sin moverse de página ni plegar la fila. Una que faltara saldría en inglés, marcada como inglés (`lang="en"`).
+  - 25 per page, fixed («Filas por página 25 ▾» doesn't change), and the pager changes page («a–b de N»). Coming from Filas or Tarjetas after «Ver más», it shows the last page loaded;
+  - numeric headers sort, descending. Beneficio neto %, Beneficio medio and Meses de entrenamiento sort only from here: with them, no sort tab is selected, in Filas either;
+  - a click on a row (outside its buttons) unfolds it, one at a time, and another folds it; by keyboard, **Enter** or **Space** on its ticker, which is a button (`aria-expanded`). Unfolded, it shows its two charts and the indicator's explanation, with **Abrir en TradingView** (the symbol's page), **Ficha técnica** and **Cómo decide**, which stay in the visible part even when the table scrolls sideways; 📱 in one column;
+  - Compare and the cart (or Descargar) at the end of the row. Signed in, on what the account owns, instead of the cart or Descargar, a green ✓ named «Ya es tuya · Descargar» or «Ya es tuya · Mis estrategias» (as in Lite) that doesn't open the row; the price stays in its column;
+  - it is wider than the list and scrolls sideways on the desktop too (at 1366 px, about 1,744 px in Spanish).
+- In **Filas** and **Tarjetas**, what the account owns says «Ya es tuya · …», as in Lite, instead of **Añadir al carrito** or **Descargar**.
+- «KEY · indicator»: in Tarjetas it opens the indicator's TradingView page (`ind_url`); in Filas and the Tabla it is text. On hover, its explanation (`ind_text`) in the page language: `catalogue/indicators.csv` has it in all 8. On a language switch, Pro fetches the visible pages again (API #2 with `ind_lang=`) and the explanation changes without changing page or folding the row. A missing one would show in English, marked as English (`lang="en"`).
 
-![Los mismos filtros en la vista Tabla](img/edgefolio_table.png)
+![The same filters in the Tabla view](img/edgefolio_table.png)
 
-![La Tabla con la primera fila desplegada: sus dos gráficos, el indicador y sus tres acciones](img/edgefolio_es_table_row.png)
+![The Tabla with the first row unfolded: its two charts, the indicator and its three actions](img/edgefolio_es_table_row.png)
 
-<sub>La primera fila (PYPL 1MAC) desplegada: los dos gráficos, la explicación del indicador en español, el idioma de la página, «Abrir en TradingView», «Ficha técnica» y «Cómo decide».</sub>
+<sub>The first row (PYPL 1MAC) unfolded: the two charts, the indicator's explanation in Spanish, the page language, «Abrir en TradingView», «Ficha técnica» and «Cómo decide».</sub>
 
-**Comparar:**
-- Admite hasta 3 estrategias, desde las tarjetas de Lite y desde la Tabla de Pro (Filas y Tarjetas de Pro no lo tienen). Una cuarta no entra, sin aviso.
-- La píldora **Comparar · N** (en Pro, abajo a la izquierda, sobre el panel; a la derecha en árabe) abre la tabla comparativa, con el mejor valor de cada fila en verde. En el precio, gana el más bajo; si empatan, todas en verde. La fila «Desde su publicación» solo sale cuando alguna estrategia del catálogo tiene cifra (hoy, ninguna), y una sin cifra («—») no gana.
-- Al abrirse, el foco va a su ×. La × de cada columna («Quitar TICKER · CLAVE») la quita; **Esc** o la × de arriba («Cerrar») lo cierran, y el foco vuelve a la píldora. Sin estrategias, se cierra solo y el foco va a la página.
-- No llama al servidor, y la lista se pierde al recargar.
+**Compare:**
+- Up to 3 strategies, from Lite's cards and Pro's Tabla (Pro's Filas and Tarjetas don't have it). A fourth is ignored, no notice.
+- The **Comparar · N** pill (in Pro, bottom left over the panel; right in Arabic) opens the comparison table, each row's best value in green. On price the lowest wins; on a tie, all green. The «Desde su publicación» row only shows when some catalogue strategy has a figure (today none), and one without («—») doesn't win.
+- Each column's × («Quitar TICKER · CLAVE») removes it; **Esc** or the top × («Cerrar») close it; emptied, it closes by itself (focus: «Keyboard»).
+- No server call; the list is lost on reload.
 
-![Tres estrategias comparadas (SNOW 1BOL, AMD 1MAC y ADBE 2BV0), con el mejor valor de cada fila en verde y sin la fila «Desde su publicación»](img/edgefolio_compare.png)
+![Three strategies compared (SNOW 1BOL, AMD 1MAC and ADBE 2BV0), each row's best value in green and no «Desde su publicación» row](img/edgefolio_compare.png)
 
-**La franja del carrito y la escalera** se explican en la pantalla 5.
+**The cart strip and the ladder** are in screen 5.
 
-**Estados:**
-- **Vacío:** «Ninguna estrategia coincide» (`noMatch`) y «0–0 de 0».
-- **Cargando:** al llegar, hasta la primera lista, el recuento dice «0», los desplegables no tienen valor, las cajas de los rangos están vacías y abajo sale «0–0 de 0». Después, se ve la lista anterior hasta que llega la nueva.
-- **Error:** un aviso («No se pudo hacer» y el motivo; sin conexión, o con una respuesta cortada a medias, `errShopNetwork`), que se queda hasta cerrarlo con ×. La lista, el recuento y los histogramas anteriores se quedan, aunque el buscador y las etiquetas ya muestren lo nuevo. Si falla al llegar, el panel se queda en «0» hasta el siguiente cambio o hasta recargar. Un valor tecleado que no es un número no llega al servidor.
-- **Hecho:** la lista.
+**States:**
+- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and «0–0 de 0».
+- **Loading:** on arrival, until the first list, the count reads «0», dropdowns have no value, range boxes are empty and «0–0 de 0» shows at the bottom. After that, the previous list shows until the new one arrives.
+- **Error:** a notice («No se pudo hacer» and the reason; `errShopNetwork` with no connection or a cut response), until its × is pressed. The previous list, count and histograms stay, though the search and tags already show the new state. If it fails on arrival, the panel stays at «0» until the next change or a reload. A typed value that isn't a number never reaches the server.
+- **Done:** the list.
 
-📱 La franja del carrito (unos 344 px) y el panel de filtros (unos 1.180 px) van antes de la lista: «Estrategias» queda a unos 1.730 px y la primera estrategia, a unos 2.160 px (dos pantallas y media). Para llegar antes, **Buscar** de la barra de abajo lleva al buscador.
+📱 The cart strip (about 344 px) and the filter panel (about 1,180 px) come before the list: «Estrategias» is at about 1,730 px and the first strategy at about 2,160 px (two and a half screens). The bottom bar's **Buscar** goes straight to the search.
 
-**Distinto del diseño:**
-- El paginador de la Tabla y «Ver más» funcionan.
-- Las filas de los filtros, las cabeceras de la Tabla y el ticker de cada fila de la Tabla son botones (`aria-expanded`, `aria-sort`).
-- La fila desplegada de la Tabla se queda en la parte visible (con la rejilla del diseño, del ancho de la tabla, la explicación quedaba fuera).
-- Las escalas de los rangos salen del catálogo. Las del diseño (§12) eran las del catálogo de 2024, y las 94 estrategias caían en un rincón de cada barra.
-- «Actividad por vela» es la del catálogo. La maqueta, que no tenía esa columna, ponía operaciones por mes de entrenamiento.
-- Con una, el recuento y los desplegables van en singular («1 estrategia mostrada», «1 seleccionado»); el diseño dice «1 seleccionados». En árabe, cada recuento lleva la forma que pide su número. En inglés, el rango de profundidad dice «Tree depth» (decisión del dueño E12d); la maqueta, «Tree Deep»: anotado para el diseñador en `CAMBIOS.md`.
-- Las × dicen lo que quitan («Quitar Símbolo: ADAUSDT, AVAXUSDT»); en el diseño se llaman «×».
-- Lo que ya es de la cuenta dice «Ya es tuya» en Filas, Tarjetas y Tabla (E8); el diseño no tiene ese estado.
-- La explicación del indicador sale en el idioma de la página; la maqueta trae la inglesa de sus datos de ejemplo.
-- Hay 43 estrategias (de 94, con los 17 indicadores combinados: 2BB0, 2BT0, 2CS0…) que enlazan a la lista de scripts de TradingView, porque `indicators.csv` no les da página. Su nombre, el de `indicators.csv`, es el de sus partes como las nombra «Cómo decide» («Bull Bear Power + Triple EMA»); el generador las llama «Bull_Bear_Power & Triple_EMA Combined».
-- Los buscadores admiten 100 caracteres.
+**Differs from the design:**
+- The Tabla's pager and «Ver más» work; its unfolded row stays in the visible part (with the design's grid, as wide as the table, the explanation fell outside).
+- Filter rows, Tabla headers and each Tabla row's ticker are buttons (`aria-expanded`, `aria-sort`).
+- Range scales come from the catalogue; the design's (§12) were the 2024 catalogue's, and the 94 strategies fell into one corner of each bar.
+- «Actividad por vela» is the catalogue's; the mock-up, lacking that column, used trades per training month.
+- Counts are singular with one («1 estrategia mostrada», «1 seleccionado»; the design: «1 seleccionados») and plural-aware in Arabic. In English the depth range says «Tree depth» (owner's decision E12d; the mock-up «Tree Deep», noted for the designer in `CAMBIOS.md`).
+- The × buttons say what they remove («Quitar Símbolo: ADAUSDT, AVAXUSDT»); the design names them «×».
+- «Ya es tuya» in Filas, Tarjetas and Tabla (E8), and the indicator explanation in the page language: as in Lite and screen 3.
+- 43 strategies (of 94, those with the 17 combined indicators: 2BB0, 2BT0, 2CS0…) link to TradingView's scripts list, because `indicators.csv` gives them no page. Their name, from `indicators.csv`, joins their parts as Cómo decide names them («Bull Bear Power + Triple EMA»); the generator calls them «Bull_Bear_Power & Triple_EMA Combined».
+- The search box takes 100 characters.
 
 ---
 
-## 3 · Ficha de la estrategia (/s/<id>)
+## 3 · Strategy page (/s/<id>)
 
-**Archivos:** `views/detail.js` y `lib/vals_pages.js`.
+**Files:** `views/detail.js` and `lib/vals_pages.js`.
 
-**Al abrirla se piden:**
-- el registro completo (API #3, en el idioma de la página: `ind_lang=`): el indicador, su explicación, su enlace, las versiones y los niveles de su script para Cómo decide (`buy_at`, `close_at`; pantalla 4). También trae el autor del indicador (`ind_author`), pero la página no lo enseña;
-- la vista previa, de `/static/assets/previews/…pine` (cortada), y los dos gráficos en PNG;
-- con sesión, lo que dice Mis estrategias (API #15). La página la pide al llegar, en cualquier pantalla (ver «Al llegar», 3: si falla, sale un aviso, y la tienda o la ficha la piden una vez más, en silencio), y otra vez, en silencio, después de un cobro, de una gratis pedida con la sesión abierta, de un correo demostrado o de un `errAlreadyOwned`. Abrir otra ficha sin recargar no la pide. Dice si la estrategia ya es de la cuenta y si hay que mostrar «Actualización disponible».
+**On opening it fetches:**
+- the full record (API #3, in the page language: `ind_lang=`): the indicator, its explanation and link, the versions and its script's levels for Cómo decide (`buy_at`, `close_at`; screen 4). It also carries the indicator's author (`ind_author`), which the page doesn't show;
+- the preview from `/static/assets/previews/…pine` (cut), and the two PNG charts;
+- signed in, what Mis estrategias says (API #15; fetched as in «On arrival», 3, and again, quietly, after an `errAlreadyOwned`). Opening another strategy page without reload doesn't fetch it. It says whether the strategy is the account's and whether to show «Actualización disponible».
 
-![La ficha de una estrategia: cabecera, compra, backtest, gráficos y resultados](img/edgefolio_strategy.png)
+![A strategy page: header, buying, backtest, charts and results](img/edgefolio_strategy.png)
 
-**Qué ve y qué hace:**
-1. **Cabecera:**
-   - **Volver a la tienda**, el nombre y el ticker;
-   - **Abrir en TradingView** abre en otra pestaña la página del símbolo (`tradingview.com/symbols/NYSE-SNOW/`), con `tv_symbol`: `NYSE:SNOW`, o `BINANCE:BTCUSDT` en cripto;
-   - la temporalidad (`1Day` o `1Hour`), el mercado (NASDAQ, NYSE o CRYPTO) y la clave.
-2. **Compra:** el precio, en la moneda de la barra («≈ 67 €» en español), con **Añadir al carrito** / «✓ En el carrito», o **Descargar** si es gratis (pantalla 6).
-   - Al añadirla se pide el presupuesto (API #7). Otro clic en «✓ En el carrito» la quita; si estaba en un pack (o en el pack propio), quita el pack entero (las elegidas del pack propio siguen en su tarjeta).
-   - En la ficha no hay carrito: se paga desde la tienda (pantalla 5). 📱 La barra de abajo cuenta lo que hay en el carrito, y **Carrito** lleva a la tienda.
-   - **Ya es tuya:** con la sesión abierta, si la estrategia ya es de la cuenta (lo dice API #15), en vez del precio y de **Añadir al carrito** (o de «Gratis» y **Descargar**, en una gratis) sale «Ya es tuya · Descargar» (`ownedYours`), en verde, que baja su .pine (gasta una de sus descargas). Si su enlace caducó, se gastó o hay una versión nueva, «Ya es tuya · Mis estrategias», que lleva a Mis estrategias sin recargar la página. Sin el precio encima (decisión del dueño del 26 oct 2026), como en las tarjetas de Lite y de Pro.
-   - [Servidor] Tampoco la vende suelta: un carrito que la lleva (el de antes de entrar, el de otra pestaña) recibe `errAlreadyOwned`, y la página la quita y lo dice (pantalla 5). En un pack o en el pack propio, sí se vende.
-3. **Abrir en otra pestaña** (siempre `/s/<id>`, la ficha técnica) y **♡ Favoritas**: sin sesión se guarda en este navegador [Navegador `edgefolio-favs-v1`]; con sesión, en la cuenta (API #21 al marcarla, #22 al quitarla). No sale aviso, salvo si el servidor no lo guarda.
-4. **Pestañas Ficha técnica | Cómo decide.** La dirección pasa a `/s/<id>/tree`; la tarjeta «Mira cómo decide esta estrategia» también abre la pestaña.
-5. **Ficha técnica**, de arriba abajo:
-   - la tarjeta de «Cómo decide»;
-   - la temporalidad que hay que poner en TradingView, con el nombre de su menú: «En TradingView, pon el gráfico en la temporalidad 1D.» (1h en las de 1Hour), como el tutorial de instalación;
-   - el aviso de sobreajuste;
-   - la caja del backtest, con la nota (al pasar el ratón, su explicación con los cortes, como en Lite). Mientras ninguna estrategia del catálogo tiene cifra desde su publicación (hoy), se llama «Backtest» y lleva una barra, «Beneficio neto %», sin «Desde su publicación» ni «Aún sin medir…». Con la primera cifra vuelve sola la del diseño: «Backtest frente a resultado real», con la barra «Backtest» y la de «Desde su publicación» («Medido hasta el …»; en una sin cifra, «—», la barra vacía y «Aún sin medir: …»). Las barras miden contra el mejor backtest del catálogo (`npp_max`, API #1): hoy PYPL 1Day 1MAC (+0,44 %) llena la barra y SNOW 1Day 1BOL (+0,40 %) llega al 91 %;
+**What you see and do:**
+1. **Header:** **Volver a la tienda**, the name and the ticker; **Abrir en TradingView** opens the symbol's page in a new tab (`tradingview.com/symbols/NYSE-SNOW/`), from `tv_symbol`: `NYSE:SNOW`, or `BINANCE:BTCUSDT` for crypto; the timeframe (`1Day` or `1Hour`), the market (NASDAQ, NYSE or CRYPTO) and the key.
+2. **Buy:** the price in the bar's currency («≈ 67 €» in Spanish), with **Añadir al carrito** / «✓ En el carrito», or **Descargar** if free (screen 6).
+   - Adding asks for a quote (API #7). Another click on «✓ En el carrito» removes it; if it was in a bundle (or the pack), the whole bundle goes (the pack's picks stay on its card).
+   - There is no cart here: you pay from the shop (screen 5). 📱 The bottom bar counts what is in the cart, and **Carrito** goes to the shop.
+   - **Ya es tuya:** as on the cards (screen 1), instead of the price and **Añadir al carrito** (or «Gratis» and **Descargar**): «Ya es tuya · Descargar» (`ownedYours`), or «Ya es tuya · Mis estrategias» if its link expired, was spent or there is a new version. No price above (owner's decision of 26 Oct 2026).
+   - [Server] Nor is it sold loose (`errAlreadyOwned`, screen 5); in a bundle or the pack it still is.
+3. **Abrir en otra pestaña** (always `/s/<id>`, the overview) and **♡ Favoritas**: signed out, saved in this browser [Browser `edgefolio-favs-v1`]; signed in, on the account (API #21 to add, #22 to remove). No notice unless the server doesn't save it.
+4. **Tabs Ficha técnica | Cómo decide.** The address becomes `/s/<id>/tree`; the «Mira cómo decide esta estrategia» card also opens the tab.
+5. **Ficha técnica**, top to bottom:
+   - the Cómo decide card;
+   - the timeframe to set in TradingView, by its menu name: «En TradingView, pon el gráfico en la temporalidad 1D.» (1h for 1Hour ones), like the install tutorial;
+   - the overfitting notice;
+   - the backtest box, with the grade (hover: its explanation with cut-offs, as in Lite). While no catalogue strategy has a since-release figure (today), it is called «Backtest» and has one bar, «Beneficio neto %», without «Desde su publicación» or «Aún sin medir…». With the first figure the design's comes back by itself: «Backtest frente a resultado real», with the «Backtest» bar and the «Desde su publicación» one («Medido hasta el …»; on one without a figure, «—», an empty bar and «Aún sin medir: …»). The bars measure against the catalogue's best backtest (`npp_max`, API #1): today PYPL 1Day 1MAC (+0.44 %) fills the bar and SNOW 1Day 1BOL (+0.40 %) reaches 91 %;
    - **Versiones**;
-   - los dos gráficos;
-   - los **14 resultados**, con «—» si falta un dato;
-   - **Sobre el indicador:** «CLAVE · nombre», la explicación y «Ver el indicador en TradingView». El nombre, la explicación y el enlace salen de `catalogue/indicators.csv`, el fichero de la tienda (el nombre de la fila del catálogo, solo si no lo tiene). La explicación sale en el idioma de la página (`Explanation`, la inglesa, y `Explanation_es` … `Explanation_hi`) y cambia al cambiar de idioma, sin recargar (API #3 con `ind_lang=`). Una que faltara saldría en inglés, marcada como inglés (`lang="en"`);
-   - la **vista previa** del Pine Script, cortada;
-   - los **formatos**: .pine, .md (las reglas en palabras, cada valor con el nombre que le da Cómo decide), .py (beta) y .js (beta).
-6. **En una gratis,** la vista previa y los formatos no hablan de comprar: «El resto del script te llega gratis por correo» (`scriptRestFree`), «Lo que recibes: el script completo» (`buyScriptTitleFree`), «Para TradingView. Es lo que te llega por correo.» (`fmtPineDescFree`) y «Formatos incluidos. Te llegan por correo y están en Mis estrategias.» (`formatsNoteFree`).
-7. **Versiones** [Servidor]: van de la actual a la 1, y solo la actual lleva fecha. El servidor no manda notas: la 1 dice «Primera publicación» (texto de la tienda) y las demás, nada.
-   - «Actualización disponible» sale solo a quien compró una versión anterior (`update` en API #15), y solo mientras la estrategia no ha caducado: hasta la «Expiry date» de la cabecera de su script, que dice su vista previa (hoy, el 13 jun 2027 en las 94). En el catálogo de 2026-10 las 94 están en la v1: todavía no sale a nadie.
-   - Una descarga gratis renovada ya da la versión nueva.
-8. **Título de la pestaña:** «Nombre · TICKER · CLAVE · temporalidad · Edgefolio», por ejemplo «Snowflake · SNOW · 1BOL · 1Day · Edgefolio»; en Cómo decide, «… · 1Day · Cómo decide · Edgefolio». [Servidor] Lo escribe ya en la página, también para la vista previa de un enlace (`og:title`). La página lo cambia al moverse por la tienda y al cambiar de idioma.
+   - the two charts;
+   - the **14 results**, «—» where a value is missing;
+   - **Sobre el indicador:** «KEY · name», the explanation and «Ver el indicador en TradingView». Name, explanation and link come from `catalogue/indicators.csv`, the shop's file (the catalogue row's name only if it lacks one). The explanation is in the page language (`Explanation`, the English one, and `Explanation_es` … `Explanation_hi`) and switches with the language without reload (API #3 with `ind_lang=`), as in Pro;
+   - the Pine Script **preview**, cut;
+   - the **formats**: .pine, .md (the rules in words, each value with the name Cómo decide gives it), .py (beta) and .js (beta).
+6. **On a free one,** the preview and formats don't talk about buying: «El resto del script te llega gratis por correo» (`scriptRestFree`), «Lo que recibes: el script completo» (`buyScriptTitleFree`), «Para TradingView. Es lo que te llega por correo.» (`fmtPineDescFree`) and «Formatos incluidos. Te llegan por correo y están en Mis estrategias.» (`formatsNoteFree`).
+7. **Versions** [Server]: from the current one down to 1; only the current one is dated. The server sends no notes: v1 says «Primera publicación» (shop text), the rest nothing.
+   - «Actualización disponible» shows only to someone who bought an earlier version (`update` in API #15), and only while the strategy hasn't expired: until the «Expiry date» in its script header, which its preview shows (today 13 Jun 2027 for all 94). In the 2026-10 catalogue all 94 are v1: it shows to nobody yet.
+   - A renewed free download already gives the new version (while the strategy is still free).
+8. **Tab title:** «Name · TICKER · KEY · timeframe · Edgefolio», e.g. «Snowflake · SNOW · 1BOL · 1Day · Edgefolio»; in Cómo decide, «… · 1Day · Cómo decide · Edgefolio». [Server] Written into the page, also for a link preview (`og:title`). The page updates it when moving around and on a language switch.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_es_detail_free.png" alt="La ficha de una estrategia gratis: «Gratis» y «Descargar», las pestañas, la temporalidad, el aviso y el backtest"></td>
-<td width="50%"><img src="img/edgefolio_es_detail_preview.png" alt="La vista previa cortada de una estrategia de pago y sus cuatro formatos"></td>
+<td width="50%"><img src="img/edgefolio_es_detail_free.png" alt="The page of a free strategy: «Gratis» and «Descargar», the tabs, the timeframe, the notice and the backtest"></td>
+<td width="50%"><img src="img/edgefolio_es_detail_preview.png" alt="The cut preview of a paid strategy and its four formats"></td>
 </tr>
 <tr>
-<td><sub>Una gratis (PYPL 1MAC): «Gratis» y «Descargar», la temporalidad «1D» y la caja del backtest con una sola barra, llena (es el mejor del catálogo), sin «Desde su publicación».</sub></td>
-<td><sub>Una de pago (SNOW 1BOL): la vista previa cortada, «El resto del script se entrega tras la compra», y los formatos.</sub></td>
+<td><sub>A free one (PYPL 1MAC): «Gratis» and «Descargar», the timeframe «1D» and the backtest box with one full bar (it is the catalogue's best), without «Desde su publicación».</sub></td>
+<td><sub>A paid one (SNOW 1BOL): the cut preview, «El resto del script se entrega tras la compra», and the formats.</sub></td>
 </tr>
 </table>
 
-**Estados:**
-- **Cargando:** hasta que la página tiene la fila de la estrategia (de API #3, o de una lista ya cargada: la cinta, Lite o Pro), no pinta nada de la ficha ni de Cómo decide: solo la barra, con los chips de la tienda, y el pie (📱 y la barra de abajo). Con la fila de una lista, la ficha sale enseguida, explicación del indicador incluida, y lo que solo trae API #3 (las versiones y los niveles) llega después. El editor de la vista previa sale vacío hasta que llega.
+**States:**
+- **Loading:** until the page has the strategy's row (from API #3, or from a list already loaded: the strip, Lite or Pro), nothing of the strategy page or Cómo decide is drawn: only the bar with the shop's chips and the footer (📱 and the bottom bar). With a list's row, the page appears at once, indicator explanation included, and what only API #3 brings (versions and levels) follows. The preview editor is empty until it arrives.
 - **Error:**
-  - una dirección `/s/<id>` que ya no existe (por ejemplo, una estrategia del catálogo de 2024) la manda el servidor a la tienda (302), **sin aviso**;
-  - con un enlace antiguo `#s=<id>` que ya no existe, o si API #3 contesta 404 con la página ya abierta, sale el aviso `errUnknownStrategy` («No encontramos esa estrategia.») y se vuelve a la tienda;
-  - si la vista previa no llega, el editor se queda vacío, sin mensaje;
-  - si API #3 falla por otra cosa (sin red, `errLater`, `errTooMany`), sale su aviso y la dirección no cambia; si la página no tenía ya la fila de una lista, la ficha se queda en blanco y no la pide otra vez hasta recargar (o cambiar de idioma).
-- **Hecho:** la ficha completa.
+  - a `/s/<id>` that no longer exists (e.g. a 2024 catalogue strategy) is redirected to the shop by the server (302), **no notice**;
+  - an old `#s=<id>` link that no longer exists, or API #3 answering 404 with the page open: the notice `errUnknownStrategy` and back to the shop;
+  - if the preview doesn't arrive, the editor stays empty, no message;
+  - if API #3 fails otherwise (no network, `errLater`, `errTooMany`), its notice and the address doesn't change; if the page didn't already have a list's row, the strategy page stays blank and isn't fetched again until a reload (or a language switch).
+- **Done:** the full page.
 
-📱 Las tarjetas van una debajo de otra, y el editor se desplaza de lado dentro de su caja.
+📱 Cards stack, and the editor scrolls sideways inside its box.
 
-**Distinto del diseño:**
-- Toda vista previa pública va cortada, también la de las gratis. El diseño mostraba entera la gratis; está en los puntos a revisar de `API_ENDPOINTS_referencia.md`.
-- Las versiones son las del servidor: solo la 1 lleva nota («Primera publicación», como en el diseño) y la nota de la v2 del diseño no sale. Lleva fecha solo la actual (en el diseño, la v1).
-- Mientras ninguna estrategia tiene cifra desde su publicación, la caja es solo la del backtest («Backtest», con la barra «Beneficio neto %»); el diseño la enseña siempre frente a «Desde su publicación», con sus cifras de ejemplo. Con cifras, vuelve sola (decisión del dueño E11).
-- Las barras del backtest y de «Desde su publicación» miden contra el mejor backtest del catálogo, no contra el 100 %. El diseño las dibujó para sus backtests, la mayoría del 71–86 % (de 0,49 a 85,80 %); con los de 0,03–0,44 % se veían vacías.
-- La temporalidad dice el nombre del menú de TradingView («1D»); el diseño escribe «1Day», el del catálogo.
-- En una gratis, la vista previa y los formatos no hablan de comprar; el diseño pone los textos de compra también en ella.
-- El estado «Ya es tuya», sin el precio encima, no está en el diseño.
-- El título de la pestaña dice qué estrategia es; en la maqueta no cambia.
-- La explicación del indicador sale en el idioma de la página y dice lo que calcula su código en el generador, sin prometer nada; la maqueta trae la inglesa de sus datos de ejemplo.
+**Differs from the design:**
+- Every public preview is cut, free ones included: the first tree and nothing after it. The design showed the free one whole (a review point in `API_ENDPOINTS_referencia.md`).
+- Versions are the server's: only v1 has a note («Primera publicación», as in the design; the design's v2 note doesn't show), and only the current one is dated (in the design, v1).
+- Without since-release figures the box is the backtest's only; the design always sets it against «Desde su publicación», with sample figures (owner's decision E11).
+- The bars measure against the catalogue's best backtest, not 100 %: the design drew them for backtests of mostly 71–86 % (0.49 to 85.80 %), and the catalogue's 0.03–0.44 % looked empty.
+- The timeframe uses TradingView's menu name («1D»); the design writes the catalogue's «1Day».
+- On a free one the preview and formats don't talk about buying; the design uses the buying texts there too.
+- «Ya es tuya», with no price above, isn't in the design.
+- The tab title names the strategy; in the mock-up it doesn't change.
+- The indicator explanation is in the page language and says what its code in the generator computes, promising nothing; the mock-up has the English one of its sample data.
 
 ---
 
 ## 4 · Cómo decide (/s/<id>/tree)
 
-**Archivos:**
-- `static/js/tree.js`, que se carga al abrir la pestaña;
+**Files:**
+- `static/js/tree.js`, loaded when the tab opens;
 - `views/tree/*.js`;
-- `static/trees/features.json` y `static/trees/ui.json`.
+- `static/trees/features.json` and `static/trees/ui.json`.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_tree.png" alt="Cómo decide: el árbol, los deslizadores y el resultado del árbol con su puntuación"></td>
-<td width="50%"><img src="img/edgefolio_es_tree_blocks.png" alt="Cómo decide en la vista Bloques, como visitante y sin niveles publicados, con «Comprar para desbloquear»"></td>
+<td width="50%"><img src="img/edgefolio_tree.png" alt="Cómo decide: the tree, the sliders and the tree's result with its score"></td>
+<td width="50%"><img src="img/edgefolio_es_tree_blocks.png" alt="Cómo decide in the Bloques view, as a visitor without levels, with «Comprar para desbloquear»"></td>
 </tr>
 <tr>
-<td><sub>La vista Árbol de SNOW 1BOL (en inglés), como visitante y sin niveles publicados: bajo los tres pasos, «The strategy has one tree, this one, so its signal is this tree’s result.» (su bosque tiene uno solo); «Score +1.00», la escala −1 / +1 en gris, los dos ejemplos («Highest score», «Lowest score») y cada resultado con su puntuación.</sub></td>
-<td><sub>La vista Bloques, como visitante y sin niveles publicados: cada resultado neutro, con «Puntuación ±x,xx», la frase «Las puntuaciones con las que este script compra y cierra están en su script completo: aquí cada resultado enseña solo su puntuación.» y la caja con «Comprar para desbloquear».</sub></td>
+<td><sub>The Árbol view of SNOW 1BOL (in English), as a visitor; it has one tree, so the visitor gets no levels. Under the three steps, «The strategy has one tree, this one, so its signal is this tree’s result.»; «Score +1.00», the −1 / +1 scale in grey, the two examples («Highest score», «Lowest score») and each result with its score.</sub></td>
+<td><sub>The Bloques view, as a visitor without levels: each result neutral, with «Puntuación ±x,xx», the sentence «Las puntuaciones con las que este script compra y cierra están en su script completo: aquí cada resultado enseña solo su puntuación.» and the box with «Comprar para desbloquear».</sub></td>
 </tr>
 </table>
 
-**De dónde sale el árbol:**
-- **Visitante:** de la vista previa cortada: el primer árbol, con sus ramas de pago cerradas.
-- **Propietario** (con sesión y la estrategia en Mis estrategias: comprada, o pedida gratis con la sesión abierta o con un correo demostrado): del script entero (API #17), así que el árbol sale completo. Si su bosque tiene más de un árbol (hoy, 28 de las 94: 17 de 5 árboles y 11 de 3; las otras 66 tienen uno solo, como dice la cabecera de su vista previa, «RANDOM FOREST AI: 1 tree(s)»), se puede elegir cualquiera («Árbol 1 del bosque» pasa a ser un botón por árbol). El recuadro verde dice «Vista de propietario: este es el árbol completo. Descarga el script para usarlo en TradingView.», con **Descargar .pine**.
-- Si la estrategia ya es tuya, el árbol abre en la vista de propietario. Al pedir una gratis con la sesión abierta, pasa solo a esa vista, sin recargar.
-- **Cuántos árboles tiene el bosque:** lo dice la frase bajo los tres pasos, leído de la cabecera del script («RANDOM FOREST AI: N tree(s)», que trae también la vista previa). Con uno solo (66 de las 94), «La estrategia tiene un solo árbol, este, así que su señal es el resultado de este árbol.»; con más, «La estrategia combina 5 árboles como este, así que su señal no la decide un solo árbol.» (hoy, 17 de 5 árboles y 11 de 3), con la forma que pide su número (en árabe, «5 أشجار»). Sin esa cabecera, la de antes: «La estrategia combina muchos árboles como este, así que su señal no la decide un solo árbol.»
+**Where the tree comes from:**
+- **Visitor:** the cut preview: the first tree, with its paid branches locked.
+- **Owner** (signed in, with the strategy in Mis estrategias: bought, or claimed free signed in or via a proven email): the full script (API #17), so the tree is complete. If its forest has more than one tree (today 28 of 94: 17 with 5 trees and 11 with 3; the other 66 have one, as their preview header says, «RANDOM FOREST AI: 1 tree(s)»), any can be chosen («Árbol 1 del bosque» becomes one button per tree). The green box says «Vista de propietario: este es el árbol completo. Descarga el script para usarlo en TradingView.», with **Descargar .pine**.
+- If the strategy is yours, the tree opens in owner view. After a signed-in free claim it switches to that view by itself, without reload.
+- **How many trees the forest has:** the sentence under the three steps, read from the script header («RANDOM FOREST AI: N tree(s)», which the preview also carries). With one (66 of 94), «La estrategia tiene un solo árbol, este, así que su señal es el resultado de este árbol.»; with more, «La estrategia combina 5 árboles como este, así que su señal no la decide un solo árbol.», plural-aware (in Arabic, «5 أشجار»). Without that header, the old one: «La estrategia combina muchos árboles como este, así que su señal no la decide un solo árbol.»
 
-**Lo que dice cada resultado:**
-- El script compra cuando la puntuación de su bosque llega a su nivel de compra y cierra cuando baja hasta su nivel de cierre (`buyThreshold` y `sellThreshold`, que el generador elige para cada modelo: de 0,4 a 1 para comprar, de −1 a −0,5 para cerrar). La vista previa se corta antes de esas líneas.
-- **Con los niveles** (el propietario, los de su script completo; el visitante, los que publica la tienda en `catalogue/levels.json`, que API #3 manda como `buy_at` y `close_at`), cada resultado dice Comprar, Vender o Esperar, con su fuerza y su color, como en el diseño.
-- **Sin ellos** (el visitante, mientras la tienda no los publica: hoy, en las 94, porque no hay `levels.json`), ningún resultado dice Comprar, Vender ni Esperar: cada uno enseña su puntuación («Puntuación +0,89», en gris oscuro, con el icono de un medidor), en el árbol, en Bloques, en «Resultado del árbol» y en su explicación. Además:
-  - la leyenda dice «Puntuación», y debajo, por qué: «Las puntuaciones con las que este script compra y cierra están en su script completo: aquí cada resultado enseña solo su puntuación.» (`noLevels`);
-  - el tercer paso dice «El camino termina en un resultado: su puntuación, de −1 a +1.»;
-  - «Resultado del árbol» dice la puntuación a la que llega el camino (al abrir, la más alta del árbol: «Puntuación +1,00» en SNOW 1BOL); su escala dice −1 y +1, sin «Venta» ni «Compra», y va en gris, como los dos ejemplos, «Puntuación más alta» y «Puntuación más baja»;
-  - los deslizadores no pintan las zonas de Compraría, Vendería y Esperaría, que dirían qué haría la estrategia: de su leyenda queda «Umbral comprobado en el camino actual», y su ayuda dice que se ve a qué resultado llega;
-  - «Ver todas las reglas en frases» las junta en un grupo, «Resultados», de la puntuación más alta a la más baja («Da esta puntuación cuando se cumplen estas 2 condiciones a la vez:»).
-- Nunca 0,55 y −0,9, los niveles de los scripts de 2024, para el visitante: solo valen para un script completo que no dice los suyos.
-- Las dos imágenes de arriba son de este estado.
+**What each result says:**
+- The script buys when its forest's score reaches its buy level and closes when it falls to its close level (`buyThreshold` and `sellThreshold`, chosen by the generator per model: 0.4 to 1 to buy, −1 to −0.5 to close). The preview is cut before those lines.
+- **With the levels**, each result says Comprar, Vender or Esperar, with its strength and colour, as in the design. The owner gets those of their full script. The visitor gets those the shop publishes in `catalogue/levels.json` (all 94, since 2026-11-15), which API #3 sends as `buy_at` and `close_at` **only for forests of several trees** (28 of 94; owner's decision E9 in its most conservative form): with one tree, the preview's tree and its levels would be the whole model that is sold.
+- **Without them** (the visitor on the 66 one-tree strategies), no result says Comprar, Vender or Esperar: each shows its score («Puntuación +0,89», dark grey, with a gauge icon), in the tree, in Bloques, in «Resultado del árbol» and in its explanation. Also:
+  - the legend says «Puntuación» and, below, why: «Las puntuaciones con las que este script compra y cierra están en su script completo: aquí cada resultado enseña solo su puntuación.» (`noLevels`);
+  - the third step says «El camino termina en un resultado: su puntuación, de −1 a +1.»;
+  - «Resultado del árbol» shows the score the path reaches (on open, the tree's highest: «Puntuación +1,00» on SNOW 1BOL); its scale says −1 and +1, without «Venta» or «Compra», in grey, like the two examples «Puntuación más alta» and «Puntuación más baja»;
+  - the sliders don't paint the Compraría, Vendería and Esperaría zones, which would tell what the strategy would do: their legend keeps «Umbral comprobado en el camino actual», and their help says you see which result is reached;
+  - «Ver todas las reglas en frases» puts them in one group, «Resultados», highest score first («Da esta puntuación cuando se cumplen estas 2 condiciones a la vez:»).
+- Never 0.55 and −0.9, the 2024 scripts' levels, for the visitor: they only apply to a full script that doesn't state its own.
 
-**Textos e idiomas:**
-- Bajo el título, una línea explica el patrón de la estrategia en el idioma de la página: en es y en, de `static/trees/features.json`; en los otros seis, de `pat` en `static/trees/ui.json`. Va en la dirección de la página: en árabe, de derecha a izquierda, aunque empiece por un nombre latino («WaveTrend…»). Un patrón sin traducir todavía saldría en inglés, marcado como inglés (`lang="en"`).
-- La descripción de cada valor (al pasar por encima de una caja, al tocarla o con su «i») sale en el idioma de la página: en es y en, de `static/trees/features.json`; en los otros seis, de `featDesc` en `static/trees/ui.json`, las 225. Una que faltara saldría en inglés, marcada como inglés (`lang="en"`, `dir="ltr"`).
-- **Nombres de los indicadores:** las cajas, los deslizadores y el camino dicen el nombre del valor si es de uno de los patrones de la estrategia (el quinto campo de cada valor en `static/trees/features.json`; en los otros seis idiomas, `feat` de `static/trees/ui.json`). Un nombre que usan dos patrones lleva el suyo en la clave (`d@Wave_Trend_Calculation`: la `d` de WaveTrend no es la %D del RSI estocástico). Un valor del generador de 2026 dividido por el cierre (`macd__close`) lleva el nombre del valor sin `__close`, y su explicación añade «Tal como lo ve el modelo: dividido por el cierre de la vela.». `features.json` nombra, con 216 de sus 225 entradas, cada valor que toman los árboles del catálogo (las otras 9 son de TMA Overlay, un patrón que ya no usa ninguna de las 94: era de cuatro de las horarias de acciones que salieron el 26 oct). Están escritos de lo que calcula el código del generador, y una prueba falla si una vista previa publicada pregunta por uno sin nombre. Uno sin nombre saldría con su código y «Valor de este indicador tal como se usó al entrenar el modelo.».
-- **Árabe:** los signos (−1, +1, VI+, DI−, %K) llevan su marca de izquierda a derecha, y el + de una puntuación lo pone el formato del idioma, como el − («+0.89», no «0.89+»). La escala de «Resultado del árbol» va de izquierda a derecha, como su barra y los deslizadores, con cada extremo en su idioma.
+**Texts and languages:**
+- Under the title, a line explains the strategy's pattern in the page language: es and en from `static/trees/features.json`; the other six from `pat` in `static/trees/ui.json`. It follows the page direction: in Arabic right to left, even when starting with a Latin name («WaveTrend…»). An untranslated pattern would show in English, marked as English (`lang="en"`).
+- Each value's description (hovering a box, tapping it, or its «i») is in the page language: es and en from `static/trees/features.json`; the other six from `featDesc` in `static/trees/ui.json`, all 225. A missing one would show in English, marked (`lang="en"`, `dir="ltr"`).
+- **Indicator names:** boxes, sliders and the path use the value's name if it belongs to one of the strategy's patterns (the fifth field of each value in `static/trees/features.json`; in the other six languages, `feat` in `static/trees/ui.json`). A name two patterns share carries its own in the key (`d@Wave_Trend_Calculation`: WaveTrend's `d` isn't the stochastic RSI's %D). A 2026 generator value divided by the close (`macd__close`) takes the value's name without `__close`, and its explanation adds «Tal como lo ve el modelo: dividido por el cierre de la vela.». `features.json` names, with 216 of its 225 entries, every value the catalogue's trees use (the other 9 are TMA Overlay's, a pattern none of the 94 uses any more: it belonged to four of the intraday stock strategies that left on 26 Oct). They are written from what the generator's code computes, and a test fails if a published preview asks about an unnamed one. An unnamed one would show its code and «Valor de este indicador tal como se usó al entrenar el modelo.».
+- **Arabic:** signs (−1, +1, VI+, DI−, %K) carry a left-to-right mark, and a score's + is placed by the language's format, like the − («+0.89», not «0.89+»). The «Resultado del árbol» scale runs left to right, like its bar and the sliders, each end in its language.
 
-**Controles:** los mismos que en el diseño:
-- **Árbol | Bloques** (pestañas con `aria-selected`: un lector de pantalla dice cuál está puesta);
-- **Visitante | Propietario** (`aria-pressed`): empieza en Propietario si la estrategia es tuya. Si no lo es, Propietario explica cómo conseguirla: sin sesión, con **Entrar** (lleva a `/mine`, no vuelve al árbol); con sesión, que no está entre tus compras. En los dos casos, con **Comprar para desbloquear** (**Conseguirla gratis** en una gratis);
-- clic en una pregunta o en su Sí / No;
-- los resultados, con su regla (al pasar el ratón; 📱 al tocarlos). Para un lector de pantalla, cada caja de resultado se llama como lo que enseña («Esperar −0,45», «Puntuación +0,89»), en el idioma de la página;
-- arrastrar el árbol con el ratón;
-- los deslizadores de los indicadores, y **No | Sí** en los que son verdadero o falso;
-- la «i» de cada indicador, con su explicación, su valor y sus umbrales. Para un lector de pantalla, la «i» se llama «¿Qué es macd__close?» y la × de una explicación, «Cerrar», en el idioma de la página;
-- los ejemplos de compra y venta («Puntuación más alta» y «Puntuación más baja» sin niveles): ponen los valores que llevan al resultado más alto o más bajo del árbol que se ve. Con los niveles, el de compra puede acabar en uno que dice Esperar, si ningún resultado de la parte visible llega al nivel de compra del script;
-- «Ver todas las reglas en frases (N)» y «Volver a la ficha técnica».
+**Controls:** the design's:
+- **Árbol | Bloques** (tabs with `aria-selected`: a screen reader says which is on);
+- **Visitante | Propietario** (`aria-pressed`). If the strategy isn't yours, Propietario explains how to get it: signed out, with **Entrar** (goes to `/mine`, not back to the tree); signed in, that it isn't among your purchases. Both with **Comprar para desbloquear** (**Conseguirla gratis** on a free one);
+- click a question or its Sí / No;
+- the results, with their rule (hover; 📱 tap). For a screen reader each result box is named after what it shows («Esperar −0,45», «Puntuación +0,89»), in the page language;
+- drag the tree with the mouse;
+- the indicators' sliders, and **No | Sí** on true/false ones;
+- each indicator's «i», with its explanation, value and thresholds. For a screen reader the «i» is «¿Qué es macd__close?» and an explanation's × «Cerrar», in the page language;
+- the buy and sell examples («Puntuación más alta» and «Puntuación más baja» without levels): they set the values that lead to the visible tree's highest or lowest result. With levels, the buy example can end in an Esperar result if no result in the visible part reaches the script's buy level;
+- «Ver todas las reglas en frases (N)» and «Volver a la ficha técnica».
 
-**Botones de compra y descarga:**
-- **Comprar para desbloquear** (en el aviso de las ramas de pago, en la caja de Propietario y en el candado de una rama) solo añade al carrito, y lo que dice sigue al carrito de la página: con la estrategia en el carrito (sola, en un pack o en el pack propio ya añadido), «Añadida al carrito», que no la añade otra vez; quitada con el botón de la cabecera, otra vez «Comprar para desbloquear», que la vuelve a añadir. No lleva al carrito.
-- **Ya es tuya** (con sesión; lo dice API #15, como en la ficha): en la vista de visitante, el aviso dice «N ramas de este árbol están en la parte de pago. Ya es tuya: el árbol completo y todos los árboles de su bosque están en la vista de propietario.» y el candado de una rama, «Ya es tuya: esta rama y el árbol completo están en la vista de propietario.». Su botón, **Ver como propietario**, pasa a esa vista y deja el foco en **Propietario**. Nunca la añade al carrito ni la pide otra vez, tampoco si es gratis.
-- En una estrategia gratis, el árbol dice «Script completo» y «Conseguirla gratis», que abre la pantalla 6. En una gratis que no es tuya, la vista de propietario dice que se pide gratis por correo y con qué correo entrar (el de la petición), con **Entrar** (sin sesión) y **Conseguirla gratis**; nunca «compraste» ni «Cómprala».
-- **Descargar .pine** (propietario) abre su enlace de descarga (API #10) o, si no lo tiene, Mis estrategias.
+**Buy and download buttons:**
+- **Comprar para desbloquear** (in the paid-branches notice, the Propietario box and a branch's lock) only adds to the cart, and its label follows the page's cart: with the strategy in the cart (alone, in a bundle or in the pack already added), «Añadida al carrito», which doesn't add it again; removed with the header button, «Comprar para desbloquear» again, which re-adds it. It doesn't go to the cart.
+- **Ya es tuya** (signed in; API #15, as on the strategy page): in visitor view, the notice says «N ramas de este árbol están en la parte de pago. Ya es tuya: el árbol completo y todos los árboles de su bosque están en la vista de propietario.» and a branch's lock «Ya es tuya: esta rama y el árbol completo están en la vista de propietario.». Its button, **Ver como propietario**, switches to that view and leaves focus on **Propietario**. Never adds to the cart or claims again, free ones included.
+- On a free strategy, the tree says «Script completo» and «Conseguirla gratis», which opens screen 6. On a free one that isn't yours, owner view says it is claimed free by email and which email to sign in with (the claim's), with **Entrar** (signed out) and **Conseguirla gratis**; never «compraste» or «Cómprala».
+- **Descargar .pine** (owner) opens its download link (API #10) or, without one, Mis estrategias.
 
-**Estados:**
-- **Cargando:** hasta que la página tiene la fila de la estrategia, nada (como la ficha, pantalla 3); después, el mensaje de carga del árbol. Para el propietario, mientras llega el script entero (API #17), el recuadro y el candado dicen «Cargando el árbol…», con **Descargar .pine**, sobre el árbol de la vista previa.
+**States:**
+- **Loading:** until the page has the strategy's row, nothing (as on screen 3); then the tree's loading message. For the owner, while the full script arrives (API #17), the box and the lock say «Cargando el árbol…», with **Descargar .pine**, over the preview's tree.
 - **Error:**
-  - si el código del árbol no llega, sale el aviso `errShopNetwork` y la pestaña se queda vacía. Para volver a intentarlo, se pulsa otra vez «Cómo decide» (la pestaña o el botón de la ficha) o se vuelve a su pestaña (desde la ficha, otra página o Atrás): la página lo pide de nuevo, a otra dirección (`tree.js?retry=N`), porque el navegador recuerda el fallo; nunca lo pide sola. Cuando llega, el aviso se va solo. Si lo que no llegó fue una pieza del árbol (`views/tree/…`), hay que recargar la página;
-  - si no llegan sus datos, sale el mensaje de error del árbol, con el motivo («No se pudo cargar el árbol: …»);
-  - si el script completo del propietario no llega (API #17 contesta `errFileMissing`, o `errUpdateExpired` a quien tiene una versión de antes de una estrategia ya caducada con otra nueva, o falla la red), el recuadro de propietario lo dice en ámbar: «Vista de propietario: no pudimos cargar tu script completo. Descárgalo desde Mis estrategias o inténtalo más tarde.», con **Descargar .pine**. Se ve el árbol de la vista previa, y el candado de una rama ofrece lo mismo; en la vista de propietario, nunca «Comprar para desbloquear». Si el fichero falta en la tienda, **Descargar .pine** lleva a Mis estrategias con el aviso «El fichero de esta estrategia no está disponible ahora. Escríbenos y te lo mandamos.».
-- **Hecho:** el árbol.
+  - if the tree code doesn't arrive, the notice `errShopNetwork` and the tab stays empty. To retry, click Cómo decide again (the tab or the strategy page's button) or return to its tab (from the overview, another page or Back): the page asks again at another address (`tree.js?retry=N`), because the browser remembers the failure; never by itself. When it arrives, the notice goes away. If what failed was a piece of the tree (`views/tree/…`), only a reload helps;
+  - if its data doesn't arrive, the tree's error message with the reason («No se pudo cargar el árbol: …»);
+  - if the owner's full script doesn't arrive (API #17 answers `errFileMissing`, or `errUpdateExpired` for someone holding an earlier version of an expired strategy that has a newer one, or the network fails), the owner box says so in amber: «Vista de propietario: no pudimos cargar tu script completo. Descárgalo desde Mis estrategias o inténtalo más tarde.», with **Descargar .pine**. The preview's tree shows, and a branch's lock offers the same; in owner view, never «Comprar para desbloquear». If the file is missing from the shop, **Descargar .pine** goes to Mis estrategias with the notice «El fichero de esta estrategia no está disponible ahora. Escríbenos y te lo mandamos.».
+- **Done:** the tree.
 
-📱 Los deslizadores van encima del árbol. Tocar una caja abre su explicación y lleva el camino hasta ella; la explicación se queda abierta aunque la página y el árbol se muevan solos justo después, y se cierra con su × o al desplazar la página o el árbol.
+📱 The sliders go above the tree. Tapping a box opens its explanation and brings the path to it; the explanation stays open even if the page and tree move by themselves right after, and closes with its × or when the page or tree is scrolled.
 
-**Distinto del diseño:**
-- Los resultados se leen con los niveles con que opera el script, no con los comentarios `// buy|sell` de la vista previa (que marcan ±0,7 en todos): el propietario, con los de su script completo; el visitante, con los que publica la tienda (`catalogue/levels.json`, decisión del dueño E9).
-- Sin esos niveles, el visitante ve la puntuación de cada resultado, sin Comprar, Vender ni Esperar (arriba); el diseño no tiene ese estado: siempre dice comprar, vender o esperar.
-- En árabe, la escala de «Resultado del árbol» va de izquierda a derecha, como su barra; en el diseño, «بيع −1» quedaba bajo el extremo de +1, el de una compra.
-- Las cajas de los resultados se llaman como lo que enseñan; en el diseño, con su línea de Pine (`ret := 0.452000 // buy`), y un lector de pantalla oía «buy» donde la caja dice Esperar.
-- Todos los patrones del catálogo tienen su explicación, en los 8 idiomas; el diseño traía 7, en es y en. Y cada valor que toman sus árboles, su nombre y su descripción, también en los 8.
-- Si el script del propietario no llega, la tienda lo dice y ofrece descargarlo; el diseño no tiene ese estado.
-- Con una estrategia que ya es tuya, la vista de visitante no ofrece comprarla ni pedirla; el diseño no tiene ese estado.
-- «Comprar para desbloquear» sigue al carrito de la página; el diseño guardaba su propio «Añadida al carrito».
-- «Vista de propietario: este es el árbol completo», sin «primer»: el propietario ve el bosque entero y, si tiene más de un árbol (28 de las 94), elige cualquiera.
-- La frase bajo los tres pasos dice cuántos árboles tiene el bosque (uno solo en 66 de las 94); el diseño dice a todas «La estrategia combina muchos árboles como este…».
-- En el móvil, la explicación de una caja tocada se queda abierta; en el diseño se cerraba en el acto.
-- La «i» y la × de las explicaciones hablan el idioma de la página; el diseño dice «What is …?» y «Close» en todos.
-- En árabe, los deslizadores siguen yendo de izquierda a derecha.
+**Differs from the design:**
+- Results are read with the levels the script trades with (owner: their full script's; visitor: `levels.json`, E9), not the preview's `// buy|sell` comments, which mark ±0.7 everywhere.
+- The score-only state (no levels), the owner's amber box when the script doesn't arrive, and visitor view not selling what is yours: none is in the design, which always says buy, sell or wait.
+- In Arabic the «Resultado del árbol» scale runs left to right, like its bar (in the design «بيع −1» sat under the +1 end, a buy's); the sliders, too.
+- Result boxes are named after what they show; the design named them by their Pine line (`ret := 0.452000 // buy`), so a screen reader heard «buy» where the box says Esperar.
+- Every catalogue pattern and every value its trees use has its name and explanation in all 8 languages; the design had 7 patterns, in es and en.
+- «Comprar para desbloquear» follows the page's cart; the design kept its own «Añadida al carrito».
+- «Vista de propietario: este es el árbol completo», without «primer»: the owner sees and picks any tree of the forest.
+- The sentence under the three steps counts the forest's trees; the design tells every strategy «La estrategia combina muchos árboles como este…».
+- On a phone, a tapped box's explanation stays open; in the design it closed at once.
+- The «i» and the explanations' × speak the page language; the design says «What is …?» and «Close» in all.
 
 ---
 
-## 5 · Carrito y pago
+## 5 · Cart and checkout
 
-**Archivos:** `views/lite.js` (el carrito flotante), `views/pro.js` (la franja) y `lib/vals_cart.js`.
+**Files:** `views/lite.js` (the floating cart), `views/pro.js` (the strip) and `lib/vals_cart.js`.
 
-**El carrito** [Navegador `edgefolio-cart-v1`] guarda las estrategias, los packs, el pack propio y el código. Cada cambio pide un presupuesto (API #7) 120 ms después, salvo el que lo deja vacío (entonces el presupuesto se quita); solo vale la respuesta más nueva. «Carrito · N» cuenta cada estrategia, también las de un pack.
+**The cart** [Browser `edgefolio-cart-v1`] keeps the strategies, bundles, the pack and the code. Each change asks for a quote (API #7) 120 ms later, except the one that empties it (then the quote is dropped); only the newest response counts. «Carrito · N» counts every strategy, those in a bundle included.
 
-![La franja de Pro con un pack, dos estrategias y el código demo20: la escalera y lo que falta para el 20 %](img/edgefolio_es_strip.png)
+![Pro's strip with a bundle, two strategies and the code demo20: the ladder and what is missing for 20 %](img/edgefolio_es_strip.png)
 
-<sub>Un carrito del mismo importe que el del diseño (237 US$; allí, tres estrategias de 79 US$): «Inicio en cripto» (119 US$) y dos estrategias de 59 US$, con «demo20»: «15 % de descuento por volumen + 20 % con el código» y «Añade 53,01 US$ más para llegar al 20 %». La captura es del 2026-10-26: su fila de confianza aún dice «Factura por correo», y la tienda dice «Recibo por correo» (abajo, «Fila de confianza»).</sub>
+<sub>A cart of the same amount as the design's (237 US$; there, three strategies at 79 US$): «Inicio en cripto» (119 US$) and two 59 US$ strategies, with «demo20»: «15 % de descuento por volumen + 20 % con el código» and «Añade 53,01 US$ más para llegar al 20 %». Screenshot of 2026-10-26: its trust row still says «Factura por correo»; the shop says «Recibo por correo» (below, «Trust row»).</sub>
 
-| Elemento | Comportamiento |
+| Element | Behaviour |
 |---|---|
 | «Carrito · N» | — |
-| ¿Tienes un código? (Lite) / Código + **Aplicar** | El código va al servidor al pulsar **Aplicar** o con Intro (no mientras se compone en chino o en hindi). Da igual en mayúsculas o con espacios. Según `code_status`, sale «Código de descuento aplicado» o, en rojo, «Código no válido: sin descuento». Un código no válido deja de aplicarse, pero sigue escrito en la casilla. Con el carrito vacío no sale nada hasta que entra algo. Aplicar otra vez el mismo no borra el mensaje, y la casilla vacía quita el código. En Lite, la casilla ya no se cierra, y sale abierta si al llegar hay un código aplicado |
-| Escalera (Pro) | Los tramos vienen de API #1. «Añade X más para llegar al Y %» usa `next_tier.missing` (detalle bajo la tabla). Sin tramo, «Aún sin descuento por volumen» (con un código, «Aún sin descuento por volumen + 20 % con el código»); pasado el último, «Descuento máximo alcanzado». Con un código de precio fijo no hay escalera: «Aún sin descuento por volumen», sin «Añade …», y el subtotal tachado si el precio baja |
-| Totales | El subtotal tachado solo si hay descuento, y el total. En moneda local, «≈ …» («≈» va pegado al importe: nunca se queda solo al final de una línea) y «Pagas X US$ con PayPal» |
-| Fila de confianza | «PayPal: nunca vemos tu tarjeta»; «Enlaces: 7 días, 10 descargas», con las cifras de API #1, cada una con la forma que pide su número («1 día»; en árabe, «الروابط لمدة يومين وحتى 11 تنزيلًا»); «Recibo por correo» (decía «Factura por correo» hasta el 2026-11-25: es un recibo, sin datos fiscales); el correo de contacto (`CONTACT_EMAIL`, sales@tuisku.ai) |
-| **Vaciar carrito** (Pro) | Saca del carrito las estrategias, los packs y el pack propio. Las elegidas para «Arma tu pack» siguen en su tarjeta, y el código se queda, con su mensaje |
+| ¿Tienes un código? (Lite) / Code + **Aplicar** | The code goes to the server on **Aplicar** or Enter (not while composing in Chinese or Hindi). Case and spaces don't matter; the box takes 64 characters at most. By `code_status`, «Código de descuento aplicado» or, in red, «Código no válido: sin descuento». An invalid code stops applying but stays typed in the box. With an empty cart nothing shows until something goes in. Applying the same one again doesn't clear the message, and an empty box removes the code. In Lite the box no longer closes, and is open on arrival if a code is applied. [Server] After 20 invalid codes in an hour from one IP (an IPv6 /64), any code gets `errTooMany` (429) until the hour is up; without a code the quote still works |
+| Ladder (Pro) | Tiers come from API #1. «Añade X más para llegar al Y %» uses `next_tier.missing` (see below the table). No tier yet: «Aún sin descuento por volumen» (with a code, «Aún sin descuento por volumen + 20 % con el código»); past the last one, «Descuento máximo alcanzado»; when the cap already leaves the next tier nothing to add, no «Añade …». With a flat-price code there is no ladder: «Aún sin descuento por volumen», no «Añade …», and the subtotal crossed out if the price goes down |
+| Totals | The subtotal crossed out only with a discount, and the total. In local currency, «≈ …» («≈» sticks to the amount: never alone at a line end) and «Pagas X US$ con PayPal» |
+| Trust row | «PayPal: nunca vemos tu tarjeta»; «Enlaces: 7 días, 10 descargas», with API #1's figures, plural-aware («1 día»; in Arabic, «الروابط لمدة يومين وحتى 11 تنزيلًا»); «Recibo por correo» (it said «Factura por correo» until 2026-11-25: it is a receipt, without tax details); the contact email (`CONTACT_EMAIL`, sales@tuisku.ai) |
+| **Vaciar carrito** (Pro) | Removes strategies, bundles and the pack from the cart. The «Arma tu pack» picks stay on its card, and the code stays, with its message |
 
-Sobre la escalera: un tramo cuenta solo por encima de su importe. Por eso dice 53,01 US$ donde el diseño dice 53,00 (con el mismo carrito de 237 US$), y con el carrito vacío dice 160,01 US$.
+On the ladder: a tier counts only above its amount. Hence 53,01 US$ where the design says 53,00 (with the same 237 US$ cart), and 160,01 US$ with an empty cart.
 
-![Pro en español con dos estrategias en el carrito: el total en euros y lo que se paga en dólares con PayPal](img/edgefolio_pro_es.png)
+![Pro in Spanish with two strategies in the cart: the total in euros and what is paid in dollars with PayPal](img/edgefolio_pro_es.png)
 
-<sub>En moneda local: el total en euros y, debajo, «Pagas … US$ con PayPal». El carrito flotante de Lite, con un código, sale en la pantalla 1.</sub>
+<sub>In local currency: the total in euros and, below, «Pagas … US$ con PayPal». Lite's floating cart, with a code, is in screen 1.</sub>
 
-**Descuentos** [Servidor]:
-- Por tramos: más de 160 US$ → 15 %; más de 290 → 20 %; más de 500 → 25 %; más de 1.000 → 40 %; más de 2.500 → 70 %.
-- Un código suma su porcentaje al del tramo, con un tope del 70 % para el total: el código quita solo lo que queda hasta el tope. En el tramo del 70 % no quita nada, y la franja de Pro dice solo «70 % de descuento por volumen», sin «+ N % con el código» (sigue diciendo «Código de descuento aplicado»). El presupuesto da lo que quita cada parte después del tope (`tier_rate`, `code_rate`).
-- Un código de precio fijo pone ese precio a cada estrategia suelta, y entonces no se aplica el tramo. Los packs y el pack propio se quedan con su precio.
+**Discounts** [Server]:
+- By tier: over 160 US$ → 15 %; over 290 → 20 %; over 500 → 25 %; over 1,000 → 40 %; over 2,500 → 70 %.
+- A code adds its percentage to the tier's, with a 70 % cap on the total (`MAX_DISCOUNT`): the code only takes what is left up to the cap. In the 70 % tier it takes nothing, and Pro's strip says just «70 % de descuento por volumen», without «+ N % con el código» (still «Código de descuento aplicado»). The quote gives what each part takes after the cap (`tier_rate`, `code_rate`).
+- A flat-price code sets that price on each loose strategy, and then no tier applies; bundles and the pack keep their price. Since 2026-11-15 no loose strategy goes below the cap, and if the cart would cost less without the code, it is charged as without it.
 
-**Pagar:**
-1. Con el carrito vacío, no hace nada (Pro enseña **Pagar** también vacío, como el diseño).
-2. API #8 crea el pedido en PayPal por el total del servidor. **Pagar** queda ocupado (gris, con una rueda), así que un doble clic no crea dos pedidos. Si el carrito lleva algo que ya es de la cuenta (`errAlreadyOwned`), no se crea: la página lo quita, sale «Carrito actualizado» y se vuelve a pulsar **Pagar**.
-3. El navegador va a PayPal (`approve_url`).
-4. Si se aprueba, PayPal vuelve a `/thanks?token=<pedido>` (pantalla 7).
-5. Si se cancela, vuelve a `/?checkout=cancel`: la tienda, en el modo que tenía, con el carrito y el código intactos, sin aviso. Con el botón Atrás del navegador, **Pagar** se libera.
+**Pay:**
+1. With an empty cart it does nothing (Pro shows **Pagar** even empty, like the design).
+2. API #8 creates the PayPal order for the server's total. **Pagar** goes busy (grey, with a spinner), so a double click doesn't create two orders. With something the account owns in the cart (`errAlreadyOwned`, below), no order: **Pagar** is pressed again once the page has removed it.
+3. The browser goes to PayPal (`approve_url`).
+4. Approved, PayPal returns to `/thanks?token=<order>` (screen 7).
+5. Cancelled, back to `/?checkout=cancel`: the shop in its mode, cart and code intact, no notice. With the browser's Back button, **Pagar** is freed.
 
-**Estados:**
-- **Vacío:** Lite no muestra el carrito; Pro muestra «Carrito · 0», «Aún sin descuento por volumen», «Añade 160,01 US$ más para llegar al 15 %» y un total de 0 (en español, «≈ 0 €» y «Pagas 0,00 US$ con PayPal»).
-- **Cargando:**
-  - se ve el presupuesto anterior hasta que llega el nuevo;
-  - **Pagar** está ocupado mientras se crea el pedido.
+**States:**
+- **Empty:** Lite doesn't show the cart; Pro shows «Carrito · 0», «Aún sin descuento por volumen», «Añade 160,01 US$ más para llegar al 15 %» and a total of 0 (in local currency, «≈ 0 €» and «Pagas 0,00 US$ con PayPal»).
+- **Loading:** the previous quote shows until the new one arrives; **Pagar** is busy while the order is created.
 - **Error:**
-  - código no válido;
-  - un aviso con `errPackSize`, `errNothingToPay`, `errPayPal` o `errLater`. Por ejemplo, un pack propio guardado con una estrategia que ahora es gratis da `errPackSize`. Un carrito guardado con solo estrategias que ahora son gratis cuenta 0 US$, y **Pagar** da `errNothingToPay`;
-  - `errBundleOverlap` no llega desde la página: al llegar, de dos packs que comparten estrategia se queda el primero;
-  - las estrategias o los packs que ya no se venden salen solos del carrito, sin aviso;
-  - [Servidor] con la sesión abierta, una estrategia suelta que ya es de la cuenta (un carrito de antes de entrar, o de otra pestaña) no se presupuesta ni se cobra: el presupuesto y el pedido contestan `errAlreadyOwned` (409) con sus ids. La página la quita del carrito, pide otra vez el presupuesto de lo demás y lo dice el aviso «Carrito actualizado»: «Lo que ya es tuyo no se vuelve a cobrar: lo hemos quitado del carrito. Está en Mis estrategias.». En un pack o en el pack propio, sí se vende.
-- **Hecho:** PayPal.
+  - invalid code;
+  - a notice with `errPackSize`, `errNothingToPay`, `errPayPal`, `errTooMany` or `errLater`. E.g. a saved pack holding a strategy that is now free gives `errPackSize`; a saved cart of only strategies that are now free totals 0 US$, and **Pagar** gives `errNothingToPay`;
+  - `errBundleOverlap` never comes from the page: on arrival, of two bundles sharing a strategy the first is kept;
+  - strategies or bundles no longer sold leave the cart by themselves, no notice; a saved code the server can't take (over 64 characters) is forgotten;
+  - [Server] signed in, a loose strategy the account owns (a cart from before signing in, or from another tab) isn't quoted or charged: quote and order answer `errAlreadyOwned` (409) with its ids. The page removes it from the cart, quotes the rest again and shows «Carrito actualizado»: «Lo que ya es tuyo no se vuelve a cobrar: lo hemos quitado del carrito. Está en Mis estrategias.». In a bundle or the pack it is still sold.
+- **Done:** PayPal.
 
-📱 El carrito flotante va 76 px por encima del borde, sobre la barra de abajo.
+📱 The floating cart sits 76 px above the edge, over the bottom bar.
 
-**Distinto del diseño:**
-- PayPal de verdad (en la maqueta, **Pagar** lleva directo a Gracias), con **Pagar** ocupado (gris, con una rueda) mientras se crea el pedido, y las cifras del servidor.
-- La escalera dice 53,01 en vez de 53,00.
-- Intro aplica el código.
-- Con el tope, la franja suma solo lo que el código quita (la maqueta lo suma sin mirar el tope).
-- Lo que ya es de la cuenta no se vende suelto: sus tarjetas dicen «Ya es tuya», y un carrito que lo lleva lo pierde, con el aviso «Carrito actualizado» (decisión del dueño E8). El diseño no tiene ese estado.
-- La fila de confianza dice los días y las descargas de los ajustes, cada cifra con su forma; la maqueta los escribe fijos.
+**Differs from the design:**
+- Real PayPal (in the mock-up **Pagar** goes straight to Thanks), **Pagar** busy while the order is created, and the server's figures: the ladder says 53.01 instead of 53.00, and with the cap the strip adds only what the code takes (the mock-up ignores the cap).
+- Enter applies the code.
+- What the account owns isn't sold loose, and «Carrito actualizado» (owner's decision E8): not in the design.
+- The trust row says the settings' days and downloads, plural-aware; the mock-up writes them fixed.
 
 ---
 
-## 6 · Estrategia gratis por correo (diálogo)
+## 6 · Free strategy by email (dialog)
 
-**Archivos:** `views/dialogs.js` y `lib/vals_pages.js`.
+**Files:** `views/dialogs.js` and `lib/vals_pages.js`.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_free_error.png" alt="El diálogo con un correo mal escrito: el aviso bajo el campo y el borde en rojo"></td>
-<td width="50%"><img src="img/edgefolio_es_free_sent.png" alt="El diálogo después de enviar: «Hecho. Mira tu correo: el enlace vale 7 días.»"></td>
+<td width="50%"><img src="img/edgefolio_free_error.png" alt="The dialog with a mistyped email: the message under the field and the red border"></td>
+<td width="50%"><img src="img/edgefolio_es_free_sent.png" alt="The dialog after sending: «Hecho. Mira tu correo: el enlace vale 7 días.»"></td>
 </tr>
 <tr>
-<td><sub>Un correo mal escrito: el texto del núcleo bajo el campo, con el borde rojo.</sub></td>
-<td><sub>Hecho: el enlace va por correo, nunca en la respuesta.</sub></td>
+<td><sub>A mistyped email: the core's text under the field, with a red border.</sub></td>
+<td><sub>Done: the link goes by email, never in the response.</sub></td>
 </tr>
 </table>
 
-1. **Se abre** con **Descargar** en una estrategia gratis (pantallas 1–3), o con «Conseguirla gratis» en el árbol.
-   - El cursor va al campo del correo, salvo en pantallas táctiles (allí, al propio diálogo).
-   - Al cerrarse, el foco vuelve al botón que lo abrió.
-2. **La casilla de novedades** empieza **sin marcar** cada vez que se abre el diálogo.
+1. **Opens** with **Descargar** on a free strategy (screens 1–3), or «Conseguirla gratis» in the tree (focus: «Keyboard»).
+2. **The newsletter box** starts **unticked** every time the dialog opens.
 3. **Enviarme el enlace:**
-   - **Correo vacío:** `errEmailRequired`, bajo el campo y con el borde rojo (texto del núcleo).
-   - **Correo mal escrito:** `errEmailInvalid`, igual (texto del núcleo).
-   - **Correo bien escrito:** se envía (API #12).
-     - Si el servidor rechaza el correo, el error sale también bajo el campo.
-     - Los demás rechazos salen como aviso, con el diálogo abierto: `errFreeDaily` (más de 10 al día con el mismo correo), `errTooMany` (más de 20 por hora desde la misma IP), `errFileMissing` (el script no está en el servidor), `errNotFree`, `errUnknownStrategy` o `errLater`.
-   - **Hecho:** «Hecho. Mira tu correo: el enlace vale 7 días.» y **Volver a la tienda**, que se lleva el foco (en una pantalla táctil, el propio diálogo). Los días son los de `DOWNLOAD_DAYS` (API #1), con la forma que pide su número, como en la fila de confianza («1 día»; en árabe, «11 يومًا»).
-   - **Otra vez:** el correo escrito sigue en el campo hasta que se recarga la página. Con sesión, el campo no trae el correo de la cuenta.
-   - Un clic fuera del diálogo no lo cierra.
-4. **El correo** («Tu estrategia gratis: …») lleva el enlace del .pine y el del .zip (7 días, 10 descargas), y el de Mis estrategias. El enlace nunca va en la respuesta del servidor.
-5. **Con la casilla marcada,** el correo pide confirmar las novedades (doble opt-in, RGPD).
-   - El enlace lleva a `/?news=confirmed` y al aviso «Suscripción confirmada».
-   - Si caducó (vale 30 días) o ya se usó, lleva a `/?news=expired` y al aviso «Ese enlace de confirmación ha caducado».
-   - Si ese correo ya confirmó las novedades, el correo no lleva el enlace.
-6. **Dónde aparece la estrategia:** con sesión, en Mis estrategias en seguida, el árbol pasa a la vista de propietario y su tarjeta y su ficha dicen «Ya es tuya», sin recargar. Sin sesión, cuando la cuenta demuestre ese correo (pantalla 8).
-7. **Teclado:**
-   - **×** («Cerrar») o **Esc** cierran el diálogo.
-   - **Intro** envía, salvo mientras se compone texto en chino o en hindi.
-   - **Tab** no sale del diálogo.
+   - **Empty email:** `errEmailRequired`, under the field with a red border (core text).
+   - **Mistyped email:** `errEmailInvalid`, likewise (core text).
+   - **Well-formed email:** sent (API #12). If the server refuses the address, the error also goes under the field. Other refusals are notices, with the dialog open: `errFreeDaily` (more than 10 a day for the same email by the same requester, the account or the IP, or 20 a day for that email from everyone; since 2026-11-15), `errTooMany` (more than 20 an hour from the same IP), `errFileMissing` (the script isn't on the server), `errNotFree`, `errUnknownStrategy` or `errLater`.
+   - **Done:** «Hecho. Mira tu correo: el enlace vale 7 días.» and **Volver a la tienda**, which takes focus (on a touch screen, the dialog itself). The days are `DOWNLOAD_DAYS` (API #1), plural-aware («1 día»; in Arabic, «11 يومًا»).
+   - **Again:** the typed email stays in the field until reload. Signed in, the field isn't prefilled with the account's email.
+4. **The email** («Tu estrategia gratis: …») carries the .pine and .zip links (7 days, 10 downloads) and the Mis estrategias link. The link never goes in the server's response.
+5. **With the box ticked,** the email asks to confirm the newsletter (double opt-in, GDPR) and carries an unsubscribe link (`/api/news/unsubscribe`, which deletes the sign-up and leads to `/?news=unsubscribed` and «Baja hecha»; since 2026-11-15).
+   - The confirm link leads to `/?news=confirmed` and «Suscripción confirmada».
+   - Expired (it lasts 30 days) or already used: `/?news=expired` and «Ese enlace de confirmación ha caducado».
+   - If that email already confirmed the newsletter, the email has no confirm link.
+   - [Server] The daily `purge` task (04:00 Madrid) deletes sign-ups unconfirmed for 30 days and free claims whose link expired 90 days ago.
+6. **Where the strategy shows:** signed in and sent to the account's own email (or one it has proven), in Mis estrategias at once; the tree switches to owner view and its card and strategy page say «Ya es tuya», without reload. Sent to another address, or signed out: once an account proves that email (screen 8).
+7. **Closing:** **×** («Cerrar») or **Esc**; a click outside doesn't. **Enter** sends (not while composing Chinese or Hindi).
 
-**Estados:**
-- **Vacío:** el formulario.
-- **Cargando:** el botón no envía otra vez mientras espera la respuesta (no cambia de aspecto).
-- **Error:** bajo el campo, o como aviso.
-- **Hecho:** el mensaje verde.
+**States:**
+- **Empty:** the form.
+- **Loading:** the button doesn't send again while waiting (its look doesn't change).
+- **Error:** under the field, or as a notice.
+- **Done:** the green message.
 
-📱 Si mide más que la pantalla (un móvil tumbado, 844×390, en alemán o con un aviso arriba), el diálogo se desliza por dentro: «Enviarme el enlace» siempre se alcanza.
+📱 If it is taller than the screen (a phone on its side, 844×390, in German or with a notice on top), the dialog scrolls inside: «Enviarme el enlace» is always reachable.
 
-**Distinto del diseño:**
-- La casilla de novedades empieza sin marcar cada vez que se abre el diálogo; en el diseño se queda como estaba.
-- Se desliza por dentro cuando no cabe; en el diseño, no.
-- La casilla es un botón: Tab y Espacio llegan a ella. En el diseño no se alcanza con el teclado.
-- El diálogo se queda con el teclado: el cursor entra en el campo y, mandado, el foco va a «Volver a la tienda»; al cerrarse, vuelve al botón que lo abrió.
-- El enlace va por correo de verdad (7 días, 10 descargas). El rechazo del servidor a la dirección sale bajo el campo y los demás, como aviso (el diseño no tiene avisos).
-- El «Hecho» dice los días de los ajustes, con su forma; la maqueta escribe 7.
+**Differs from the design:**
+- The newsletter box starts unticked every time (the design keeps it as it was), and is a button that Tab and Space reach (not in the design).
+- It scrolls inside when it doesn't fit, and keeps the keyboard; the design does neither.
+- The link really goes by email; refusals show under the field or as notices (the design has no notices).
+- «Hecho» says the settings' days, plural-aware; the mock-up writes 7.
 
 ---
 
-## 7 · Gracias (/thanks)
+## 7 · Thanks (/thanks)
 
-**Archivos:** `views/thanks.js`; el tutorial de instalación está en `views/dialogs.js`.
+**Files:** `views/thanks.js`; the install tutorial is in `views/dialogs.js`.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_install.png" alt="Justo después de pagar: el tutorial de instalación, paso 1 de 5"></td>
-<td width="50%"><img src="img/edgefolio_thanks.png" alt="La página de gracias: el pedido y una fila por estrategia con sus descargas"></td>
+<td width="50%"><img src="img/edgefolio_install.png" alt="Right after paying: the install tutorial, step 1 of 5"></td>
+<td width="50%"><img src="img/edgefolio_thanks.png" alt="The Thanks page: the order and one row per strategy with its downloads"></td>
 </tr>
 <tr>
-<td><sub>La primera vez, el tutorial de instalación se abre solo.</sub></td>
-<td><sub>Al cerrarlo: el pedido, «Descargar todo» y una fila por estrategia.</sub></td>
+<td><sub>The first time, the install tutorial opens by itself.</sub></td>
+<td><sub>Once closed: the order, «Descargar todo» and one row per strategy.</sub></td>
 </tr>
 </table>
 
-1. PayPal vuelve a `/thanks?token=<pedido>`. Sin `token`, la página lleva a la tienda.
-2. **El cobro** (API #9) cobra el pedido y devuelve el recibo.
-   - Repetirlo, por ejemplo al recargar, no cobra otra vez.
-   - Con el primer cobro sale el recibo por correo: las líneas, el total y el enlace a Mis estrategias. Va al correo de la cuenta que compró o, sin sesión, al de PayPal.
-   - Los importes del correo salen a la inglesa («47.45 USD»), también en español: el formato de cada idioma en el servidor está pedido al núcleo (`CAMBIOS.md`, «Para el núcleo» 8).
-3. **El carrito** de este navegador se vacía con el cobro que paga el pedido (`paid_now`): las estrategias, los packs y el pack propio. El código aplicado se queda. Abrir otra vez la página de gracias (el historial, un marcador), o abrirla en otro navegador, no toca el carrito. Mientras se cobra, el carrito no pide presupuesto: con la sesión abierta, lo que se acaba de pagar ya es de la cuenta, y el servidor lo rechazaría (`errAlreadyOwned`).
-4. **El pedido:** el total en USD y «Pagado con PayPal · Pedido <id de PayPal>». El cobro devuelve también el correo de quien pagó, recortado, pero la página no lo enseña.
-5. **Los enlaces:**
-   - **Quién los ve:** el navegador que hizo el pedido, la cuenta que lo hizo o, en un pedido hecho sin cuenta, una cuenta que demostró su correo (el del pedido o el de PayPal). Ven una fila por estrategia (también las de un pack) con:
-     - **.pine** y **.zip** (API #10);
-     - **Ficha técnica ↗** y **Cómo decide ↗**, en otra pestaña.
+1. PayPal returns to `/thanks?token=<order>`. Without `token`, the page goes to the shop.
+2. **The capture** (API #9) captures the order and returns the receipt.
+   - Repeating it (a reload, say) doesn't charge again. If the capture call fails, the server first asks PayPal about the order: a capture PayPal made without its answer arriving counts as done (since 2026-11-14).
+   - The first capture emails the receipt: the lines, the total, the Mis estrategias link with how to see a purchase made without an account (confirm the email in «¿Compraste sin cuenta?»), the links' days and downloads, and the contact address for an invoice with tax details. It goes to the email of the account that bought or, signed out, to the PayPal one.
+   - Email amounts are in English format («47.45 USD»), also in Spanish: per-language formatting on the server is asked of the core (`CAMBIOS.md`, «Para el núcleo» 8).
+3. **This browser's cart** empties with the capture that pays the order (`paid_now`): strategies, bundles and the pack. The applied code stays. Opening the Thanks page again (history, a bookmark), or in another browser, doesn't touch the cart. While capturing, the cart doesn't ask for a quote: signed in, what was just paid is already the account's, and the server would refuse it (`errAlreadyOwned`).
+4. **The order:** the total in USD and «Pagado con PayPal · Pedido <PayPal id>». The capture also returns the payer's masked email, only to whoever may see the links; the page doesn't show it.
+5. **The links:**
+   - **Who sees them:** the browser that placed the order, the account that placed it or, for a guest order, an account that proved its email (the order's or the PayPal one). They see one row per strategy (bundle ones included) with:
+     - **.pine** and **.zip** (API #10);
+     - **Ficha técnica ↗** and **Cómo decide ↗**, in a new tab.
 
-     Encima, **Descargar todo** (API #11): un .zip con el .pine de cada enlace que aún vale. Los gastados o caducados no van, sin aviso. Cada descarga gasta una de las 10 del enlace.
-   - **Cualquier otro** ve «Tus enlaces están en Mis estrategias» (`linksHiddenTitle`, `linksHiddenText`), con **Entrar para descargar** (`signInToDownload`). Sin sesión, el botón lleva a entrar (`/login?next=/mine`; el núcleo ofrece contraseña, enlace por correo o llave de acceso) y después a Mis estrategias; con la sesión de otra cuenta, va directo a Mis estrategias.
-   - **Un enlace gastado o caducado** (un clic aquí o el enlace de un correo) deja esta página: sin sesión, va a la tienda; con sesión, a Mis estrategias. Sale el aviso del motivo: `errDownloadLimit`, `errLinkExpired`, `errLinkNotFound`, `errStrategyGone` (la estrategia salió del catálogo, como las 49 horarias de acciones del 26 oct 2026), `errFileMissing` (el script no está en el servidor) o, el de una versión de antes de una estrategia ya caducada que tiene otra nueva, `errUpdateExpired`.
-6. **El tutorial de instalación** (5 pasos), solo con los enlaces a la vista:
-   - se abre solo hasta que se cierra una vez [Navegador `edgefolio-install-v1`];
-   - usa la primera estrategia del pedido: su archivo, su gráfico y «Abrir TICKER en TradingView» con su intervalo;
-   - **×**, **Esc** o **Listo** lo cierran; un clic fuera, no;
-   - se desliza como el recorrido, también con el ratón desde el logo de TradingView de su paso 2;
-   - se puede reabrir con **Ver el tutorial** (desde el paso 1) o con las casillas de los pasos (desde ese paso).
+     Above, **Descargar todo** (API #11): one .zip with the .pine of each link still valid; spent or expired ones are left out, no notice. Each download spends one of the link's 10.
+   - **Anyone else** sees «Tus enlaces están en Mis estrategias» (`linksHiddenTitle`, `linksHiddenText`), with **Entrar para descargar** (`signInToDownload`). Signed out, the button goes to sign-in (`/login?next=/mine`; the core offers password, email link or passkey) and then to Mis estrategias; signed in as another account, straight to Mis estrategias.
+   - **A spent or expired link** (a click here or a link in an email) leaves this page: signed out to the shop, signed in to Mis estrategias, with a notice of the reason: `errDownloadLimit`, `errLinkExpired`, `errLinkNotFound`, `errStrategyGone` (the strategy left the catalogue, like the 49 intraday stock ones on 26 Oct 2026), `errFileMissing` (the script isn't on the server) or, for an earlier version of an expired strategy that has a newer one, `errUpdateExpired`. A `HEAD` request (a mail scanner, a link preview) only looks, without spending a download.
+6. **The install tutorial** (5 steps), only with the links visible:
+   - opens by itself until it is closed once [Browser `edgefolio-install-v1`];
+   - uses the order's first strategy: its file, its chart and «Abrir TICKER en TradingView» with its interval;
+   - **×**, **Esc** or **Listo** close it; a click outside doesn't;
+   - swipes like the tour, also with the mouse from its step 2 TradingView logo;
+   - reopens with **Ver el tutorial** (from step 1) or the step boxes (from that step).
 
-   Con los enlaces escondidos no hay bloque «Añádela a TradingView» ni **Ver el tutorial**, y el tutorial no se abre: los enlaces y el tutorial están en Mis estrategias.
-7. **Ir a Mis estrategias** (sin sesión, entrar antes) y **Volver a la tienda**: con la sesión abierta, lo que se acaba de comprar ya dice «Ya es tuya» en sus tarjetas, sin recargar.
+   With hidden links there is no «Añádela a TradingView» block nor **Ver el tutorial**, and the tutorial doesn't open: links and tutorial are in Mis estrategias.
+7. **Ir a Mis estrategias** (signed out, sign in first) and **Volver a la tienda**: signed in, what was just bought already says «Ya es tuya» on its cards, without reload.
 
-![La página de gracias abierta en otro navegador: el pedido, sin enlaces, con «Entrar para descargar»](img/edgefolio_es_thanks_other.png)
+![The Thanks page opened in another browser: the order, without links, with «Entrar para descargar»](img/edgefolio_es_thanks_other.png)
 
-<sub>Un pedido pagado, abierto en otro navegador: «Tus enlaces están en Mis estrategias» y «Entrar para descargar», sin bloque de instalación.</sub>
+<sub>A paid order opened in another browser: «Tus enlaces están en Mis estrategias» and «Entrar para descargar», no install block.</sub>
 
-**Estados:**
-- **Cargando:** solo la barra y el pie del núcleo: no hay pedido que mostrar hasta que contesta el cobro.
-- **Error:** `errPayment` (PayPal no cobró el importe del pedido), `errPayPal`, `errUnknownOrder` o `errAccountClosed` (la cuenta que hizo el pedido se borró mientras pagaba: no se cobra). Sale un aviso y se vuelve a la tienda.
-- **Hecho:** el pedido y sus enlaces.
+**States:**
+- **Loading:** only the core's bar and footer: there's no order to show until the capture answers.
+- **Error:** a notice, and the shop.
+  - `errPayment` (PayPal didn't capture the order's amount), `errPayPal`, `errUnknownOrder`, `errAccountClosed` (the account that placed the order was deleted while paying: not captured) or `errStrategyGone` (a strategy of the order left the catalogue while paying: not captured): back to the shop.
+  - `errPayPalCapture` (PayPal hasn't confirmed the capture), `errPaymentPending` (PayPal is reviewing it) or no network: the shop shows, but the address keeps `/thanks?token=…`, so a reload asks again; the notice says not to pay again.
+- **Done:** the order and its links.
 
-**Distinto del diseño:**
-- El número de pedido es el de PayPal, no «EF-xxxxx».
-- Los enlaces caducan, se cuentan y solo los ve quien compró.
-- Con los enlaces escondidos, sin el bloque de instalación (el diseño no tiene ese estado).
+**Differs from the design:**
+- The order number is PayPal's, not «EF-xxxxx».
+- Links expire, are counted, and only the buyer sees them.
+- With hidden links, no install block (the design has no such state).
 
 ---
 
 ## 8 · Mis estrategias (/mine)
 
-**Archivos:** `views/mine.js` y `lib/vals_pages.js`.
+**Files:** `views/mine.js` and `lib/vals_pages.js`.
 
 <table>
 <tr>
-<td width="50%"><img src="img/edgefolio_mine_proof.png" alt="Mis estrategias al abrir el enlace del correo: confirmar que el correo con el que se pagó es de la cuenta"></td>
-<td width="50%"><img src="img/edgefolio_mine.png" alt="Mis estrategias: cada compra con su .pine y su .zip, su ficha y cómo decide, y las favoritas"></td>
+<td width="50%"><img src="img/edgefolio_mine_proof.png" alt="Mis estrategias on opening the email's link: confirm that the email used to pay belongs to the account"></td>
+<td width="50%"><img src="img/edgefolio_mine.png" alt="Mis estrategias: each purchase with its .pine and .zip, its strategy page and Cómo decide, and the favourites"></td>
 </tr>
 <tr>
-<td><sub>Se compró sin cuenta: el enlace del correo pregunta si ese correo es de la cuenta.</sub></td>
-<td><sub>Confirmado, las compras de ese correo salen en la lista.</sub></td>
+<td><sub>Bought without an account: the email's link asks whether that email belongs to the account.</sub></td>
+<td><sub>Once confirmed, that email's purchases show in the list.</sub></td>
 </tr>
 </table>
 
-**Entrar:**
+**Sign-in:**
 
-![La página de entrar del núcleo: contraseña, enlace por correo, llave de acceso y registro](img/edgefolio_es_login.png)
+![The core's sign-in page: password, email link, passkey and sign-up](img/edgefolio_es_login.png)
 
-<sub>Sin sesión, `/login?next=/mine` (núcleo 0.31): contraseña, «Entrar con un enlace por correo», «Entrar con una llave de acceso» y «Regístrate aquí».</sub>
+<sub>Signed out, `/login?next=/mine` (core 0.31): password, «Entrar con un enlace por correo», «Entrar con una llave de acceso» and «Regístrate aquí».</sub>
 
-- Pide sesión. Sin ella, el núcleo lleva a `/login?next=/mine`, y cada camino de esa página vuelve aquí:
-  - el correo y la contraseña («Entrar»);
-  - «Regístrate aquí» (`/register?next=/mine`): la cuenta nueva llega directa a `/mine`;
-  - «Entrar con un enlace por correo» (núcleo 0.26, `/cuenta/enlace?next=/mine`): llega un correo con un enlace y un código de 8 cifras, que caducan en 15 minutos y valen una vez. El enlace pide pulsar «Entrar»; el código se escribe en la pantalla que lo pidió. Con un correo sin cuenta, la crea;
-  - «Entrar con una llave de acceso» (núcleo 0.31), con una llave que la cuenta ya tiene. Sale con `ZLECITOOL_PUBLIC_URL` en `https` (en desarrollo, en `localhost`).
-- La primera vez que una cuenta con contraseña entra con el enlace sin haber demostrado su correo, la contraseña deja de valer (el núcleo lo avisa antes) y se cierran sus otras sesiones. Entonces el núcleo lleva a «Mi cuenta», no a `/mine`.
-- Con un segundo factor en la cuenta (núcleo 0.31), el núcleo pide el código antes de volver. La tienda no lo exige: `tool.json` no lo pide.
-- [Núcleo] Como mucho 3 enlaces por correo y 10 por IP a la hora. Después, `errTooManyResets` («Ya se han pedido varios enlaces. Prueba otra vez dentro de una hora.»).
-- Entrar con el enlace demuestra el correo para el núcleo, no para la tienda: «¿Compraste sin cuenta?» sigue saliendo.
-- Al entrar, las favoritas del navegador pasan a la cuenta (API #21), y luego se lee la lista (API #15).
+- Needs a session. Without one, the core goes to `/login?next=/mine`, and every way out of that page returns here:
+  - email and password («Entrar»);
+  - «Regístrate aquí» (`/register?next=/mine`): the new account lands straight on `/mine`;
+  - «Entrar con un enlace por correo» (core 0.26, `/cuenta/enlace?next=/mine`): an email with a link and an 8-digit code, valid 15 minutes and once. The link asks to press «Entrar»; the code is typed on the screen that asked for it. An email without an account creates one;
+  - «Entrar con una llave de acceso» (core 0.31), with a passkey the account already has; shown with `ZLECITOOL_PUBLIC_URL` on `https` (in development, on `localhost`).
+- The first time an account with a password signs in by link without having proven its email, the password stops working (the core warns first) and its other sessions close. The core then goes to «Mi cuenta», not `/mine`.
+- With a second factor on the account (core 0.31), the core asks for the code before returning. The shop doesn't require it: `tool.json` doesn't ask for it.
+- [Core] At most 3 links per email and 10 per IP an hour. Then `errTooManyResets` («Ya se han pedido varios enlaces. Prueba otra vez dentro de una hora.»).
+- Signing in by link proves the email for the core, not for the shop: «¿Compraste sin cuenta?» still shows.
+- On sign-in, the browser's favourites move to the account (API #21), then the list is read (API #15).
 
-**Qué es de la cuenta** [Servidor]:
-- lo que hizo con la sesión abierta;
-- lo que se hizo sin cuenta con un correo que la cuenta ha demostrado en la tienda.
+**What belongs to the account** [Server]:
+- what it did while signed in (a free claim, only if sent to the account's own email or one it has proven);
+- what was done without an account with an email the account has proven in the shop. A proof lasts 12 months; then it is asked again (since 2026-11-15).
 
-Nunca entra algo solo porque coincide con el correo de alta.
+Nothing ever comes in just because it matches the sign-up email.
 
-**Una fila por estrategia**, aunque se comprara dos veces o se renovara su enlace; la más reciente arriba:
-- «Comprada el …» o «Descarga gratuita el …», con la fecha de la primera vez, y el pedido si se pagó.
-- «Enlace válido N días más» o «El enlace caducó». También caduca al gastar las 10 descargas, y deja de valer el de una versión de antes cuando hay una nueva y la estrategia de pago ya caducó (daría la nueva).
-- **.pine** y **.zip**, mientras el enlace vale.
-- **Pedir un enlace nuevo**, cuando el enlace ya no vale (API #16).
-  - Da otros 7 días y 10 descargas.
-  - La fecha y el pedido se quedan, y el script es el de la versión de hoy.
-  - Con un enlace que aún vale, no cambia nada.
-  - [Servidor] Con una versión nueva y la estrategia de pago caducada, no da ninguno: la tienda guarda un script por estrategia, el de hoy. Contesta `errUpdateExpired` («Esta estrategia caducó: su versión nueva ya no está incluida en tu compra.»).
-- **Obtener la actualización · vN**, si hay una versión más nueva que la del enlace y la estrategia no ha caducado: hasta la «Expiry date» de la cabecera de su script (hoy, el 13 jun 2027 en las 94). Hace la misma llamada, sin cobrar: la actualización es gratis hasta entonces (decisión del dueño del 26 oct 2026). Después no sale, y API #16 no da la versión nueva (`errUpdateExpired`). En una gratis sale siempre. Hoy todas están en la v1: no sale a nadie.
-- **Ficha técnica ↗** y **Cómo decide ↗**, en otra pestaña.
-- Un enlace de descarga que ya no vale, abierto en una pestaña (el del correo o el de Gracias), vuelve aquí con el porqué en un aviso (`errDownloadLimit`, `errLinkExpired`, `errUpdateExpired`…). Sin sesión, vuelve a la tienda.
+**One row per strategy**, even if bought twice or its link renewed; newest on top:
+- «Comprada el …» or «Descarga gratuita el …», with the date of the first time, and the order if paid.
+- «Enlace válido N días más» or «El enlace caducó». It also expires after the 10 downloads, and an earlier version's link stops working when there is a newer one and the paid strategy has expired (it would give the new one).
+- **.pine** and **.zip**, while the link works.
+- **Pedir un enlace nuevo**, once the link no longer works (API #16).
+  - Gives another 7 days and 10 downloads.
+  - Date and order stay; the script is today's version.
+  - With a link still valid, nothing changes; two clicks at once give one link.
+  - [Server] With a newer version and the paid strategy expired, none: the shop keeps one script per strategy, today's. It answers `errUpdateExpired` («Esta estrategia caducó: su versión nueva ya no está incluida en tu compra.»); the strategy can then be bought again.
+  - [Server] A free claim of a strategy that has since become paid isn't renewed: `errNoLongerFree` («Esta estrategia ya no es gratis: para tener un enlace nuevo, cómprala.»). Its link serves the claimed version until it expires; after that the strategy can be bought (2026-11-15).
+- **Obtener la actualización · vN**, if there is a newer version than the link's and the strategy hasn't expired (its «Expiry date», screen 3, item 7). Same call, no charge: the update is free until then (owner's decision of 26 Oct 2026). After that it doesn't show, and API #16 doesn't give the new version (`errUpdateExpired`). On a free one it always shows, while it stays free. Today all are v1: it shows to nobody.
+- **Ficha técnica ↗** and **Cómo decide ↗**, in a new tab.
+- A download link that no longer works, opened in a tab (the email's or Thanks'), comes back here with the reason in a notice (screen 7, «The links»). Signed out, to the shop.
+- A free claim's row goes 90 days after its link expired (the `purge` task, screen 6).
 
-**¿Compraste sin cuenta?** (`proofTitle`, `proofText`). Sale cuando el correo de la cuenta aún no está demostrado en la tienda (`proof_needed`), o después de un enlace usado o caducado; mandado, se queda con `proofSent`.
-1. Se escribe el correo; por defecto, el de la cuenta. «Enviarme el enlace» o **Intro** → API #18 → `proofSent` («Hecho. Revisa ese correo: el enlace vale 24 horas.»), y el campo desaparece. La respuesta es siempre la misma, así que no dice si con ese correo se compró algo.
-   - **Correo vacío o mal escrito:** no se manda. Sale bajo el campo, con el borde rojo, `errEmailRequired` o `errEmailInvalid` (textos del núcleo). Al escribir, se va. Si el servidor rechaza la dirección (su regla es más estricta), `errEmailInvalid` sale también bajo el campo. Los demás rechazos salen en un aviso: `errTooMany` (más de 10 en 10 minutos desde la misma IP), `errLater`, o `errLoginRequired` si la sesión se cerró.
-   - El campo se puede vaciar para escribir otro correo: no vuelve el de la cuenta.
-   - **Intro** no envía mientras se compone texto (chino, hindi).
-   - **Hecho:** `proofSent`, y se queda, también cuando el bloque salió por un enlace usado o caducado. Un lector de pantalla lo oye: va con el título del bloque en una región viva (`aria-live`), que ya está en la página antes de pedir el enlace.
-   - Si el correo ya está demostrado en esta cuenta (`emails` de API #15), la página no llama a API #18: sale el aviso «Ya está confirmado» (`proofProvenTitle` / `proofProvenText`). El bloque se queda para escribir otro, y al escribir, el aviso se va. (Si API #15 aún no llegó, la llamada se hace y el servidor contesta lo de siempre, sin mandar nada.)
-2. El correo («Confirma tu correo en Edgefolio») lleva `/mine?proof=<token>`, que vale 24 horas, una vez y solo para esta cuenta. Abierto sin sesión, el núcleo pide entrar y después vuelve a `/mine?proof=<token>`.
-3. Al abrirlo, la página pregunta de qué correo es (API #19) sin gastarlo. Sale «Confirma tu correo» (`proofConfirmTitle`), el texto `proofConfirm` y el botón «Sí, <correo> es mío» (`proofAs`), con el enlace de Privacidad. Recargar la página no gasta el enlace.
-4. El clic confirma (API #20): `?proof=` sale de la dirección y la lista se vuelve a leer con los pedidos y las descargas gratis de ese correo. Si el correo demostrado es el de la cuenta, el bloque desaparece; si es otro (por ejemplo, el de PayPal), el bloque sigue, porque el de la cuenta aún no está demostrado.
-5. Si el enlace está usado, caducado o es de otra cuenta, el bloque vuelve a salir con `errProofExpired` dentro, como nota naranja (no es un aviso flotante), y el formulario para pedir otro. Pasa también al abrir otra vez un enlace ya confirmado.
+**¿Compraste sin cuenta?** (`proofTitle`, `proofText`). Shows while the account's email isn't proven in the shop (`proof_needed`), or after a used or expired link; once sent, it stays with `proofSent`.
+1. Type the email; by default the account's. «Enviarme el enlace» or **Enter** → API #18 → `proofSent` («Hecho. Revisa ese correo: el enlace vale 24 horas.»), and the field goes. The answer is always the same, so it doesn't reveal whether anything was bought with that email (nor whether it went out: nothing goes to an address that already got 5 that day from any account, again within 60 seconds, or with 5 already pending on the account).
+   - **Empty or mistyped email:** not sent. Under the field, with a red border, `errEmailRequired` or `errEmailInvalid` (core texts); typing clears it. If the server refuses the address (its rule is stricter), `errEmailInvalid` under the field too. Other refusals are notices: `errTooMany` (more than 10 in 10 minutes from one IP), `errLater`, or `errLoginRequired` if the session closed.
+   - The field can be emptied for another email (the account's doesn't come back); **Enter** doesn't send while composing (Chinese, Hindi).
+   - **Done:** `proofSent`, which stays, also when the block came from a used or expired link. A screen reader hears it: it sits with the block's title in a live region (`aria-live`) already on the page before the link is asked for.
+   - If the email is already proven on this account (`emails` of API #15), the page doesn't call API #18: the notice «Ya está confirmado» (`proofProvenTitle` / `proofProvenText`) shows. The block stays for another email, and typing clears the notice. (If API #15 hasn't arrived yet, the call goes and the server answers as always, sending nothing.)
+2. The email («Confirma tu correo en Edgefolio») carries `/mine?proof=<token>`, valid 24 hours, once, and only for this account. Opened signed out, the core asks to sign in and returns to `/mine?proof=<token>`.
+3. On opening, the page asks which email it is for (API #19) without spending it: «Confirma tu correo» (`proofConfirmTitle`), the `proofConfirm` text and the «Sí, <correo> es mío» button (`proofAs`), with the Privacidad link. A reload doesn't spend the link.
+4. The click confirms (API #20): `?proof=` leaves the address and the list is read again with that email's orders and free downloads. If the proven email is the account's, the block goes; if another (e.g. the PayPal one), it stays, because the account's isn't proven yet.
+5. A used, expired or other-account link brings the block back with `errProofExpired` inside, as an orange note (not a floating notice), and the form to ask for another. Same when reopening an already confirmed link.
 
-**Favoritas:**
-- Son las de la cuenta (API #15).
-- Las alertas **Versión nueva**, **Bajada de precio** y **En un pack** y el ♥ cambian al momento y se guardan con API #21 / #22. Si el servidor no lo guarda (un 401 porque la sesión se cerró en otra pestaña, u otro fallo), vuelven a como los tiene la cuenta, la favorita a su sitio de la lista, y sale el aviso (con el 401, `errLoginRequired`).
-- [Servidor] Los correos de las alertas los manda cada día, a las 09:00 de Madrid, la tarea `send_alerts` del reloj del núcleo (`"schedule"` de `tool.json`), una vez entre todos los procesos y servidores; `flask --app app edgefolio send-alerts` la corre a mano. Sus enlaces llevan `ZLECITOOL_PUBLIC_URL`: sin ella, en producción, no sale ninguno. Solo van a un correo demostrado en la tienda («¿Compraste sin cuenta?»): entrar con el enlace del núcleo no basta. Nunca a una cuenta borrada (`privacy.closed`).
+**Favourites:**
+- The account's (API #15).
+- The alerts **Versión nueva**, **Bajada de precio** and **En un pack** and the ♥ change at once and are saved with API #21 / #22. If the server doesn't save (a 401 because the session closed in another tab, or another failure), they revert to the account's state, the favourite back in its place in the list, with a notice (on 401, `errLoginRequired`).
+- [Server] Alert emails go out daily at 09:00 Madrid, by the `send_alerts` task on the core's clock (`"schedule"` in `tool.json`), once across all processes and servers; `flask --app app edgefolio send-alerts` runs it by hand. Their links use `ZLECITOOL_PUBLIC_URL`: without it, in production, none go out. Only to an email proven in the shop («¿Compraste sin cuenta?»): signing in with the core's link isn't enough. Never to a deleted account (`privacy.closed`).
 
-**Botones:**
-- **Añádela a TradingView** abre el tutorial de instalación, con la primera de la lista (o con la que se acaba de comprar, si se llegó desde Gracias). Sale solo cuando la cuenta tiene alguna (API #15): sin ninguna, no hay estrategia que enseñar.
+**Buttons:**
+- **Añádela a TradingView** opens the install tutorial with the list's first strategy (or the one just bought, if coming from Thanks). Only when the account has one (API #15).
 - **Volver a la tienda.**
-- **Salir** (`signOut`), junto a «Has entrado como …», cierra la sesión y lleva a la tienda.
+- **Salir** (`signOut`), next to «Has entrado como …», signs out and goes to the shop.
 
-**Mis datos** (núcleo 0.30): no están en esta pantalla. Descargar los datos y borrar la cuenta están en el menú de la cuenta → «Mi cuenta» → «Mis datos» (`/cuenta/datos`).
-- Lo de la tienda lo exporta y lo borra `edgefolio/your_data.py`: lo hecho con la sesión y lo hecho sin cuenta con un correo demostrado. Ahí cuenta también el de la cuenta si lo demostró el núcleo (al entrar con el enlace); Mis estrategias, en cambio, pide la prueba de la tienda.
-- Al borrar la cuenta, los pedidos se quedan (los pide la ley fiscal), sin el correo, sin el de PayPal y sin el resumen de la cookie de quien compró. Lo demás se va: las descargas gratis, las favoritas, las pruebas de correo y, de cada correo demostrado, su alta en las novedades y su fila del buzón (`edgefolio_mailbox`).
+**Mis datos** (core 0.30): not on this screen. Downloading the data and deleting the account are in the account menu → «Mi cuenta» → «Mis datos» (`/cuenta/datos`).
+- The shop's part is exported and erased by `edgefolio/your_data.py`: what was done signed in and what was done without an account with a proven email. There the account's own email also counts if the core proved it (sign-in by link); Mis estrategias, instead, needs the shop's proof.
+- On account deletion, orders stay (tax law requires them), without the email, the PayPal one or the buyer cookie's hash. The rest goes: free downloads, favourites, email proofs and, for each proven email, its newsletter sign-up and its mailbox row (`edgefolio_mailbox`).
 
-**Estados:**
-- **Cargando:** hasta que llega API #15 se ven el título, «Has entrado como …» con **Salir**, la caja de Favoritas y **Volver a la tienda**; ni filas, ni el bloque de la prueba, ni «Añádela a TradingView». Mientras, las favoritas no dicen que no haya ninguna.
-- **Vacío:**
-  - sin compras no sale la lista ni «Añádela a TradingView» (no está diseñado);
-  - sin favoritas, «Pulsa el corazón de una estrategia para seguirla.», ya con API #15.
+**States:**
+- **Loading:** until API #15 arrives: the title, «Has entrado como …» with **Salir**, the Favoritas box and **Volver a la tienda**; no rows, no proof block, no «Añádela a TradingView». Meanwhile the favourites don't claim there are none.
+- **Empty:**
+  - no purchases: no list and no «Añádela a TradingView» (not designed);
+  - no favourites: «Pulsa el corazón de una estrategia para seguirla.», once API #15 has arrived.
 - **Error:**
-  - al abrir (API #15) o con el enlace de la prueba (API #19), una sesión que ya no vale (401) lleva a entrar;
-  - una alerta, el ♥, «Pedir un enlace nuevo» o «Enviarme el enlace» con la sesión ya cerrada (en otra pestaña) dejan el aviso `errLoginRequired` («Tu sesión ha caducado. Vuelve a entrar para seguir.») y la página no se mueve;
-  - los demás rechazos, un aviso.
-- **Hecho:** las filas y las favoritas.
+  - a 401 on opening (API #15) or with the proof link (API #19) goes to sign-in;
+  - with the session closed in another tab, an alert, the ♥, «Pedir un enlace nuevo» or «Enviarme el enlace» leave `errLoginRequired` («Tu sesión ha caducado. Vuelve a entrar para seguir.») and the page stays;
+  - other refusals, a notice.
+- **Done:** rows and favourites.
 
-**Distinto del diseño:**
-- Pide cuenta.
-- Tiene el bloque «¿Compraste sin cuenta?», que dice bajo el campo lo que falla.
-- **Salir** junto a «Has entrado como …»: el diseño no lo tiene.
-- Sin nada de la cuenta, sin «Añádela a TradingView»; en el diseño, Mis estrategias siempre tiene compras.
-- El enlace nuevo da la versión de hoy, no la de la compra.
-- «Obtener la actualización» sale solo mientras la estrategia no ha caducado; en el diseño, siempre.
+**Differs from the design:**
+- Needs an account.
+- Has the «¿Compraste sin cuenta?» block, which says under the field what is wrong.
+- **Salir** next to «Has entrado como …»: not in the design.
+- With nothing on the account, no «Añádela a TradingView»; in the design Mis estrategias always has purchases.
+- A new link gives today's version, not the purchased one.
+- «Obtener la actualización» only while the strategy hasn't expired; in the design, always.
 
 ---
 
-## 9 · Móvil (390 px) con la barra de abajo
+## 9 · Phone (390 px) with the bottom bar
 
-**Archivo:** `views/phonebar.js`. Sale por debajo de 640 px.
+**File:** `views/phonebar.js`. Shows below 640 px.
 
 <table>
 <tr>
-<td align="center"><img src="img/edgefolio_phone.png" alt="Lite en un móvil, con la barra de abajo" width="240"></td>
-<td align="center"><img src="img/edgefolio_phone_cart.png" alt="El carrito flotante y la píldora Comparar, sobre la barra de abajo" width="240"></td>
-<td align="center"><img src="img/edgefolio_phone_tree.png" alt="Cómo decide en un móvil: los tres pasos que lo explican y el resultado del árbol" width="240"></td>
+<td align="center"><img src="img/edgefolio_phone.png" alt="Lite on a phone, with the bottom bar" width="240"></td>
+<td align="center"><img src="img/edgefolio_phone_cart.png" alt="The floating cart and the Compare pill, above the bottom bar" width="240"></td>
+<td align="center"><img src="img/edgefolio_phone_tree.png" alt="Cómo decide on a phone: the three steps that explain it and the tree's result" width="240"></td>
 </tr>
 <tr>
-<td><sub>Lite, con la barra de abajo.</sub></td>
-<td><sub>El carrito flotante y Comparar, encima de la barra. Captura del 2026-10-26: «Invoice by email» es hoy «Receipt by email» («Recibo por correo»).</sub></td>
-<td><sub>Cómo decide, sin niveles publicados: los tres pasos y, debajo, «The strategy has one tree, this one…» (SNOW 1BOL tiene un solo árbol); «Score +1.00» en el resultado del árbol; más abajo, los deslizadores, encima del árbol.</sub></td>
+<td><sub>Lite, with the bottom bar.</sub></td>
+<td><sub>The floating cart and Compare, above the bar. Screenshot of 2026-10-26: «Invoice by email» is now «Receipt by email» («Recibo por correo»).</sub></td>
+<td><sub>Cómo decide without levels (SNOW 1BOL has one tree): the three steps and, below, «The strategy has one tree, this one…»; «Score +1.00» in the tree's result; further down, the sliders, above the tree.</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="img/edgefolio_es_phone_pro.png" alt="Pro en un móvil: la barra del núcleo en cuatro filas, la franja del carrito y el principio del panel" width="240"></td>
-<td align="center"><img src="img/edgefolio_es_phone_mine.png" alt="Mis estrategias en un móvil, con «Mías» en azul" width="240"></td>
+<td align="center"><img src="img/edgefolio_es_phone_pro.png" alt="Pro on a phone: the core's bar in four rows, the cart strip and the start of the panel" width="240"></td>
+<td align="center"><img src="img/edgefolio_es_phone_mine.png" alt="Mis estrategias on a phone, with «Mías» in blue" width="240"></td>
 <td></td>
 </tr>
 <tr>
-<td><sub>Pro: la barra del núcleo en cuatro filas, la franja del carrito y el principio del panel.</sub></td>
-<td><sub>Mis estrategias, con «Mías» en azul.</sub></td>
+<td><sub>Pro: the core's bar in four rows, the cart strip and the start of the panel.</sub></td>
+<td><sub>Mis estrategias, with «Mías» in blue.</sub></td>
 <td></td>
 </tr>
 </table>
 
-| Botón | Qué pasa |
+| Button | What happens |
 |---|---|
-| **Tienda** | La tienda, arriba. Sale en azul si ya estás en ella |
-| **Buscar** | La tienda, con el cursor en su buscador (`data-search`). En Lite, la tienda arriba; en Pro, el buscador justo bajo la barra fija |
-| **Carrito** (con número) | En Pro, la franja del carrito, bajo la barra. En Lite no se mueve nada, porque el carrito flotante ya está a la vista. Desde otra página, la tienda arriba |
-| **Mías** | Pantalla 8. Sale en azul si estás en ella. Sin sesión, la página de entrar del núcleo (`/login?next=/mine`), que no lleva la barra de abajo |
+| **Tienda** | The shop, at the top. Blue if you're already there |
+| **Buscar** | The shop with the cursor in its search (`data-search`). In Lite, the shop at the top; in Pro, the search just under the fixed bar |
+| **Carrito** (with count) | In Pro, the cart strip, under the bar. In Lite nothing moves: the floating cart is already in view. From another page, the shop at the top |
+| **Mías** | Screen 8. Blue when there. Signed out, the core's sign-in page (`/login?next=/mine`), which has no bottom bar |
 
-**Medidas y colocación:**
-- La barra mide 61 px, y sus botones, 44 px de alto.
-- La barra lleva `data-zt-bottom` (núcleo 0.28): la carcasa mide lo que tapa y deja ese sitio bajo el pie. El pie acaba justo encima de la barra.
-- El carrito flotante y la píldora Comparar van a 76 px del borde, y los avisos, encima de ellos. En Lite, con algo en el carrito, «Comparar · N» va dentro del carrito flotante.
-- Con un diálogo abierto, el velo tapa el carrito flotante y la barra: el aviso va arriba, y el diálogo baja o se acorta para no quedar debajo. «Enviarme el enlace» queda a la vista; con el móvil tumbado (844×390), la gratis se desliza por dentro hasta él.
+**Sizes and placement:**
+- The bar is 61 px, its buttons 44 px tall.
+- The bar carries `data-zt-bottom` (core 0.28): the shell measures what it covers and leaves that room under the footer. The footer ends just above the bar.
+- The floating cart and the Compare pill sit 76 px from the edge, notices above them. In Lite, with something in the cart, «Comparar · N» goes inside the floating cart.
+- With a dialog open, the backdrop covers the floating cart and the bar: the notice goes to the top, and the dialog moves down or shrinks so as not to sit under it. «Enviarme el enlace» stays in view; with the phone on its side (844×390), the free dialog scrolls inside to it.
 
-**Cómo se adapta la página:**
-- La barra del núcleo ocupa cuatro filas (165 px) y se queda arriba al bajar.
-- Las tarjetas van en una columna.
-- El panel de Pro va encima de la lista, y la Tabla se desplaza de lado dentro de su caja: la página no.
-- Los diálogos ocupan el ancho menos 16 px por lado (358 px), y su velo tapa la barra de abajo. Al abrirse, el foco va al propio diálogo, sin teclado ni contorno.
-- La barra de abajo sale en la tienda (Lite y Pro), la ficha, Cómo decide, Gracias y Mis estrategias. Las páginas del núcleo (entrar, «Mi cuenta», «Mis datos») no la llevan.
-- Ninguna pantalla se desplaza de lado a 390 px, tampoco en árabe.
+**How the page adapts:**
+- The core's bar takes four rows (165 px) and stays at the top on scroll.
+- Cards in one column.
+- Pro's panel goes above the list, and the Tabla scrolls sideways inside its box: the page doesn't.
+- Dialogs take the width minus 16 px per side (358 px), and their backdrop covers the bottom bar. On open, focus goes to the dialog itself, without keyboard or outline.
+- The bottom bar shows on the shop (Lite and Pro), the strategy page, Cómo decide, Thanks and Mis estrategias. The core's pages (sign-in, «Mi cuenta», «Mis datos») don't have it.
+- No screen scrolls sideways at 390 px, Arabic included.
 
-**Distinto del diseño:**
-- La barra lleva `data-zt-bottom` y la carcasa del núcleo deja su sitio bajo el pie (núcleo 0.28); el diseño pone detrás de la barra un hueco fijo de 64 px.
-- Los avisos son de la tienda (el diseño no los tiene): van encima del carrito flotante y de la píldora y, con un diálogo abierto, arriba.
+**Differs from the design:**
+- The bar carries `data-zt-bottom` and the core's shell leaves its room under the footer (core 0.28); the design puts a fixed 64 px gap behind the bar.
+- Notices are the shop's (the design has none): above the floating cart and the pill and, with a dialog open, at the top.
 
 ---
 
-## Teclado
+## Keyboard
 
-| Tecla | Dónde | Resultado |
+| Key | Where | Result |
 |---|---|---|
-| **Tab** | Barra | En orden: «Edgefolio», el modo elegido de Lite \| Pro, Mis estrategias, Ver tutorial, TradingView, moneda, idioma y Entrar (o la cuenta). Después, la cinta y la página |
-| **← → ↑ ↓** | Lite \| Pro | Cambian de modo, como un clic, y el foco va con él. El grupo es un solo alto de Tab: el modo elegido |
-| **Intro**, **Espacio** | Lite \| Pro, TradingView, moneda | Los activan |
-| **Intro**, **Tab**, **Esc** | Menús de idioma y de la cuenta (núcleo) | Intro lo abre, Tab recorre sus opciones y Esc lo cierra. Salir con Tab no lo cierra |
-| **Esc** | Recorrido de bienvenida, tutorial de instalación | Lo cierra y lo marca como visto |
-| **Esc** | Comparar, selector del pack, diálogo de la gratis, desplegable de Pro | Cierra uno cada vez, en ese orden. Del desplegable, el foco vuelve a su botón |
-| **Tab**, **Mayús+Tab** | Recorrido, tutorial de instalación, selector del pack, Comparar, diálogo de la gratis | Dan la vuelta dentro del diálogo |
-| **→ / ←** | Los dos tutoriales | Paso siguiente o anterior (al revés en árabe) |
-| **Intro** | Botón de un desplegable de Pro | Lo abre; Tab lleva a su buscador |
-| **Intro** | Casillas mín. y máx. de Pro | Aplica el valor |
-| **Intro** | Casilla del código (Lite y Pro) | Aplica el código; no mientras se compone texto (chino, hindi) |
-| **Intro** | Correo de la gratis y de «¿Compraste sin cuenta?» | Envía; no mientras se compone texto (chino, hindi) |
-| **Tab**, **Espacio**, **Intro** | Casilla de novedades, «Solo GRATIS», filas de los filtros, cabeceras de la Tabla, el ticker de cada fila de la Tabla | Llegan a ellos y los activan, porque son botones |
-| — | Avisos flotantes | Solo se cierran con su ×; Esc no los cierra |
+| **Tab** | Bar | In order: «Edgefolio», the selected Lite \| Pro mode, Mis estrategias, Ver tutorial, TradingView, currency, language and Entrar (or the account). Then the strip and the page |
+| **← → ↑ ↓** | Lite \| Pro | Switch mode, like a click, and focus goes with it. The group is a single Tab stop: the selected mode |
+| **Enter**, **Space** | Lite \| Pro, TradingView, currency | Activate them |
+| **Enter**, **Tab**, **Esc** | Language and account menus (core) | Enter opens, Tab walks its options, Esc closes. Leaving with Tab doesn't close it |
+| **Esc** | Welcome tour, install tutorial | Closes it and marks it seen |
+| **Esc** | Compare, pack picker, free dialog, Pro dropdown | Closes one at a time, in that order. From the dropdown, focus returns to its button |
+| **Tab**, **Shift+Tab** | Tour, install tutorial, pack picker, Compare, free dialog | Wrap around inside the dialog |
+| **→ / ←** | Both tutorials | Next or previous step (reversed in Arabic) |
+| **Enter** | A Pro dropdown's button | Opens it; Tab goes to its search |
+| **Enter** | Pro's min and max boxes | Applies the value |
+| **Enter** | Code box (Lite and Pro) | Applies the code; not while composing (Chinese, Hindi) |
+| **Enter** | Email in the free dialog and in «¿Compraste sin cuenta?» | Sends; not while composing (Chinese, Hindi) |
+| **Tab**, **Space**, **Enter** | Newsletter box, «Solo GRATIS», filter rows, Tabla headers, each Tabla row's ticker | Reach and activate them: they are buttons |
+| — | Floating notices | Only their × closes them; Esc doesn't |
 
-- **Los diálogos se quedan con el teclado.** Al abrirse, el foco entra en su botón de avanzar (**Continuar**, o **Listo** si el tutorial de instalación se abre en su último paso), en el buscador (el selector del pack), en la × (Comparar) o en el campo del correo (la gratis); en una pantalla táctil, en el propio diálogo, sin contorno. Mientras están abiertos, la página de detrás no se alcanza (ni con Tab, ni con el ratón, ni con un lector de pantalla) y no se desplaza; los avisos sí: su × se pulsa. Al cerrarse (×, **Esc**, **Hecho**, **Empezar**, **Listo** o la última columna de Comparar), el foco vuelve al botón que lo abrió. Si se abrió solo (el recorrido de la primera vez, el tutorial de /thanks) o ese botón ya no está (la píldora de Comparar, sin estrategias), va a la página (`<main>`), y el siguiente Tab sigue desde el principio del contenido.
-- **El foco se ve** en todo lo que se pulsa: el contorno del núcleo y, en los cuatro buscadores (Lite, Pro, un desplegable de Pro y el selector del pack), su caja, con el borde azul y el halo del diseño.
-- **Las × dicen lo que hacen:** «Cerrar» (`dialogClose`, del núcleo) en el diálogo de la gratis, en Comparar, en los avisos, en las explicaciones de las tarjetas de Lite y en las del árbol; «Quitar …» (`removeName`) en cada columna de Comparar («Quitar NVDA · 1M00») y en cada filtro activo de Pro («Quitar Símbolo: ADAUSDT, AVAXUSDT»). El recorrido y el tutorial de instalación dicen «Cerrar el tutorial» (`tourClose`, del núcleo). En el diseño, las demás se llaman «×».
+- **Dialogs keep the keyboard.** On open, focus enters their forward button (**Continuar**, or **Listo** if the install tutorial opens on its last step), the search (pack picker), the × (Compare) or the email field (free dialog); on a touch screen, the dialog itself, without outline. While open, the page behind can't be reached (by Tab, mouse or screen reader) and doesn't scroll; notices can: their × works. On close (×, **Esc**, **Hecho**, **Empezar**, **Listo** or Compare's last column), focus returns to the opener. If it opened by itself (the first-visit tour, the /thanks tutorial) or that button is gone (the Compare pill, with no strategies left), focus goes to the page (`<main>`), and the next Tab continues from the start of the content.
+- **Focus is visible** on everything clickable: the core's outline and, in the four search boxes (Lite, Pro, a Pro dropdown and the pack picker), their box, with the design's blue border and halo.
+- **The × say what they do:** «Cerrar» (`dialogClose`, core) on the free dialog, Compare, notices, Lite's card explanations and the tree's; «Quitar …» (`removeName`) on each Compare column («Quitar NVDA · 1M00») and each active Pro filter («Quitar Símbolo: ADAUSDT, AVAXUSDT»). The tour and the install tutorial say «Cerrar el tutorial» (`tourClose`, core). In the design, the others are named «×».

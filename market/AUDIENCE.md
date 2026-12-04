@@ -1,26 +1,26 @@
-# Audiencia · Edgefolio
+# Audience · Edgefolio
 
-Los dos tipos de cliente que ya tiene la tienda, con sus dos modos (Lite y Pro: `docs/VISION.md`, «Para
-quién»), y lo que objetan, con lo que la tienda ya les contesta. Sale de `docs/PANTALLAS.md`, del recorrido
-de bienvenida (`tour1Lite`, `tour1Pro`) y de la idea 7 del «Improvements Lab» (la fila de confianza «contesta
-las dudas de siempre antes de la primera compra»).
+The two kinds of customer the shop already has, with their two modes (Lite and Pro: `docs/VISION.md`, «Para
+quién»), and what they object to, with what the shop already answers. It comes from `docs/PANTALLAS.md`, from the
+welcome tour (`tour1Lite`, `tour1Pro`) and from idea 7 of the «Improvements Lab» (the trust row «answers the usual
+doubts before the first purchase»).
 
-| Quién | Qué busca | Por dónde entra |
+| Who | What they look for | Where they enter |
 |---|---|---|
-| **Quien empieza** | una estrategia hecha para un mercado que conoce (una empresa, una cripto), sin entender de indicadores | Lite: la búsqueda, las pestañas (Destacadas, Tasa de acierto, Acciones, Cripto, Gratis, Novedades), los packs y la nota |
-| **Quien ya opera** | estrategias que pasen sus filtros (beneficio neto, acierto, caída máxima, temporalidad, indicadores…) | Pro: los 21 filtros con histograma, las tres vistas y Comparar |
+| **Beginners** | a strategy made for a market they know (a company, a crypto), without understanding indicators | Lite: the search, the tabs (Destacadas, Tasa de acierto, Acciones, Cripto, Gratis, Novedades), the packs and the grade |
+| **Active traders** | strategies that pass their filters (net profit, hit rate, max drawdown, timeframe, indicators…) | Pro: the 21 filters with histogram, the three views and Compare |
 
-## Lo que objetan, y lo que la tienda contesta
+## What they object to, and what the shop answers
 
-| La duda | Lo que contesta | Dónde |
+| The doubt | The answer | Where |
 |---|---|---|
-| «Estará ajustada al pasado» | el aviso de sobreajuste, con entre cuántas probadas se eligieron; la nota | Lite y Pro, pantallas 1 y 2 |
-| «No sé cómo decide» | Cómo decide, el árbol, gratis en su parte visible | pantalla 4 |
-| «¿Y mi tarjeta?» | «PayPal: nunca vemos tu tarjeta» | la fila de confianza (pantalla 5) |
-| «¿Y si pierdo el archivo?» | «Enlaces: 7 días, 10 descargas», y uno nuevo desde Mis estrategias | la fila de confianza; pantalla 8 |
-| «No sé ponerla en TradingView» | el tutorial de instalación, en cinco pasos | Gracias y Mis estrategias (pantallas 7 y 8) |
-| «Quiero probar antes» | las diez gratis, por correo | el diálogo de la gratis (pantalla 6) |
+| «It will be fitted to the past» | the overfitting notice, with how many tested it was chosen from; the grade | Lite and Pro, screens 1 and 2 |
+| «I don't know how it decides» | «Cómo decide», the tree, free in its visible part | screen 4 |
+| «What about my card?» | «PayPal: nunca vemos tu tarjeta» | the trust row (screen 5) |
+| «What if I lose the file?» | «Enlaces: 7 días, 10 descargas», and a new one from Mis estrategias | the trust row; screen 8 |
+| «I don't know how to put it in TradingView» | the install tutorial, in five steps | the Thanks screen and Mis estrategias (screens 7 and 8) |
+| «I want to try first» | the ten free strategies, by email | the free-claim dialog (screen 6) |
 
-## La competencia
+## Competition
 
-Sin escribir: ningún documento del repo la nombra. Va a «Para el dueño» del informe del ciclo 0.36.
+Not written: no document in the repo names it. It goes to «Para el dueño» of the 0.36 cycle report.

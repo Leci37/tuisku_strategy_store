@@ -1,17 +1,17 @@
-# Precios · Edgefolio
+# Pricing · Edgefolio
 
-Lo que la tienda enseña de precios y de dónde sale. **Ningún precio se escribe aquí**: el de cada estrategia
-está en el catálogo y lo demás, en la configuración; por qué y cómo se calcula, en `docs/COSTES.md`.
+The prices the shop shows and where they come from. **No price is written here**: each strategy's is in the
+catalogue and the rest in the configuration; why and how it is calculated, in `docs/COSTES.md`.
 
-| Lo que se ve | Dónde | De dónde sale |
+| What is seen | Where | Where it comes from |
 |---|---|---|
-| El precio de cada estrategia (o «Gratis») | las tarjetas de Lite, las filas de Pro, la ficha | `Price` de `catalogue/catalogue.csv` (lo publica el generador) |
-| El aproximado en tu moneda, «≈ 67 €» | en los 7 idiomas que no son el inglés | los cambios del BCE del día (la tarea `fx_update`); se paga en USD |
-| Los packs, con «Ahorra un N %» | Lite, la fila de los packs | `catalogue/bundles.json` |
-| «Arma tu pack · 5 por 249 US$» | Lite, la última tarjeta de los packs | `PACK_SIZE`, `PACK_PRICE` |
-| La escalera de descuentos por volumen | Pro, arriba; el carrito | `DEFAULT_TIERS` de `edgefolio/settings.py`, que la página pide a `/api/config`: no pueden no coincidir |
-| El código de descuento | el carrito | `DISCOUNT_CODES` (nunca llega a la página: sólo si vale y cuánto descuenta) |
-| «Pagas X US$ con PayPal» | el carrito | el total que calcula el servidor (`/api/quote`) |
+| Each strategy's price (or «Gratis») | the Lite cards, the Pro rows, the strategy page | `Price` of `catalogue/catalogue.csv` (published by the generator) |
+| The approximate in your currency, «≈ 67 €» | in the 7 non-English languages | the day's ECB FX rates (the `fx_update` task); payment is in USD |
+| The packs, with «Ahorra un N %» | Lite, the packs row | `catalogue/bundles.json` |
+| «Arma tu pack · 5 por 249 US$» | Lite, the last pack card | `PACK_SIZE`, `PACK_PRICE` |
+| The volume discount ladder | Pro, at the top; the cart | `DEFAULT_TIERS` of `edgefolio/settings.py`, which the page asks of `/api/config`: they cannot differ |
+| The discount code | the cart | `DISCOUNT_CODES` (never reaches the page: only whether it is valid and how much it takes off) |
+| «Pagas X US$ con PayPal» | the cart | the total the server calculates (`/api/quote`) |
 
-Sin créditos ni tabla de precios del núcleo: la tienda no tiene `"prices"` en `tool.json`. Con los pagos en el
-núcleo, el precio incluirá el IVA (decidido el 2026-11-24, `docs/DECISIONES.md`).
+No credits or core price table: the shop has no `"prices"` in `tool.json`. With payments in the core, the price
+will include VAT (decided on 2026-11-24, `docs/DECISIONES.md`).

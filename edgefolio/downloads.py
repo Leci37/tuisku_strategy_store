@@ -12,6 +12,7 @@ la vista previa de un enlace en un chat) sólo mira, con ``usable()``: no gasta.
 from __future__ import annotations
 
 import io
+import logging
 import zipfile
 
 from sqlalchemy import select, update
@@ -22,7 +23,10 @@ from . import formats
 from .models import Download, FreeClaim, Order
 from .web import Refusal
 
+log = logging.getLogger(__name__)
+
 MAX_TOKENS = 100
+KINDS = {"paid": "pago", "free": "gratis"}
 
 
 def find_link(token: str):
@@ -55,44 +59,60 @@ def checked(shop, token: str):
         raise Refusal("errUpdateExpired", 403)
     path = settings.strategies_dir / strategy.private_file
     if not path.is_file():
+        # lo vendido no se puede entregar: falta en el servidor (restore-scripts, o import --scripts)
+        log.warning("Script de pago que no está en STRATEGIES_DIR | estrategia=%s", strategy.id)
         raise Refusal("errFileMissing", 404, item=strategy.key)
     return strategy, path
+
+
+def _tokens(tokens: list) -> list:
+    """Los enlaces de una petición, sin repetir y como mucho MAX_TOKENS (la página de gracias manda los de un pedido)."""
+    unique = list(dict.fromkeys(tokens))
+    if len(unique) > MAX_TOKENS:
+        log.warning("Más enlaces de los que se miran: los %s primeros | enlaces=%s", MAX_TOKENS, len(unique))
+    return unique[:MAX_TOKENS]
 
 
 def usable(shop, tokens: list) -> None:
     """Para un HEAD: nada si alguno de los enlaces vale; si no, el primer rechazo, como el GET. No gasta."""
     first_error = None
-    for token in list(dict.fromkeys(tokens))[:MAX_TOKENS]:
+    for token in _tokens(tokens):
         try:
             checked(shop, token)
             return
         except Refusal as e:
-            first_error = first_error or e
+            first_error = first_error or e   # sin log: un HEAD sólo mira; el primer rechazo va a la respuesta
     raise first_error or Refusal("errLinkNotFound", 404)
 
 
-def claim_download(token: str, max_downloads: int) -> bool:
+def claim_download(token: str, max_downloads: int) -> str:
     """Gasta una descarga de un enlace que vale (de pago o gratis) con un UPDATE condicional: de dos
     peticiones que se disputan la última, sólo una se la lleva; leer y después escribir dejaría pasar a
-    las dos."""
+    las dos. Da de qué enlace era (``"paid"`` o ``"free"``), o ``""`` si no se llevó ninguna."""
     now = utcnow()
     paid = select(Order.paypal_id).where(Order.status == "PAID")
+    kind = "paid"
     done = db.session.execute(update(Download).where(
         Download.token == token, Download.count < max_downloads, Download.expires_at > now,
         Download.paypal_id.in_(paid)).values(count=Download.count + 1)).rowcount
     if not done:
+        kind = "free"
         done = db.session.execute(update(FreeClaim).where(
             FreeClaim.token == token, FreeClaim.count < max_downloads, FreeClaim.expires_at > now)
             .values(count=FreeClaim.count + 1)).rowcount
     db.session.commit()
-    return done == 1
+    return kind if done == 1 else ""
 
 
-def spend(shop, token: str):
-    """Se lleva una descarga del enlace o, si otra petición se llevó la última, el rechazo que toca."""
-    if not claim_download(token, shop.settings.max_downloads):
+def spend(shop, token: str) -> str:
+    """Se lleva una descarga del enlace o, si otra petición se llevó la última, el rechazo que toca. Da de qué
+    enlace era (``"paid"`` o ``"free"``)."""
+    kind = claim_download(token, shop.settings.max_downloads)
+    if not kind:
+        log.info("Descarga sin gastar: otra petición a la vez se llevó la última o el enlace caducó")
         checked(shop, token)  # puede haber caducado entretanto: 410
         raise Refusal("errDownloadLimit", 429)
+    return kind
 
 
 def one(shop, token: str, fmt: str = "pine"):
@@ -102,17 +122,19 @@ def one(shop, token: str, fmt: str = "pine"):
     if fmt == "zip":
         stem = strategy.file
         data = formats.build_zip(src.decode("utf-8", errors="replace"), stem, shop.settings.contact_email)
-        spend(shop, token)
+        kind = spend(shop, token)
+        log.info("Descarga | estrategia=%s tipo=%s formato=zip", strategy.id, KINDS[kind])   # el token, nunca
         return data, "application/zip", f"{stem}.zip"
-    spend(shop, token)
+    kind = spend(shop, token)
+    log.info("Descarga | estrategia=%s tipo=%s formato=pine", strategy.id, KINDS[kind])
     return src, "text/plain; charset=utf-8", strategy.download_name
 
 
 def all_in_one(shop, tokens: list):
     """(bytes, nombre) del zip con el .pine de cada enlace que vale. El mismo script por dos enlaces se
     manda (y se gasta) una vez. Sin ninguno, el primer rechazo."""
-    files, first_error = {}, None
-    for token in list(dict.fromkeys(tokens))[:MAX_TOKENS]:
+    files, first_error, refused = {}, None, 0
+    for token in _tokens(tokens):
         try:
             strategy, path = checked(shop, token)
             if strategy.download_name in files:
@@ -120,11 +142,13 @@ def all_in_one(shop, tokens: list):
             data = path.read_bytes()
             spend(shop, token)
         except Refusal as e:
-            first_error = first_error or e
+            # se sigue con los demás; si no sale ninguno, el primero va a la respuesta (y a la línea del rechazo)
+            first_error, refused = first_error or e, refused + 1
             continue
         files[strategy.download_name] = data
     if not files:
         raise first_error or Refusal("errLinkNotFound", 404)
+    log.info("Descarga de todo en un zip | ficheros=%s rechazados=%s", len(files), refused)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():

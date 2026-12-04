@@ -13,6 +13,7 @@ página lo enseña traducido.
 from __future__ import annotations
 
 import ipaddress
+import logging
 
 from flask import Blueprint, Response, current_app, jsonify, redirect, render_template, request, send_file
 
@@ -28,11 +29,14 @@ from .settings import Settings
 from .shop import install, of
 from .web import Refusal, json_object, text_field, valid_email
 
+log = logging.getLogger(__name__)
+
 bp = Blueprint("edgefolio", __name__)
 cli.register(bp)
 
 BUYER_COOKIE = "edgefolio_buyer"
 PRIVATE = {"Cache-Control": "private, no-store"}
+_said = {}   # lo que se dice una vez por proceso
 FOREVER = {"Cache-Control": "public, max-age=31536000, immutable"}
 
 
@@ -49,8 +53,23 @@ def shop():
     return of(current_app)
 
 
+def _log_refusal(refusal: Refusal) -> None:
+    """La línea de un rechazo: la ruta por su regla (``/api/download/<token>``, nunca con su token), la clave, el código
+    y la cuenta; del cuerpo, sólo el nombre del campo que no valía. INFO (la persona se equivocó, o el tope del día);
+    WARNING si es un 5xx (PayPal o la dirección pública fallan: lo arregla quien la lleva)."""
+    rule = request.url_rule.rule if request.url_rule is not None else "-"
+    field = refusal.extra.get("field")
+    said = ("Rechazo | metodo=%s ruta=%s clave=%s estado=%s user_id=%s%s", request.method, rule, refusal.key,
+            refusal.status, user_id() or "-", f" campo={field}" if isinstance(field, str) else "")
+    if refusal.status >= 500:
+        log.warning(*said)
+    else:
+        log.info(*said)
+
+
 @bp.errorhandler(Refusal)
 def _refused(refusal: Refusal):
+    _log_refusal(refusal)
     return jsonify(refusal.body()), refusal.status
 
 
@@ -72,6 +91,7 @@ def link(endpoint: str, **values) -> str:
     ZLECITOOL_PUBLIC_URL, nunca con la cabecera Host (sólo en desarrollo, sin ella)."""
     url = external_url(endpoint, trusted_host_ok=False, **values)
     if url is None:
+        log.warning("Enlace sin hacer: falta ZLECITOOL_PUBLIC_URL | destino=%s", endpoint)
         raise Refusal("errLater", 503)
     return url
 
@@ -83,7 +103,7 @@ def client_key() -> str:
     try:
         addr = ipaddress.ip_address(ip)
     except ValueError:
-        return ip
+        return ip  # sin log: no es una IP (un socket), y como clave del límite vale igual
     if addr.version == 6 and addr.ipv4_mapped is None:
         return str(ipaddress.ip_network(f"{addr}/64", strict=False))
     return ip
@@ -91,7 +111,10 @@ def client_key() -> str:
 
 def limited(name: str):
     """429 cuando esta IP ha gastado el límite ``name`` (shop.limits)."""
-    if not shop().limits[name].hit(client_key()):
+    limit = shop().limits[name]
+    if not limit.hit(client_key()):
+        # el rechazo dice errTooMany; cuál de los topes y cuánto es, sólo aquí (sin la IP)
+        log.info("Tope de peticiones | limite=%s tope=%s ventana_s=%s", name, limit.limit, limit.window)
         raise Refusal("errTooMany", 429)
 
 
@@ -129,8 +152,11 @@ def _strategy_page(strategy_id: str, tail: str = ""):
     404); un alias (el base64 de la tienda de antes), a la dirección de su id."""
     s = shop().catalogue.resolve(strategy_id)
     if s is None:
+        # sin el id: es lo que trae la dirección, y puede ser cualquier cosa
+        log.info("Ficha que no existe: a la tienda | pestana=%s", "tree" if tail else "overview")
         return redirect("/", code=302)
     if s.id != strategy_id:
+        log.info("Ficha por su dirección de antes (el base64 de la tienda vieja): a la nueva | estrategia=%s", s.id)
         return redirect(f"/s/{s.id}{tail}", code=301)
     return _page(s, tree=bool(tail))
 
@@ -175,19 +201,32 @@ def text_language() -> str:
     suyo) o, sin él, el de la petición. No ?lang=: el núcleo lo toma por la dirección de una página en un idioma y lo
     guarda en la cookie zt_lang, y cada lista que pedía una pestaña en otro idioma cambiaba el de la próxima visita."""
     asked = request.args.get("ind_lang", "")
-    return asked if asked in shop().texts.data.get("_languages", ()) else request_language()
+    if asked in shop().texts.data.get("_languages", ()):
+        return asked
+    if asked:   # sin el valor: es de la dirección
+        log.debug("Explicaciones en un idioma que no tenemos: las del idioma de la petición")
+    return request_language()
 
 
 @bp.get("/api/strategies")
 @public
 def strategies():
-    return jsonify(search.strategies(shop().catalogue, shop().settings, request.args, text_language()))
+    out = search.strategies(shop().catalogue, shop().settings, request.args, text_language())
+    # cuántos y con cuántos filtros, nunca cuáles ni lo buscado (debug: es cada lista que pide la página)
+    filters = {k for k in request.args if k not in ("page", "size", "sort", "ind_lang", "facets", "q")}
+    log.debug("Lista | resultados=%s filas=%s pagina=%s por_pagina=%s filtros=%s busqueda=%s", out.get("total"),
+              len(out.get("rows") or ()), out.get("page"), out.get("size"), len(filters),
+              "sí" if request.args.get("q", "").strip() else "no")
+    return jsonify(out)
 
 
 @bp.get("/api/strategies/<strategy_id>")
 @public
 def strategy(strategy_id):
-    return jsonify(search.strategy(shop().catalogue, strategy_id, text_language()))
+    out = search.strategy(shop().catalogue, strategy_id, text_language())
+    if out.get("id") != strategy_id:   # un carrito o una dirección de la tienda de antes: la página la cambia
+        log.debug("Ficha pedida por su alias de antes: la de su id | estrategia=%s", out.get("id"))
+    return jsonify(out)
 
 
 @bp.get("/api/bundles")
@@ -199,7 +238,12 @@ def bundles():
 @bp.get("/api/fx")
 @public
 def fx():
-    return jsonify(media.fx(shop().settings))
+    out = media.fx(shop().settings)
+    if out.get("source") == "example" and not _said.get("fx_example"):
+        # una vez por proceso: el «≈» sale con los de ejemplo del repo hasta que corra la tarea fx_update
+        _said["fx_example"] = True
+        log.info("Cambios de moneda: los de ejemplo del repo, aún sin los del día (la tarea fx_update)")
+    return jsonify(out)
 
 
 @bp.get("/thumbs/<stem>.webp")
@@ -208,9 +252,11 @@ def thumb(stem):
     try:
         path = media.thumb(shop().settings, stem)
     except KeyError:
+        # sin log: no es un gráfico del catálogo (un enlace viejo, un robot), y la respuesta lo dice
         return jsonify({"error": "errNotFound"}), 404
-    except OSError:
+    except OSError as e:
         # su gráfico ya no está (un import --prune con la tienda en marcha) o está roto: hasta el 14-11-2026, un 500
+        log.warning("Miniatura sin hacer | grafico=%s | %s: %s", stem, type(e).__name__, e.strerror or e)
         return jsonify({"error": "errNotFound"}), 404
     if path is None:
         return redirect(f"/static/assets/charts/{stem}.png", code=307)
@@ -241,6 +287,10 @@ def _guarded(cart: dict, price):
     status = out.code_status if hasattr(out, "code_status") else out.get("code_status")
     if status == "invalid":
         shop().limits["code"].hit(ip)
+        if shop().limits["code"].full(ip):
+            # una vez por ventana (después, el 429 de arriba): sin la IP, y nunca el código
+            log.warning("Códigos de descuento: una red llega al tope de los que no valen (¿probándolos?) | tope=%s "
+                        "ventana_s=%s", shop().limits["code"].limit, shop().limits["code"].window)
     return out
 
 
@@ -248,7 +298,12 @@ def _guarded(cart: dict, price):
 @public
 def quote():
     cart = orders.cart_of(request.get_json(silent=True))
-    return jsonify(_guarded(cart, lambda: orders.priced(shop(), cart, owned_now())).as_dict())
+    out = _guarded(cart, lambda: orders.priced(shop(), cart, owned_now())).as_dict()
+    # debug: corre con cada cambio del carrito; el código, nunca (sólo si se aplicó)
+    log.debug("Presupuesto | estrategias=%s lotes=%s pack=%s codigo=%s total=%s", len(out.get("items") or ()),
+              len(out.get("bundles") or ()), "sí" if out.get("pack") else "no", out.get("code_status") or "sin",
+              out.get("total"))
+    return jsonify(out)
 
 
 @bp.post("/api/orders")
@@ -258,6 +313,8 @@ def create_order():
     enlaces del recibo, además de la cuenta que compra con la sesión abierta."""
     cart = orders.cart_of(request.get_json(silent=True))
     buyer = orders.buyer_token(request.cookies.get(BUYER_COOKIE))
+    if buyer != request.cookies.get(BUYER_COOKIE):
+        log.debug("Cookie de quien compra, nueva en este navegador")
     user = signed_in()
     created = _guarded(cart, lambda: orders.create(
         shop(), cart, buyer, return_url=link("edgefolio.thanks"), cancel_url=link("edgefolio.index", checkout="cancel"),
@@ -281,7 +338,14 @@ def capture(paypal_id):
 
     order = orders.capture(shop(), paypal_id, on_paid=on_paid)
     uid = user_id()
-    see = orders.may_see_links(order, request.cookies.get(BUYER_COOKIE), uid, proofs.proven(uid))
+    why = orders.link_access(order, request.cookies.get(BUYER_COOKIE), uid, proofs.proven(uid))
+    see = bool(why)
+    if see:
+        log.info("Recibo con enlaces | pedido=%s por=%s user_id=%s", paypal_id, why, uid or "-")
+    else:
+        # quien tiene el id del pedido (va en la dirección de vuelta de PayPal) ve el recibo, no los enlaces
+        log.info("Recibo sin enlaces: ni el navegador que compró ni su cuenta | pedido=%s user_id=%s", paypal_id,
+                 uid or "-")
     return jsonify({**orders.receipt(shop(), order, see), "paid_now": bool(paid_now)})
 
 
@@ -290,9 +354,11 @@ def _email_receipt(order):
     ZLECITOOL_PUBLIC_URL) no sale: lo pagado ya está pagado, y la página de gracias lo enseña igual."""
     mine = external_url("edgefolio.mine_page", trusted_host_ok=False)
     if mine is None:
-        current_app.logger.warning("Recibo sin mandar: falta ZLECITOOL_PUBLIC_URL | pedido=%s", order.paypal_id)
+        log.warning("Recibo sin mandar: falta ZLECITOOL_PUBLIC_URL | pedido=%s", order.paypal_id)
         return
     orders.email_receipt(shop(), order, request_language(), mine, send_mail)
+    if order.email:   # sin correo en el pedido no sale ninguno (orders.email_receipt)
+        log.info("Recibo por correo | pedido=%s idioma=%s", order.paypal_id, request_language())
 
 
 # ── descargar ────────────────────────────────────────────────────────────────
@@ -317,6 +383,7 @@ def _download(make):
     except Refusal as refusal:
         if not _opened_in_the_browser():
             raise
+        _log_refusal(refusal)   # no pasa por el manejador: redirige
         # a Mis estrategias, que da un enlace nuevo; sin sesión, a la tienda: el aviso, traducido allí
         where = "/mine" if signed_in() else "/"
         return redirect(f"{where}?link={refusal.key}", code=303)
@@ -326,6 +393,7 @@ def _looked_at(tokens: list):
     """Un HEAD: Flask lo contesta con la vista del GET, que gasta una descarga, y los escáneres de correo y las
     vistas previas de un enlace piden así: tres HEAD dejaban 7 de las 10 antes del primer clic. Sólo mira."""
     downloads.usable(shop(), tokens)
+    log.info("Enlace mirado sin gastar (HEAD: un escáner de correo, una vista previa) | enlaces=%s", len(tokens))
     response = current_app.response_class(status=200)
     response.headers["Cache-Control"] = "private, no-store"
     return response
@@ -348,7 +416,10 @@ def download(token):
     def make():
         if request.method == "HEAD":
             return _looked_at([token])
-        data, mimetype, name = downloads.one(shop(), token, request.args.get("format", "pine"))
+        fmt = request.args.get("format", "pine")
+        if fmt not in ("pine", "zip"):   # sin el valor: es de la dirección
+            log.info("Descarga: un formato que no es pine ni zip, va el .pine")
+        data, mimetype, name = downloads.one(shop(), token, fmt)
         return _attachment(data, mimetype, name)
     return _download(make)
 
@@ -371,6 +442,9 @@ def free_claim():
         raise Refusal("errRequest", 400, field="news")
     limited("free")
     uid = user_id()
+    if uid is not None and email != (current_user.email or "").strip().lower():
+        # regla 11: no sale en Mis estrategias hasta que la cuenta demuestre esa dirección (sin ella en el log)
+        log.info("Gratis para otra dirección que la de la cuenta | user_id=%s estrategia=%s", uid, s.id)
     who = f"u:{uid}" if uid is not None else f"ip:{client_key()}"
     return jsonify(free.claim(shop(), s, email, news, request_language(), link, send_mail, user_id=uid, requester=who,
                               secret=current_app.secret_key))
@@ -381,6 +455,8 @@ def free_claim():
 def confirm_news():
     """El enlace del correo de la descarga gratis: desde ahora, a esa dirección se le pueden mandar novedades."""
     token = request.args.get("token", "")
+    if not 0 < len(token) <= 200:
+        log.info("Novedades sin confirmar: el enlace no tiene la forma de los nuestros")
     done = free.confirm_news(token) if 0 < len(token) <= 200 else None
     return redirect("/?news=confirmed" if done else "/?news=expired", code=303)
 
@@ -412,8 +488,15 @@ def _proven():
 @bp.get("/api/mine")
 def my_strategies():
     emails = _proven()
-    return jsonify(mine.listing(shop(), current_user.id, current_user.email, emails,
-                                proof_needed=current_user.email not in emails))
+    if current_user.email not in emails:
+        # regla 11: lo hecho sin cuenta con ese correo no sale hasta demostrarlo (la página ofrece hacerlo)
+        log.debug("Mis estrategias sin lo hecho sin cuenta: el correo de la cuenta, sin demostrar | user_id=%s",
+                  current_user.id)
+    out = mine.listing(shop(), current_user.id, current_user.email, emails,
+                       proof_needed=current_user.email not in emails)
+    log.debug("Mis estrategias | user_id=%s estrategias=%s favoritas=%s correos_demostrados=%s", current_user.id,
+              len(out["items"]), len(out["favourites"]), len(emails))
+    return jsonify(out)
 
 
 @bp.post("/api/mine/renew")
@@ -425,6 +508,9 @@ def renew():
 @bp.get("/api/mine/<item_id>/script")
 def script(item_id):
     path = mine.script_path(shop(), current_user.id, _proven(), item_id, own=current_user.email)
+    # el script de pago entero, como una descarga (sin gastar ninguna): el árbol del propietario
+    log.info("Script completo, a su dueño | user_id=%s estrategia=%s", current_user.id,
+             shop().catalogue.resolve(item_id).id)
     return Response(path.read_text(encoding="utf-8", errors="replace"), mimetype="text/plain",
                     headers=PRIVATE)
 
@@ -436,14 +522,21 @@ def ask_proof():
     b = body()
     email = email_of(b.get("email") or current_user.email)
     limited("proof")
+    if email != (current_user.email or "").strip().lower():
+        # la de una compra sin cuenta, normalmente; sin ninguna de las dos en el log
+        log.info("Prueba de correo para otra dirección que la de la cuenta | user_id=%s", current_user.id)
     # y por dirección, de cualquier cuenta: la misma respuesta, sin correo, si esa dirección ya recibió los suyos
-    token = proofs.request(current_user.id, email) if not shop().limits["proof_to"].full(email) else None
+    capped = shop().limits["proof_to"].full(email)
+    token = proofs.request(current_user.id, email) if not capped else None
+    if capped:
+        log.info("Prueba de correo sin mandar | user_id=%s motivo=tope_de_la_dirección", current_user.id)
     if token:
         shop().limits["proof_to"].hit(email)
     if token:
         texts, lang = shop().texts, request_language()
         url = external_url("edgefolio.mine_page", trusted_host_ok=False, proof=token)
         if url is None:
+            log.warning("Prueba de correo sin mandar: falta ZLECITOOL_PUBLIC_URL | user_id=%s", current_user.id)
             proofs.forget(current_user.id, token)
             raise Refusal("errLater", 503)
         send_mail(email, texts.get("mailProofSubject", lang),
@@ -457,7 +550,14 @@ def peek_proof():
     """De qué correo es el enlace, para que la página pregunte; el enlace sigue valiendo. Uno usado,
     caducado o de otra cuenta no es de nadie ({"email": null}): una respuesta, no un error."""
     token = text_field(body(), "token", 200, default="")
-    return jsonify({"email": proofs.peek(current_user.id, token)})
+    email = proofs.peek(current_user.id, token)
+    if email is None:
+        # la respuesta es {"email": null}, no un error: de otra cuenta, usado o caducado
+        log.info("Prueba de correo: el enlace no vale para esta cuenta | user_id=%s", current_user.id)
+    else:
+        # abrir el enlace no lo gasta: lo gasta «Sí, es mío» (un lector de correo también lo abre)
+        log.info("Prueba de correo: enlace abierto, falta confirmar | user_id=%s", current_user.id)
+    return jsonify({"email": email})
 
 
 @bp.post("/api/mine/proofs/confirm")

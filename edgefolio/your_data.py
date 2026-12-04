@@ -26,11 +26,15 @@ nadie).
 """
 from __future__ import annotations
 
+import logging
+
 from sqlalchemy import func, or_, select, update
 
 from zlecitool_core.db import db
 
 from .models import Download, EmailProof, Favourite, FreeClaim, Mailbox, Order, Subscriber
+
+log = logging.getLogger(__name__)
 
 #: Lo que la ley obliga a guardar: los pedidos, sin correo, apuntando a la cuenta borrada.
 KEEP = ("edgefolio_order",)
@@ -70,28 +74,46 @@ def export(subject, out) -> None:
     (``buyer_hash``) y los de los enlaces de confirmar (``token_hash``)."""
     emails = proven_emails(subject)
     orders = _orders_of(subject.user_id, emails)
-    out.rows("orders", Order.query.filter(orders).order_by(Order.created_at, Order.paypal_id))
     paid_links = Download.paypal_id.in_(select(Order.paypal_id).where(orders))
-    out.rows("downloads", Download.query.filter(paid_links).order_by(Download.created_at, Download.item_key))
-    out.rows("free_downloads", FreeClaim.query.filter(_claims_of(subject.user_id, emails))
-             .order_by(FreeClaim.consent_at, FreeClaim.item_key))
-    out.rows("favourites", Favourite.query.filter_by(user_id=subject.user_id).order_by(Favourite.created_at))
-    out.rows("email_proofs", EmailProof.query.filter_by(user_id=subject.user_id).order_by(EmailProof.requested_at),
-             exclude=("id",))
-    out.rows("news", Subscriber.query.filter(func.lower(Subscriber.email).in_(emails)).order_by(Subscriber.email))
-    out.rows("mailboxes", Mailbox.query.filter(func.lower(Mailbox.email).in_(emails)).order_by(Mailbox.email))
+    parts = {
+        "orders": out.rows("orders", Order.query.filter(orders).order_by(Order.created_at, Order.paypal_id)),
+        "downloads": out.rows("downloads", Download.query.filter(paid_links)
+                              .order_by(Download.created_at, Download.item_key)),
+        "free_downloads": out.rows("free_downloads", FreeClaim.query.filter(_claims_of(subject.user_id, emails))
+                                   .order_by(FreeClaim.consent_at, FreeClaim.item_key)),
+        "favourites": out.rows("favourites", Favourite.query.filter_by(user_id=subject.user_id)
+                               .order_by(Favourite.created_at)),
+        "email_proofs": out.rows("email_proofs", EmailProof.query.filter_by(user_id=subject.user_id)
+                                 .order_by(EmailProof.requested_at), exclude=("id",)),
+        "news": out.rows("news", Subscriber.query.filter(func.lower(Subscriber.email).in_(emails))
+                         .order_by(Subscriber.email)),
+        "mailboxes": out.rows("mailboxes", Mailbox.query.filter(func.lower(Mailbox.email).in_(emails))
+                              .order_by(Mailbox.email)),
+    }
+    # out.rows da None a la parte que no cabe en el zip: el núcleo la deja fuera y lo cuenta; cuál, sólo aquí
+    left_out = [name for name, written in parts.items() if written is None]
+    if left_out:
+        log.warning("Tus datos: partes de la tienda que no caben en el zip, fuera | user_id=%s partes=%s",
+                    subject.user_id, ",".join(left_out))
+    log.info("Tus datos: lo de la tienda, exportado | user_id=%s partes=%s fuera=%s", subject.user_id,
+             len(parts) - len(left_out), len(left_out))
 
 
 def erase(subject) -> None:
     """Lo de la cuenta, fuera; sus pedidos, sin quién los hizo (arriba). Sin ``commit``: lo confirma el
     núcleo, que después comprueba que no queda nada. Otra vez no cambia nada: los correos ya no están."""
     emails = proven_emails(subject)
-    db.session.execute(update(Order).where(_orders_of(subject.user_id, emails))
-                       .values(email="", payer="", buyer_hash="").execution_options(synchronize_session=False))
-    FreeClaim.query.filter(_claims_of(subject.user_id, emails)).delete(synchronize_session=False)
-    Favourite.query.filter_by(user_id=subject.user_id).delete(synchronize_session=False)
+    orders = db.session.execute(update(Order).where(_orders_of(subject.user_id, emails))
+                                .values(email="", payer="", buyer_hash="")
+                                .execution_options(synchronize_session=False)).rowcount
+    claims = FreeClaim.query.filter(_claims_of(subject.user_id, emails)).delete(synchronize_session=False)
+    favourites = Favourite.query.filter_by(user_id=subject.user_id).delete(synchronize_session=False)
+    news = mailboxes = 0
     if emails:
-        Subscriber.query.filter(func.lower(Subscriber.email).in_(emails)).delete(synchronize_session=False)
-        Mailbox.query.filter(func.lower(Mailbox.email).in_(emails)).delete(synchronize_session=False)
+        news = Subscriber.query.filter(func.lower(Subscriber.email).in_(emails)).delete(synchronize_session=False)
+        mailboxes = Mailbox.query.filter(func.lower(Mailbox.email).in_(emails)).delete(synchronize_session=False)
     # Las pruebas, lo último: hasta aquí dicen qué correos son suyos.
-    EmailProof.query.filter_by(user_id=subject.user_id).delete(synchronize_session=False)
+    proofs = EmailProof.query.filter_by(user_id=subject.user_id).delete(synchronize_session=False)
+    # sin confirmar aún (lo confirma el núcleo, que dice «hecha»): cuántas filas, nunca de quién eran
+    log.info("Tus datos: lo de la tienda, borrado | user_id=%s pedidos_anonimos=%s gratis=%s favoritas=%s "
+             "novedades=%s buzones=%s pruebas=%s", subject.user_id, orders, claims, favourites, news, mailboxes, proofs)

@@ -1,0 +1,260 @@
+{
+  "lead": 13.58,
+  "total": 174.86,
+  "lines": [
+    {
+      "id": "P01",
+      "start": 13.58,
+      "sees": "Lite: el titular «Estrategias para TradingView» y «Elige un mercado, mira la curva y descarga el Pine Script.»",
+      "says": "Una estrategia de TradingView suele venderse como una caja negra; Edgefolio te la abre antes de pagar.",
+      "checks": {
+        "Estrategias para TradingView": true
+      },
+      "end": 20.38
+    },
+    {
+      "id": "P02",
+      "start": 20.38,
+      "sees": "Escribe «NVDA» en el buscador; debajo, las pestañas Destacadas, Tasa de acierto, Acciones, Cripto y Gratis",
+      "says": "Busca una empresa, una cripto o un indicador, o tira de las pestañas: Destacadas, Acciones, Cripto, Gratis.",
+      "checks": {
+        "Busca una empresa, cripto o indicador": true,
+        "Destacadas": true,
+        "Acciones": true,
+        "Cripto": true,
+        "Gratis": true
+      },
+      "end": 27.16
+    },
+    {
+      "id": "P03",
+      "start": 27.16,
+      "sees": "El aviso «Riesgo de sobreajuste»: «Estas 94 estrategias se eligieron entre 1531 probadas…»",
+      "says": "Sin esconder el riesgo: el aviso dice entre cuántas probadas se eligieron y que el pasado no garantiza el futuro.",
+      "checks": {
+        "Riesgo de sobreajuste": true,
+        "se eligieron entre 1531 probadas": true,
+        "Los resultados pasados no garantizan": true
+      },
+      "end": 34.97
+    },
+    {
+      "id": "P04",
+      "start": 34.97,
+      "sees": "Los packs: «Top 5 por beneficio», «Inicio en cripto», «Pareja Amazon» y «Arma tu pack»",
+      "says": "¿Prefieres un lote? Hay packs, como Inicio en cripto o Pareja Amazon, y puedes armar el tuyo con cinco.",
+      "checks": {
+        "Inicio en cripto": true,
+        "Pareja Amazon": true,
+        "Arma tu pack": true
+      },
+      "end": 42.47
+    },
+    {
+      "id": "P05",
+      "start": 42.47,
+      "sees": "Abre el menú del idioma: ocho idiomas (English, 中文, العربية…); los precios, «≈ … €»",
+      "says": "En ocho idiomas, del inglés al chino o al árabe, y con el precio aproximado en tu moneda.",
+      "checks": {
+        "English (US)": true,
+        "中文": true,
+        "العربية": true,
+        "≈ 109 €": true
+      },
+      "end": 49.99
+    },
+    {
+      "id": "P06",
+      "start": 49.99,
+      "sees": "Baja a las dos tarjetas de NVDA: la curva del backtest, la tasa de acierto y las operaciones",
+      "says": "Cada tarjeta enseña su backtest: la curva, la tasa de acierto y cuántas operaciones hizo.",
+      "checks": {
+        "Backtest": true,
+        "Tasa de acierto": true,
+        "operaciones": true
+      },
+      "end": 56.7
+    },
+    {
+      "id": "P07",
+      "start": 56.7,
+      "sees": "La nota (la letra C) de la primera y su corazón, «Favoritas», que se marca",
+      "says": "Una letra, de la A a la D, dice cuánta prueba hay detrás, y el corazón la guarda en favoritas.",
+      "checks": {
+        "C": true,
+        "Favoritas": true
+      },
+      "end": 64.52
+    },
+    {
+      "id": "P08",
+      "start": 64.52,
+      "sees": "Marca «Comparar» en las dos y abre «Comparar estrategias»: el mejor valor de cada fila, en verde; las quita con su ×",
+      "says": "Compara hasta tres, una junto a otra: lo mejor de cada fila sale en verde, y cada una se quita con su aspa.",
+      "checks": {
+        "Comparar estrategias": true,
+        "Hasta 3 estrategias": true,
+        "Quitar": true
+      },
+      "end": 76.16
+    },
+    {
+      "id": "P09",
+      "start": 76.16,
+      "sees": "Pulsa «Ficha técnica»: el precio, «Añadir al carrito», la nota del backtest, los gráficos y los 14 resultados, de «Pérdida máxima» a «Entrenamiento (meses)»",
+      "says": "La ficha técnica lo reúne todo: su precio, la nota, los gráficos y catorce resultados del backtest, de la pérdida máxima a los meses de entrenamiento.",
+      "checks": {
+        "Ficha técnica": true,
+        "≈ 67 €": true,
+        "Nota": true,
+        "Resultados del backtest": true,
+        "Gráfico de la estrategia": true,
+        "Pérdida máxima ($)": true,
+        "Entrenamiento (meses)": true
+      },
+      "end": 86.59
+    },
+    {
+      "id": "P10",
+      "start": 86.59,
+      "sees": "Más abajo, «Sobre el indicador», el principio del script y los formatos: Pine Script, Markdown para IA, Python y JavaScript",
+      "says": "Lee qué mide su indicador y las primeras líneas, y llévatelo en Pine Script, Markdown para IA, Python o JavaScript.",
+      "checks": {
+        "Sobre el indicador": true,
+        "Pine Script": true,
+        "Markdown para IA": true,
+        "Python": true,
+        "JavaScript": true
+      },
+      "end": 95.62
+    },
+    {
+      "id": "P11",
+      "start": 95.62,
+      "sees": "Arriba, la pestaña «Cómo decide»: los tres pasos y el árbol de decisión",
+      "says": "Y lo que casi nadie enseña: Cómo decide, su árbol de decisión, pregunta a pregunta.",
+      "checks": {
+        "Cómo decide": true,
+        "Cada caja hace una pregunta sobre un indicador del gráfico.": true,
+        "Paso 1": true,
+        "Puntuación": true
+      },
+      "end": 102.14
+    },
+    {
+      "id": "P12",
+      "start": 102.14,
+      "sees": "Arrastra el primer deslizador de «Valores de los indicadores»: el camino del árbol cambia",
+      "says": "Mueve un valor y sigue el camino, caja a caja, hasta la puntuación que da.",
+      "checks": {
+        "Valores de los indicadores": true,
+        "Puntuación": true
+      },
+      "end": 108.74
+    },
+    {
+      "id": "P13",
+      "start": 108.74,
+      "sees": "Arriba, pulsa «Añadir al carrito»: pasa a «En el carrito»",
+      "says": "¿Te convence? Añádela al carrito y mira otras.",
+      "checks": {
+        "En el carrito": true
+      },
+      "end": 112.52
+    },
+    {
+      "id": "P14",
+      "start": 112.52,
+      "sees": "Pulsa «Pro»: el panel de filtros con sus histogramas (Precio, Símbolo, Temporalidad, Indicadores) y la franja del carrito",
+      "says": "¿Ya operas? En Pro acotas con filtros que traen su histograma: precio, símbolo, temporalidad, indicadores…",
+      "checks": {
+        "Precio ($)": true,
+        "Símbolo": true,
+        "Temporalidad": true,
+        "Indicadores": true
+      },
+      "end": 119.91
+    },
+    {
+      "id": "P15",
+      "start": 119.91,
+      "sees": "Enciende «Solo GRATIS»: «10 estrategias mostradas»; lo apaga y, callada la voz, añade dos más al carrito",
+      "says": "¿Quieres probar antes? Con Solo gratis quedan diez, y te llegan por correo sin pagar nada.",
+      "checks": {
+        "Solo GRATIS": true,
+        "estrategias mostradas": true
+      },
+      "end": 130.31
+    },
+    {
+      "id": "P16",
+      "start": 130.31,
+      "sees": "Sube a la franja del carrito: «Carrito · 3», «15 % de descuento por volumen», el total en euros y «Pagas … US$ con PayPal»",
+      "says": "Cuantas más llevas, más descuento por volumen: con tres, ya es el quince por ciento, y ves el total en euros y en dólares.",
+      "checks": {
+        "15\\s*%\\s*de descuento por volumen": true,
+        "Pagas .*US\\$ con PayPal": true
+      },
+      "franja": 1.28,
+      "end": 139.81
+    },
+    {
+      "id": "P17",
+      "start": 139.81,
+      "sees": "La fila de confianza, «PayPal: nunca vemos tu tarjeta» y «Recibo por correo»; pulsa «Pagar» (el PayPal de prueba lleva directo a Gracias)",
+      "says": "Pulsa Pagar y paga con PayPal: la tienda nunca ve tu tarjeta, y el recibo te llega por correo.",
+      "checks": {
+        "PayPal: nunca vemos tu tarjeta": true,
+        "Recibo por correo": true,
+        "Carrito\\s*·\\s*3": true
+      },
+      "end": 147.28
+    },
+    {
+      "id": "P17b",
+      "start": 147.28,
+      "sees": "Gracias: el tutorial «Cómo instalarla en TradingView», pasos 1 y 2",
+      "says": "Listo: un tutorial te guía, paso a paso, para cargarla en TradingView.",
+      "checks": {
+        "Cómo instalarla en TradingView": true
+      },
+      "end": 152.33
+    },
+    {
+      "id": "P18",
+      "start": 152.33,
+      "sees": "Cierra el tutorial: Gracias, con «.pine» y «.zip» de cada una y «Cada enlace vale 7 días y hasta 10 descargas»",
+      "says": "Ahí tienes el script y un zip con los demás formatos; cada enlace vale siete días.",
+      "checks": {
+        ".pine": true,
+        ".zip": true,
+        "Cada enlace vale 7 días": true
+      },
+      "end": 158.75
+    },
+    {
+      "id": "P19",
+      "start": 158.75,
+      "sees": "Pulsa «Ir a Mis estrategias»: lo comprado y, abajo, la favorita con sus avisos «Versión nueva», «Bajada de precio» y «En un pack»",
+      "says": "Todo queda en Mis estrategias, con tus favoritas y sus avisos: versión nueva, bajada de precio o un pack.",
+      "checks": {
+        "Mis estrategias": true,
+        "Versión nueva": true,
+        "Bajada de precio": true,
+        "En un pack": true
+      },
+      "end": 166.52
+    },
+    {
+      "id": "P20",
+      "start": 166.52,
+      "sees": "Pulsa «Lite»: otra vez la tienda, «Estrategias para TradingView · Elige un mercado, mira la curva y descarga el Pine Script.»",
+      "says": "Edgefolio: elige un mercado, mira la curva y cómo decide, y descarga el Pine Script.",
+      "checks": {
+        "Estrategias para TradingView": true,
+        "Elige un mercado, mira la curva y descarga el Pine Script.": true
+      },
+      "end": 173.3
+    }
+  ]
+}

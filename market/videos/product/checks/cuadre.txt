@@ -1,0 +1,23 @@
+Gabriel Blanco · eleven_v4 · {'stability': 0.5, 'similarity_boost': 0.75, 'style': 0.15, 'use_speaker_boost': True, 'speed': 1.08} · toma 131.76s · vídeo 161.36s · audio x1.1
+00 guion   0.0s  suena  0.00- 5.73s  a su hora  Una estrategia de TradingView suele venderse como una caja negra; Edgefolio te la abre antes de pagar.
+01 guion   6.8s  suena  6.80-13.75s  a su hora  Busca una empresa, una cripto o un indicador, o tira de las pestañas: Destacadas, Acciones, Cripto, Gratis.
+02 guion  13.6s  suena 14.05-19.97s  con 0.45s de retraso  Sin esconder el riesgo: el aviso dice entre cuántas probadas se eligieron y que el pasado no garantiza el futuro.
+03 guion  21.4s  suena 21.40-27.62s  a su hora  ¿Prefieres un lote? Hay packs, como Inicio en cripto o Pareja Amazon, y puedes armar el tuyo con cinco.
+04 guion  28.9s  suena 28.90-33.66s  a su hora  En ocho idiomas, del inglés al chino o al árabe, y con el precio aproximado en tu moneda.
+05 guion  36.4s  suena 36.40-41.67s  a su hora  Cada tarjeta enseña su backtest: la curva, la tasa de acierto y cuántas operaciones hizo.
+06 guion  43.1s  suena 43.10-48.59s  a su hora  Una letra, de la A a la D, dice cuánta prueba hay detrás, y el corazón la guarda en favoritas.
+07 guion  50.9s  suena 50.90-56.90s  a su hora  Compara hasta tres, una junto a otra: lo mejor de cada fila sale en verde, y cada una se quita con su aspa.
+08 guion  62.6s  suena 62.60-71.29s  a su hora  La ficha técnica lo reúne todo: su precio, la nota, los gráficos y catorce resultados del backtest, de la pérdida máxima a los meses de entrenamiento.
+09 guion  73.0s  suena 73.00-80.53s  a su hora  Lee qué mide su indicador y las primeras líneas, y llévatelo en Pine Script, Markdown para IA, Python o JavaScript.
+10 guion  82.0s  suena 82.00-87.10s  a su hora  Y lo que casi nadie enseña: Cómo decide, su árbol de decisión, pregunta a pregunta.
+11 guion  88.6s  suena 88.60-92.53s  a su hora  Mueve un valor y sigue el camino, caja a caja, hasta la puntuación que da.
+12 guion  95.2s  suena 95.20-97.98s  a su hora  ¿Te convence? Añádela al carrito y mira otras.
+13 guion  98.9s  suena 98.90-105.51s  a su hora  ¿Ya operas? En Pro acotas con filtros que traen su histograma: precio, símbolo, temporalidad, indicadores…
+14 guion 106.3s  suena 106.30-111.08s  a su hora  ¿Quieres probar antes? Con Solo gratis quedan diez, y te llegan por correo sin pagar nada.
+15 guion 116.7s  suena 116.70-123.16s  a su hora  Cuantas más llevas, más descuento por volumen: con tres, ya es el quince por ciento, y ves el total en euros y en dólares.
+16 guion 126.2s  suena 126.20-131.42s  a su hora  Pulsa Pagar y paga con PayPal: la tienda nunca ve tu tarjeta, y el recibo te llega por correo.
+17 guion 133.7s  suena 133.70-137.45s  a su hora  Listo: un tutorial te guía, paso a paso, para cargarla en TradingView.
+18 guion 138.8s  suena 138.80-143.24s  a su hora  Ahí tienes el script y un zip con los demás formatos; cada enlace vale siete días.
+19 guion 145.2s  suena 145.20-151.02s  a su hora  Todo queda en Mis estrategias, con tus favoritas y sus avisos: versión nueva, bajada de precio o un pack.
+20 guion 152.9s  suena 152.90-157.88s  a su hora  Edgefolio: elige un mercado, mira la curva y cómo decide, y descarga el Pine Script.
+la voz acaba en 157.88s de 161.36s: CABE

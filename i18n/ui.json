@@ -3891,14 +3891,14 @@
     "hi": "सत्यापन और आंतरिक परीक्षण के वर्षों पर एक साथ ({from} → {to})।"
   },
   "bagLuckNote": {
-    "es": "La parte de 100 copias con la señal desplazada en el tiempo que ganaron lo mismo o más: cuanto menos, más cuenta el momento de entrar.",
-    "en": "The share of 100 copies with the signal shifted in time that made as much or more: the lower, the more its timing matters.",
-    "pt": "A parte de 100 cópias com o sinal deslocado no tempo que ganharam o mesmo ou mais: quanto menos, mais conta o momento de entrar.",
-    "fr": "La part de 100 copies au signal décalé dans le temps qui ont gagné autant ou plus : plus c'est bas, plus le moment d'entrée compte.",
-    "de": "Der Anteil von 100 Kopien mit zeitversetztem Signal, die gleich viel oder mehr verdient haben: je niedriger, desto mehr zählt das Timing.",
-    "zh": "100 个信号时间平移副本中收益相同或更高的比例：越低，说明入场时机越重要。",
-    "ar": "نسبة النسخ المئة ذات الإشارة المزاحة زمنيًا التي ربحت القدر نفسه أو أكثر: كلما قلّت، زادت أهمية توقيت الدخول.",
-    "hi": "सिग्नल को समय में खिसकाकर बनी 100 प्रतियों में से जिन्होंने उतना या अधिक कमाया उनका हिस्सा: जितना कम, समय उतना ही मायने रखता है।"
+    "es": "Solo en el test interno (la validación lo eligió): la parte de 100 copias con la señal desplazada en el tiempo que ganaron lo mismo o más: cuanto menos, más cuenta el momento de entrar.",
+    "en": "On the internal test year only (validation chose it): the share of 100 copies with the signal shifted in time that made as much or more: the lower, the more its timing matters.",
+    "pt": "Só no teste interno (a validação o escolheu): a parte de 100 cópias com o sinal deslocado no tempo que ganharam o mesmo ou mais: quanto menos, mais conta o momento de entrar.",
+    "fr": "Sur le test interne seulement (la validation l'a choisi) : la part de 100 copies au signal décalé dans le temps qui ont gagné autant ou plus : plus c'est bas, plus le moment d'entrée compte.",
+    "de": "Nur im internen Testjahr (die Validierung hat ihn gewählt): der Anteil von 100 Kopien mit zeitversetztem Signal, die gleich viel oder mehr verdient haben: je niedriger, desto mehr zählt das Timing.",
+    "zh": "仅在内部测试期计算（验证期选中了它）：100 个信号时间平移副本中收益相同或更高的比例：越低，说明入场时机越重要。",
+    "ar": "في سنة الاختبار الداخلي فقط (التحقق هو من اختاره): نسبة النسخ المئة ذات الإشارة المزاحة زمنيًا التي ربحت القدر نفسه أو أكثر: كلما قلّت، زادت أهمية توقيت الدخول.",
+    "hi": "केवल आंतरिक परीक्षण वर्ष में (सत्यापन ने इसे चुना): सिग्नल को समय में खिसकाकर बनी 100 प्रतियों में से जिन्होंने उतना या अधिक कमाया उनका हिस्सा: जितना कम, समय उतना ही मायने रखता है।"
   },
   "bagMcP5": {
     "es": "Monte Carlo: neto en el peor 5 %",

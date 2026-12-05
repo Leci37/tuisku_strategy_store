@@ -437,3 +437,54 @@ def test_an_account_asking_for_another_address_and_opening_its_link(app, free_fi
     text = everything(caplog)
     assert "compras@example.test" not in text and EMAIL not in text
 
+
+
+# ── bag mode (2026-12-05) ────────────────────────────────────────────────────
+
+def test_a_bag_import_says_what_it_checked_and_published_by_its_seal(bag_app, bag_package, caplog):
+    """By counts and the seal's first characters: never the bag's title or name, nor the package's path (either could
+    carry the buyer's name)."""
+    from tests.bagpkg import TITLE, manifest_of
+    result = bag_app.test_cli_runner().invoke(args=["edgefolio", "bag-import", str(bag_package)])
+    assert result.exit_code == 0, result.output
+    seal = manifest_of(bag_package)["seal"][:12]
+    assert one(caplog, "Bag package checked") == f"Bag package checked | bots=3 files=19 seal={seal}"
+    assert one(caplog, "Bag published").startswith("Bag published | release=") and f"seal={seal} replaced=none" in \
+        one(caplog, "Bag published")
+    text = everything(caplog)
+    assert TITLE not in text and str(bag_package) not in text
+
+
+def test_a_refused_bag_import_is_one_warning_with_how_many_problems(bag_app, bag_package, caplog):
+    (bag_package / "REPORT.md").write_text("changed", encoding="utf-8")
+    bag_app.test_cli_runner().invoke(args=["edgefolio", "bag-import", str(bag_package)])
+    assert one(caplog, "Bag import refused", "WARNING") == "Bag import refused | problems=2"
+
+
+def test_the_bag_pages_log_by_ids_and_never_the_email(member, caplog):
+    member.get("/bots/US500_1Hour_rf02")
+    member.get("/bots/US500_1Hour_rf02/files/mq5")
+    member.get("/bots/US500_1Hour_rf02/zip")
+    member.get("/seal/package.zip")
+    member.get("/bots/NOPE")
+    uid = member.user_id
+    assert one(caplog, "Bot page") == f"Bot page | user_id={uid} bot=US500_1Hour_rf02"
+    assert one(caplog, "Bot file downloaded") == f"Bot file downloaded | user_id={uid} bot=US500_1Hour_rf02 kind=mq5"
+    assert one(caplog, "Bot zip downloaded") == f"Bot zip downloaded | user_id={uid} bot=US500_1Hour_rf02 files=6"
+    assert one(caplog, "Bag package downloaded").startswith(f"Bag package downloaded | user_id={uid} seal=")
+    assert one(caplog, "Bot not in the bag") == f"Bot not in the bag: 404 | user_id={uid} published=yes"
+    pair = r"[a-z0-9_]+=[^\s|]+"
+    for line in said(caplog):
+        assert re.fullmatch(rf"[^|]+(\| {pair}( {pair})*( \| .+)?)?", line), line
+    assert member.email not in everything(caplog) and "NOPE" not in "\n".join(said(caplog))
+
+
+def test_a_bag_file_changed_on_the_server_is_an_error_line(member, published, caplog):
+    from edgefolio.bag_routes import EXTENSION
+    folder = published.extensions[EXTENSION]
+    release = folder / "releases" / json.loads((folder / "current.json").read_text(encoding="utf-8"))["release"]
+    (release / "REPORT.md").write_text("swapped", encoding="utf-8")
+    published.testing = False
+    assert member.get("/seal/report.md").status_code == 500
+    assert one(caplog, "Bag file changed since its import", "ERROR") == \
+        f"Bag file changed since its import: not handed over | release={release.name} file=REPORT.md"

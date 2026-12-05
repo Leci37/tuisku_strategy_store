@@ -1,0 +1,68 @@
+{% extends "edgefolio/bag/layout.html" %}
+{% import "edgefolio/bag/macros.html" as m with context %}
+{# The seal (/seal; edgefolio/bag_routes.py seal_page): the sha256 that covers every file of the bag, when it was
+   made, what it covers and how the buyer checks it himself, with the sealed package and its manifest as
+   published. The commands are code: they are not translated. #}
+{% set nav = 'seal' %}
+{% block title %}{{ zt_t('bagSealTitle') }} · Edgefolio{% endblock %}
+
+{% block content %}
+{% if not bag %}
+{{ m.empty() }}
+{% else %}
+{% set top = 'edgefolio-bag-' ~ bag.seal[:12] %}
+<header class="ef-bag-head">
+  <p class="ef-bag-kicker" dir="auto">{{ bag.doc.title }}</p>
+  <h1 class="zt-title" data-i18n="bagSealTitle">{{ zt_t('bagSealTitle') }}</h1>
+  <p class="account-sub" data-i18n="bagSealLead">{{ zt_t('bagSealLead') }}</p>
+</header>
+
+<section class="account-card" aria-labelledby="ef-seal">
+  <h2 class="account-card-title" id="ef-seal" data-i18n="bagSealHash">{{ zt_t('bagSealHash') }}</h2>
+  <p class="ef-seal" translate="no">{{ bag.seal }}</p>
+  <dl class="ef-facts ef-facts-wide">
+    <div><dt data-i18n="bagSealCreated">{{ zt_t('bagSealCreated') }}</dt><dd translate="no">{{ bag.manifest.created }}</dd></div>
+    <div><dt data-i18n="bagSealCutoff">{{ zt_t('bagSealCutoff') }}</dt><dd translate="no">{{ bag.cutoff }}</dd></div>
+    <div><dt data-i18n="bagSealFiles">{{ zt_t('bagSealFiles') }}</dt><dd>{{ num(bag.manifest.files|length, 0) }}</dd></div>
+    <div><dt data-i18n="bagNavBots">{{ zt_t('bagNavBots') }}</dt><dd>{{ num(bag.bots|length, 0) }}</dd></div>
+    {% set g = bag.manifest.generator or {} %}
+    <div><dt data-i18n="bagSealGenerator">{{ zt_t('bagSealGenerator') }}</dt><dd translate="no"><code>{{ g.repo or '–' }}</code> @ <code>{{ (g.commit or '–')[:12] }}</code></dd></div>
+  </dl>
+  <div class="ef-actions">
+    <a class="btn-ok" href="{{ url_for('edgefolio_bag.package_zip') }}" download data-i18n="bagSealPackage">{{ zt_t('bagSealPackage') }}</a>
+    <a class="btn-ghost" href="{{ url_for('edgefolio_bag.manifest_file') }}" download data-i18n="bagSealManifest">{{ zt_t('bagSealManifest') }}</a>
+    {% if bag.has_report %}<a class="btn-ghost" href="{{ url_for('edgefolio_bag.report_file') }}" download data-i18n="bagSealReport">{{ zt_t('bagSealReport') }}</a>{% endif %}
+  </div>
+</section>
+
+<section class="account-card" aria-labelledby="ef-verify">
+  <h2 class="account-card-title" id="ef-verify" data-i18n="bagVerifyTitle">{{ zt_t('bagVerifyTitle') }}</h2>
+  <ol class="ef-steps">
+    {% set z = {"zip": top ~ '.zip'} %}
+    <li><p data-i18n="bagVerifyStep1" data-i18n-vars='{{ z|tojson }}'>{{ zt_t('bagVerifyStep1', **z) }}</p></li>
+    <li><p data-i18n="bagVerifyStep2">{{ zt_t('bagVerifyStep2') }}</p>
+<pre class="ef-code" translate="no"><code># Linux, macOS
+sha256sum -c {{ top }}.sha256
+
+# Windows (PowerShell): one file, compared with its line in manifest.json
+Get-FileHash -Algorithm SHA256 {{ top }}\bag.json</code></pre></li>
+    <li><p data-i18n="bagVerifyStep3">{{ zt_t('bagVerifyStep3') }}</p>
+<pre class="ef-code" translate="no"><code>python -c "import json,hashlib; f=json.load(open('{{ top }}/manifest.json'))['files']; print(hashlib.sha256(json.dumps(f, sort_keys=True, separators=(',', ':')).encode()).hexdigest())"</code></pre>
+      {% set s = {"seal": bag.seal[:16]} %}
+      <p class="ef-stat-note" data-i18n="bagVerifyExpect" data-i18n-vars='{{ s|tojson }}'>{{ zt_t('bagVerifyExpect', **s) }}</p></li>
+  </ol>
+  <p class="account-notice is-info" data-i18n="bagVerifyWhy">{{ zt_t('bagVerifyWhy') }}</p>
+</section>
+
+<details class="account-card ef-bag-more">
+  {% set n = {"n": bag.manifest.files|length} %}
+  <summary class="account-card-title" data-i18n="bagSealList" data-i18n-vars='{{ n|tojson }}'>{{ zt_t('bagSealList', **n) }}</summary>
+  <div class="zt-table-wrap">
+    <table class="account-table ef-filelist">
+      <thead><tr><th data-i18n="bagColFile">{{ zt_t('bagColFile') }}</th><th>sha256</th></tr></thead>
+      <tbody>{% for rel, digest in bag.files_list() %}<tr><td translate="no"><code>{{ rel }}</code></td><td translate="no"><code>{{ digest|lower }}</code></td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

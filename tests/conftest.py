@@ -173,6 +173,40 @@ def real_client(real_app):
     return visitor(real_app)
 
 
+# ── bag mode (EDGEFOLIO_BAG_DIR) ────────────────────────────────────────────
+
+@pytest.fixture
+def bag_app(tmp_path, monkeypatch):
+    """An instance in bag mode (tool.bag.json: business, invite-only; the bag's blueprint), its private bag folder in
+    ``tmp_path/bag``, with no bag published yet."""
+    monkeypatch.setenv("EDGEFOLIO_BAG_DIR", str(tmp_path / "bag"))
+    with testing.isolated(tmp_path / "zt"):
+        from app import create_app
+        yield testing.prepare(create_app())
+
+
+@pytest.fixture
+def bag_package(tmp_path):
+    """A small synthetic bag package (tests/bagpkg.py), sealed."""
+    from tests.bagpkg import make_bag
+    return make_bag(tmp_path / "package")
+
+
+@pytest.fixture
+def published(bag_app, bag_package):
+    """The bag instance with the synthetic bag published."""
+    from edgefolio import bag_import
+    from edgefolio.bag_routes import EXTENSION
+    bag_import.publish(bag_package, bag_app.extensions[EXTENSION])
+    return bag_app
+
+
+@pytest.fixture
+def member(published):
+    """A member of a company with the tool (the core's door lets them in), signed in."""
+    return testing.signed_in_client(published)
+
+
 # ── el navegador ────────────────────────────────────────────────────────────
 
 @pytest.fixture(scope="session")

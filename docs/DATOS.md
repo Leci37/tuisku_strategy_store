@@ -27,6 +27,11 @@ Outside the database, in the shop's data folder (`<ZLECITOOL_DATA_DIR>/edgefolio
 (`strategies/`), the WebP chart thumbnails (`thumbs/`) and the day's FX rates (`fx.json`). None of it is personal.
 The published catalogue (`catalogue/`, `static/assets/`) is in the repo.
 
+An instance in bag mode (`EDGEFOLIO_BAG_DIR`, [BAG_MODE.md](BAG_MODE.md)) keeps the nine tables, empty, and in its
+private bag folder one buyer's sealed bag (`current.json` and `releases/<release>/`: bots, backtests, the manifest):
+it belongs to the company that has the instance, it is read only by its members, and it stays until an import with
+`--prune` replaces it or the folder is deleted. It holds no account's data.
+
 **In the browser** (localStorage, no account): Lite or Pro mode, the cart, the pack, Compare, a guest's favourites,
 the TradingView chip and whether the welcome tour was seen (`docs/FLUJO_USUARIO.md`, «[Browser]»). And one cookie
 of its own, `edgefolio_buyer` (HttpOnly, 30 days): a token saying which browser placed an order; the database keeps

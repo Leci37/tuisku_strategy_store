@@ -1,0 +1,25 @@
+{# Bag mode's small pieces, shared by its pages: {% import "edgefolio/bag/macros.html" as m with context %}. #}
+{% macro tf(timeframe) -%}
+{%- if zt_has_text('bagTf' ~ timeframe) -%}
+<span data-i18n="bagTf{{ timeframe }}">{{ zt_t('bagTf' ~ timeframe) }}</span>
+{%- else -%}{{ timeframe }}{%- endif -%}
+{%- endmacro %}
+
+{% macro direction(value) -%}
+<span class="ef-bag-dir ef-bag-dir-{{ value }}" data-i18n="{{ 'bagLong' if value == 'long' else 'bagShort' }}">{{ zt_t('bagLong' if value == 'long' else 'bagShort') }}</span>
+{%- endmacro %}
+
+{% macro platforms(bot, bag) -%}
+{%- for p in bot.platforms -%}
+<span class="ef-bag-plat" title="{{ 'MetaTrader 5' if p == 'mt5' else 'NinjaTrader 8' }}" translate="no">
+{%- if p == 'mt5' %}MT5{% else %}NT8 · {{ bot.contracts|join(' ') }}{% endif -%}
+</span>{{ ' ' }}
+{%- endfor -%}
+{%- endmacro %}
+
+{% macro empty() %}
+<div class="account-card ef-bag-empty">
+  <h1 class="zt-title" data-i18n="bagEmptyTitle">{{ zt_t('bagEmptyTitle') }}</h1>
+  <p class="account-sub" data-i18n="bagEmptyText">{{ zt_t('bagEmptyText') }}</p>
+</div>
+{% endmacro %}

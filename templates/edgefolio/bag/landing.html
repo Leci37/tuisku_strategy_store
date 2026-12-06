@@ -1,0 +1,5 @@
+{% extends "zt/landing.html" %}
+{# Bag mode's front door, for whoever arrives without a session (with_landing, edgefolio/bag_routes.py). A
+   business tool's landing is the core's: «Solicitar una demo» (the contact form) and «Ya tengo cuenta», with
+   «el acceso es por invitación». Nothing of the bag is said here: not its title, its bots nor its buyer. #}
+{% block landing_visual %}<img src="{{ url_for('static', filename='img/hero_candle.png') }}" alt="" width="1466" height="362">{% endblock %}

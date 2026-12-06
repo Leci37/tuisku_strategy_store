@@ -252,6 +252,8 @@ class Strategy:
             "thumb_profit": thumb_url(stems["profit"], self.charts_v.get("profit")),
             "thumb_candle": thumb_url(stems["candle"], self.charts_v.get("candle")),
             "grade": self.grade, "tv_symbol": self.tv_symbol, "file": self.file,
+            # a buyer's strategies (the optional column of contract.json): listed only when asked for (search.py)
+            "collection": (r.get("collection") or "").strip(),
         }
 
     def as_row(self) -> dict:
@@ -393,6 +395,12 @@ class Catalogue:
         """El mejor % de beneficio de los backtests del catálogo (None si ninguno lo tiene): la escala de las
         barras «Backtest» y «Desde su publicación» de la página de la estrategia."""
         return max((s.numbers["npp"] for s in self if s.numbers["npp"] is not None), default=None)
+
+    @cached_property
+    def collections(self) -> list:
+        """The buyers' collections in the catalogue (its optional "collection" column), each listed only when asked
+        for: the page's switch (/api/config)."""
+        return sorted({s.summary["collection"] for s in self if s.summary["collection"]})
 
     def __len__(self):
         return len(self.items)

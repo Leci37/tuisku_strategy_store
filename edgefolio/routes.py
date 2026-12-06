@@ -192,8 +192,9 @@ def config():
                     "pack": {"size": s.pack_size, "price": str(s.pack_price)},
                     "download_days": s.download_days, "max_downloads": s.max_downloads,
                     "new_days": s.new_days, "contact_email": s.contact_email,
-                    "strategies": len(catalogue), "npp_max": catalogue.best_npp, "tried": catalogue.tried,
-                    "since_release": catalogue.since_release, "grade_cutoffs": list(s.grade_cutoffs)})
+                    "strategies": sum(not s.summary["collection"] for s in catalogue), "npp_max": catalogue.best_npp, "tried": catalogue.tried,
+                    "since_release": catalogue.since_release, "grade_cutoffs": list(s.grade_cutoffs),
+                    "collections": catalogue.collections})
 
 
 def text_language() -> str:
@@ -476,7 +477,11 @@ def unsubscribe_news():
 @public
 def me():
     user = signed_in()
-    return jsonify({"email": user.email if user else None})
+    collection = shop().settings.collection_users.get(user.id) if user else None
+    if collection:
+        log.debug("Account with a collection of its own: the shop starts with it | user_id=%s collection=%s",
+                  user.id, collection)
+    return jsonify({"email": user.email if user else None, "collection": collection})
 
 
 # ── Mis estrategias (con sesión) ─────────────────────────────────────────────

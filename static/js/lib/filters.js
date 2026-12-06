@@ -95,6 +95,7 @@ export function proQuery(s, served) {
   const q = s.q.trim().slice(0, Q_MAX);
   if (q) p.set('q', q);
   if (s.freeOnly) p.set('free', '1');
+  if (s.col) p.set('col', s.col);
   p.set('sort', s.sort);
   Object.keys(SELECTS).forEach(k => {
     const cur = s.sel[k];

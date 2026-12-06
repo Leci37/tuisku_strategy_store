@@ -114,6 +114,9 @@ class Index:
         self.text = [" ".join((r["name"], r["ticker"], r["ind"], r["key"])).lower() for r in rows]
         self.free = to_mask(r["price"] == 0 for r in rows)
         self.crypto = to_mask(r["market"] == "crypto" for r in rows)
+        # a buyer's collection: its strategies are listed only when it is asked for (col=), and then only them
+        self.collections = masks_by([r["collection"] or None for r in rows])
+        self.catalogue_own = self.everything & ~to_mask(bool(r["collection"]) for r in rows)
         self.order = {k: sorted(range(self.n), key=lambda i, f=field: (rows[i][f] is None, -(rows[i][f] or 0)))
                       for k, field in SORTS.items()}
         self.tickers = [r["ticker"] for r in rows]
@@ -235,6 +238,10 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
     page, size = integer(params, "page", 1, 1), integer(params, "size", 25, 1, 100)
     if tab and tab not in TABS:
         raise invalid("tab")
+    col = params.get("col", "")
+    if col and col not in ix.collections:
+        raise invalid("col")
+    shown = ix.collections[col] if col else ix.catalogue_own
     if sort and sort not in ORDERS:
         raise invalid("sort")
 
@@ -267,7 +274,7 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
 
     # prefix[i] = AND de los filtros antes de i; suffix[i] = AND de los filtros desde i: «todos menos uno»
     # en dos AND
-    prefix, suffix = [ix.everything], [ix.everything]
+    prefix, suffix = [shown], [shown]
     for _, m in filters:
         prefix.append(prefix[-1] & m)
     for _, m in reversed(filters):
@@ -290,7 +297,7 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
     start = (page - 1) * size
     body = {"total": len(hits), "page": page, "size": size,
             "rows": [catalogue.row(ix.strategies[i], lang) for i in hits[start:start + size]],
-            "counts": {"all": ix.n, "new": ix.new_mask(settings.new_days).bit_count()}}
+            "counts": {"all": shown.bit_count(), "new": (shown & ix.new_mask(settings.new_days)).bit_count()}}
 
     if facets:
         positions = {name: i for i, (name, _) in enumerate(filters)}

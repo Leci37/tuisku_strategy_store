@@ -18,7 +18,7 @@ from tests.conftest import ROWS, TODAY, cart_id, strategy_id
 ROW_FIELDS = {"id", "ticker", "interval", "key", "hash", "name", "ind", "index", "market", "price", "np", "npp", "tr",
               "w", "pf", "mdd", "mddp", "avg", "avgp", "bars", "m", "actv", "cand", "prc", "tdep", "release",
               "version", "profit", "candle", "icon", "preview", "thumb_profit", "thumb_candle", "grade", "live",
-              "live_as_of", "is_new", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang"}
+              "live_as_of", "is_new", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang", "collection"}
 
 
 @pytest.fixture(scope="module")

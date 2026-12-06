@@ -117,6 +117,7 @@ function proVals(c, seg) {
   });
   Object.keys(RANGES).forEach(k => { if (isOn(s.rg[k])) { const sl = slider(k); chips.push({ label: sl.label + ': ' + sl.loLabel + ' – ' + sl.hiLabel, clear: sl.clear }); } });
   if (s.freeOnly) chips.push({ label: tx.onlyFree, clear: () => app.setState({ freeOnly: false }) });
+  if (s.col) chips.push({ label: tx.collectionGuille, clear: () => app.setState({ col: '' }) });
   if (q) chips.push({ label: '“' + q + '”', clear: () => app.setState({ q: '' }) });
 
   const rows = s.pro || [];
@@ -141,6 +142,11 @@ function proVals(c, seg) {
     activeChips: chips.map(ch => ({ ...ch, clearLabel: t('removeName', { name: ch.label }) })), hasActive: chips.length > 0,
     resetAll: () => app.setState({ sel: {}, rg: {}, draft: {}, freeOnly: false, q: '', openSel: '', moreOpen: '' }),
     toggleFree: () => app.setState(st => ({ freeOnly: !st.freeOnly })), freeOn: String(s.freeOnly),
+    // A buyer's collection (the catalogue's "collection" column, /api/config collections): hidden unless ticked
+    colShown: !!(s.cfg && s.cfg.collections && s.cfg.collections.length), colOn: String(!!s.col),
+    toggleCol: () => app.setState(st => ({ col: st.col ? '' : ((st.cfg && st.cfg.collections) || [''])[0] })),
+    colTrack: s.col ? '#0950e3' : '#cfd8e3',
+    colKnob: s.col ? (c.rtl ? 'translateX(-14px)' : 'translateX(14px)') : 'translateX(0px)',
     freeTrack: s.freeOnly ? '#0950e3' : '#cfd8e3',
     freeKnob: s.freeOnly ? (c.rtl ? 'translateX(-14px)' : 'translateX(14px)') : 'translateX(0px)',
     sortTabs: seg([['np', tx.sortNp], ['win', tx.sortWin], ['price', tx.sortPrice], ['trades', tx.sortTrades]], s.sort, k => app.setState({ sort: k })),

@@ -217,6 +217,16 @@
     "ar": "إعادة ضبط عوامل التصفية",
     "hi": "फ़िल्टर रीसेट करें"
   },
+  "collectionGuille": {
+    "es": "Estrategias de Guille (temporal)",
+    "en": "Guille's strategies (temporary)",
+    "pt": "Estratégias do Guille (temporário)",
+    "fr": "Stratégies de Guille (temporaire)",
+    "de": "Guilles Strategien (vorübergehend)",
+    "zh": "Guille 的策略（临时）",
+    "ar": "استراتيجيات Guille (مؤقت)",
+    "hi": "Guille की रणनीतियाँ (अस्थायी)"
+  },
   "onlyFree": {
     "es": "Solo GRATIS",
     "en": "Show only FREE",

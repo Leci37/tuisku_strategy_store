@@ -637,3 +637,16 @@ JavaScript of their own: the client layer does not change.
 («bag mode»): an import says what it checked and published by its seal, without the bag's title or the package's path;
 a refused import is one warning with how many problems; the pages log by ids, never the email or a typed id, in the
 format; a sealed file changed on the server is an error line.
+
+## A buyer's collection, 2026-12-06
+
+The switch «Guille's strategies (temporary)» (the catalogue's optional `collection` column) brings two lines: in the
+client, INFO `Collection filter changed | on=` (`static/js/app.js`, when the switch or its chip changes it, also when an
+account starts with it on); in the endpoint, DEBUG `Account with a collection of its own: the shop starts with it |
+user_id= collection=` (`routes.py`, `/api/me`), by the account's id, never its email. A collection that does not exist
+is the usual refusal (`errRequest`, field `col`), with its line. Its test is in `tests/test_collections.py`.
+
+| Layer | Before | After | Target |
+|---|---|---|---|
+| Client | 37 | 38 | ≥ 30 |
+| Endpoint | 30 (shop) | 31 (shop) | ≥ 30 |

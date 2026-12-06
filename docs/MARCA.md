@@ -75,6 +75,14 @@ The shop's colours do not change: those of `static/css/theme.css`, the family's.
 
 ## Where it shows
 
+The owner, 2026-12-06: "the new logos have to appear everywhere: the admin panel, statistics, the commercial web, the
+app icons, everywhere". The core paints all of it from `tool.json`; the shop draws none of it by hand.
+
+**Core 0.37 is not tagged yet.** What is marked (0.37) below works on the core's `_ztool_dev` (what the CI and
+`.venv` install) and is tested by `tests/test_brand.py`, but `requirements.txt` still pins `v0.36.0`, and a 0.36.0
+core refuses the four new keys of `tool.json` (an unknown key is an error: the shop would not start). **Before this
+reaches `_ztool_main` or the server, pin the 0.37 tag** ([ESTADO.md](ESTADO.md), «With 0.36»).
+
 - **The bar of every page**: the mark and «Edgefolio», then «Estrategias de TradingView» (`toolName`, in the
   reader's language), with no tuisku logo or word in view. The core (0.36) sets it with
   `"wordmark": ["Edge", "folio"]` and `"mark": "brand/mark-128.png"` in `tool.json`.
@@ -83,14 +91,32 @@ The shop's colours do not change: those of `static/css/theme.css`, the family's.
   `"mark"`).
 - **The tab and `/favicon.ico`** (`"favicon": "brand/favicon-32.png"`, `"favicon_ico": "brand/favicon.ico"`).
 - **The share image** (`"og_image": "brand/og.png"`).
+- **The phone icon** (0.37, `"touch_icon": "brand/apple-touch-icon.png"`): every page names it in
+  `<link rel="apple-touch-icon">`, the icon a phone puts on its home screen when the shop is added there. Until
+  0.37, tuisku's.
+- **The installed app's and phone notices' icons** (0.37, `"icon_192": "brand/mark-192.png"`,
+  `"icon_512": "brand/mark-512.png"`, `"icon_maskable": "brand/maskable-512.png"`, all three or none). The shop has
+  no `"app"` and no `"notices"` today, so there is no manifest, offline page or phone notice yet; declared now, the
+  day it gets them they carry the mark with nothing else to change (the core's offline page puts the drawing before
+  the word).
+- **The core's mails** (0.37, its nine HTML mails: the sign-in link, the password reset, the second factor, «Mis
+  datos» ready or failed, the deletion link and the account deleted, an invitation and a receipt): on top, the drawing (`mark-128.png`, attached inline, so it shows without «load images») and «Edgefolio»,
+  «folio» in the shop's `--pri`. The shop's own mails (the receipt, the free strategy, the favourite alerts, the
+  email proof) are plain text: they name Edgefolio in words and carry no image, tuisku's or anyone's.
+- **Every tool's admin panel and statistics** (0.37): at start-up the shop records its drawing (`core_tool.icon`, a
+  64 px PNG of the mark), and the panel of any tool on the shared database paints it beside «edgefolio» in metrics,
+  quality, contact, «Sistema», «Clientes», a company's tools and movements, the audit log, the devices and «Mis
+  documentos». Until the shop itself runs on 0.37 it records none, and those panels show tuisku's blob beside it.
+- **Printed documents and QR cards** (0.37, `brand.mark_data_uri()`, `people.cards_page`): the shop prints neither;
+  if it ever does, through the core, they carry the drawing. The zip a buyer downloads holds the script, its rules
+  and a plain-text `README.txt` headed «… - Edgefolio»: no image.
 - **Bag mode** (`tool.bag.json`, a company tool on a private instance): its `"brand"` names the same files (the mark,
-  the favicon and its `.ico`, the phone icon and the share image), with the shop's two colours.
-- **Waiting for core 0.37** (not tagged yet; [ESTADO.md](ESTADO.md), «With 0.36»): **the phone icon**
-  (`apple-touch-icon.png`; today the page names tuisku's) and **the installed app's icons** (`mark-192.png`,
-  `mark-512.png`, `maskable-512.png`; the shop has no `"app"` today, they are ready for it), which core 0.36 only
-  takes from a company tool's `brand`: 0.37 brings them for a public tool with its mark (`"touch_icon"`,
-  `"icon_192"`, `"icon_512"`, `"icon_maskable"`), and the mark on top of the HTML mails.
+  the favicon and its `.ico`, the phone icon and the share image), with the shop's two colours; no app icons (they
+  need `"app"`).
 - **Still tuisku's**, because they belong to the family: the aqua → blue stripe under the bar, the legal pages, the
-  account and the emails' sender and texts.
+  account, and the mails' sender and texts (the account is tuisku's). The contact address, `sales@tuisku.ai`, is an
+  address, not the logo.
 - **Outside the shop**: the sales web and the videos (`market/`), documents and social media, with the kit. The
-  server's panel, with `static/favicon.svg`.
+  server's panel, with `static/favicon.svg`. The screenshots in `docs/img/` and the two guide videos were made before
+  the logo: they show tuisku's on «Entrar» and the bar without the mark until they are made again
+  (`tools/screenshots.py`; `market/videos/VIDEOS.md`).

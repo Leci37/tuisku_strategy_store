@@ -88,3 +88,10 @@ From the coordinator of the 0.36 cycle, delegated by the owner and open to his r
 - **The shop moves to core 0.36.0**, which the mark needs (the decision of 2026-12-04 above: adopt 0.36 when it is
   needed): `requirements.txt` pins `v0.36.0`, [DATOS.md](DATOS.md) carries the tables the core generates, and
   `gunicorn.conf.py` has `accesslog = None` (2026-11-15).
+- **The new logos everywhere** (the owner, later the same day: "the new logos have to appear everywhere: the admin
+  panel, statistics, the commercial web, the app icons, everywhere"): the core's 0.37 carries a public tool's whole
+  brand, so `tool.json` adds `"touch_icon"`, `"icon_192"`, `"icon_512"` and `"icon_maskable"`, and with `"mark"` the
+  core's mails and the admin panel and statistics of every tool carry the drawing (and an offline page or a printed
+  document would, if the shop ever has one; [MARCA.md](MARCA.md), «Where it shows»). It is built and tested on the
+  core's `_ztool_dev` (0.37, not tagged); `requirements.txt` stays on `v0.36.0` and **`_ztool_main` and the server
+  wait for the 0.37 tag**: a 0.36.0 core refuses the four keys ([ESTADO.md](ESTADO.md), «With 0.36»).

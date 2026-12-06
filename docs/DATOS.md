@@ -77,7 +77,9 @@ Since 2026-12-06 (the shop on core 0.36.0), what follows between the `zt:tablas`
 the core generates it from the models (each table with its purpose, whose it is, what happens when an account is
 deleted, its columns and its diagram) with `flask --app app zt tables --write docs/DATOS.md`, and `check_tool()`
 fails if it is not up to date. A table's purpose is the docstring of its model in `edgefolio/models.py`; a new or
-changed table comes with its docstring and this section remade in the same commit.
+changed table comes with its docstring and this section remade in the same commit. Since core 0.37 (its
+`_ztool_dev`, what the CI installs; not tagged yet) the generated text is in English: a 0.36.0 core's `check_tool()`
+would call it out of date, one more reason to pin the 0.37 tag before `_ztool_main` ([ESTADO.md](ESTADO.md)).
 
 <!-- zt:tablas:inicio -->
 

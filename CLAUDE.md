@@ -6,7 +6,9 @@ This is a **zlecitool** tool: a small Flask app that holds only its own work. Wh
 It is **public**: anyone browses the shop without an account and buys without one; accounts are the core's (the same
 in every tool). It has its own logo (the «e» with two candles in the blob, 2026-12-06; `docs/MARCA.md`, `brand/`):
 the mark and the word Edgefolio in the top bar, the footer and «Entrar», and its favicon and share image
-(`"wordmark"`, `"mark"`, `"favicon"`, `"favicon_ico"` and `"og_image"` in `tool.json`). It has no ads, and **sells
+(`"wordmark"`, `"mark"`, `"favicon"`, `"favicon_ico"` and `"og_image"` in `tool.json`); with core 0.37, also its phone
+and app icons (`"touch_icon"`, `"icon_192"`, `"icon_512"`, `"icon_maskable"`), the core's mails and every admin
+panel (pin the 0.37 tag before `_ztool_main`: a 0.36.0 core refuses those keys). It has no ads, and **sells
 with PayPal, not credits** (no `"prices"`).
 
 Before writing code, read what the core offers: its **CONTRATO.md** (in development, `../zlecitool-core/CONTRATO.md`;

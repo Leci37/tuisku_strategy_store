@@ -6,6 +6,31 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### Its logo everywhere, on core 0.37 (2026-12-06, branch `claude/marca-propia`, not deployed)
+
+The owner, the same day: "the new logos have to appear everywhere: the admin panel, statistics, the commercial web,
+the app icons, everywhere". The core's `_ztool_dev` (0.37.0, merges `21d8d7a` and `2296d2c`, **not tagged**) carries
+a public tool's whole brand; the shop asks for it ([MARCA.md](MARCA.md), «Where it shows»):
+
+- `tool.json`: `"touch_icon"` (the phone icon), `"icon_192"`, `"icon_512"` and `"icon_maskable"` (the installed
+  app's and phone notices' icons; the shop has no `"app"` or `"notices"` yet), the files that were already in
+  `static/brand/`. With `"mark"`, the core's HTML mails carry the drawing and «Edgefolio» on top, and every tool's
+  admin panel and statistics paint it beside the shop's name (`core_tool.icon`, recorded at start-up). The bag card
+  (`tool.bag.json`) does not change: its `"brand"` already had the phone icon, and its `check_tool()` passes.
+- [DATOS.md](DATOS.md): its generated tables, written again by the 0.37 core, now in English (its CHANGELOG, «For
+  the tools»).
+- `tests/test_brand.py`: the four keys in the card, `<link rel="apple-touch-icon">` naming ours on the shop and on
+  «Entrar», the sign-in link mail with our drawing attached (`cid:zt-mark`) and «Edgefolio», and `zt_tool_icon`
+  painting our drawing (tuisku's blob for a tool without one).
+- Checked for tuisku's logo where Edgefolio's should be: the shop's own mails are plain text (no image), the zip's
+  `README.txt` is plain text headed «Edgefolio», and nothing in `i18n/ui.json`, the templates or `market/` names
+  tuisku's logo for the shop. What still shows it: the screenshots in `docs/img/` and the two guide videos, made
+  before the logo (below, "What is missing").
+- **Not shippable on v0.36.0**: `requirements.txt` still pins `v0.36.0`, whose core refuses the four new keys (an
+  unknown key in `tool.json` is an error: the shop would not start). The suite passes against the core's
+  `_ztool_dev`, which the CI installs. **Before merging into `_ztool_main` or deploying: pin the 0.37 tag**
+  (below, «With 0.36»).
+
 ### Its own logo, on core 0.36.0 (2026-12-06, branch `claude/marca-propia`, not deployed)
 
 The owner's pick in the family's logo round: the lowercase «e» with two candles and the tuisku wind, inside the
@@ -21,10 +46,8 @@ tuisku blob ([MARCA.md](MARCA.md)).
   which its `check_tool()` requires) and `accesslog = None` in `gunicorn.conf.py` (below, «With 0.36»).
 - `tests/test_brand.py`: both tool cards, the kit at its sizes from the owner's drawing, and what the pages show and
   serve.
-- Waiting for core 0.37 (not tagged yet): the phone icon and the installed app's icons (`"touch_icon"`,
-  `"icon_192"`, `"icon_512"`, `"icon_maskable"`, with their files ready in `static/brand/`) and the mark on the HTML
-  mails. When it is tagged: pin it and add the four keys to `tool.json`. Not retaken: the screenshots in `docs/img/`
-  still show the bar without the mark (`tools/screenshots.py` makes them again).
+- The phone icon, the installed app's icons and the mark on the HTML mails waited for core 0.37: done the same day
+  on its `_ztool_dev` (above, «Its logo everywhere»), with the 0.37 tag still to pin.
 
 ### Bag mode (2026-12-05, branch `claude/quant-bag`, not deployed)
 
@@ -97,6 +120,9 @@ the videos of the two flows (`market/videos/VIDEOS.md`). What the code already a
   The work was defined as WP1, WP2 and WP3 in the «trade» chat on claude.ai, which is not written in this repo: what
   each one is has to be brought here before starting them. The Alpaca keys, only through the secure form, never
   through a chat.
+- **The screenshots and the guide videos with the logo**: `docs/img/` (`tools/screenshots.py`, with the shop
+  running) still shows tuisku's logo on «Entrar» and the bar without the mark, and so do the two guide videos
+  (`market/videos/VIDEOS.md`: both to re-record).
 - **What of the logs is left from 0.36** (below, «With 0.36»): the trace of the ECB call (`external_call`) and the
   `Refused |` lines the core's per-request line now repeats. What the shop will do with each, in
   [tecnico/LOGS.md](tecnico/LOGS.md).
@@ -129,8 +155,10 @@ asks. **Done**:
 - **`external_call` for the ECB** («For the core», 2), the `Refused |` lines the core's line now says, and the
   browser tests of a failure reaching `POST /zt/log` ([tecnico/LOGS.md](tecnico/LOGS.md), «What depends on 0.36», 1
   to 3).
-- **Core 0.37** (not tagged yet), for the logo: `"touch_icon"`, `"icon_192"`, `"icon_512"` and `"icon_maskable"` in
-  `tool.json` (above, «Its own logo»).
+- **Pin core 0.37 when the owner tags it** (`v0.37.0` in `requirements.txt` and in the README's «Deploying»): the
+  four keys of «Its logo everywhere» are already in `tool.json` and only a 0.37 core accepts them, so `_ztool_main`
+  and the server wait for it. With the pin, read its CHANGELOG («For the tools»: the logs and `check_tool()` texts
+  in English) and run the suite against the tag.
 
 ## For the core
 

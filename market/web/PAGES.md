@@ -33,6 +33,9 @@ The screenshot is from `tools/screenshots.py` (in `docs/img/`, the README's); th
 **When the link is shared:** `static/brand/og.png` (1200 × 630: the logo on a light wash of its gradient, the
 `"og_image"` of `tool.json`), from `brand/generar.py`.
 
+**On a phone's home screen** (core 0.37): the mark on white, `static/brand/apple-touch-icon.png` (`"touch_icon"`),
+named by every page; before 0.37, tuisku's. The tab icon is the small drawing (`"favicon"`).
+
 **SEO**: the core puts it with the tool sheet (`name` and `description` of `tool.json`) and the tab title
 («Edgefolio · Estrategias de TradingView»; on the strategy page, the strategy). No `web/SEO.md` yet.
 

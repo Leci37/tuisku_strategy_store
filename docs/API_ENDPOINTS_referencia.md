@@ -2,7 +2,7 @@
 
 What the shop's server receives and answers, read from the code on branch `_ztool_dev` on 12 Oct 2026, and checked again on 26 Oct 2026, after the fixes of the browser walk of 25 and 26 Oct and the owner's decisions of 26 Oct. Corrected on 4 Dec 2026 where the code had moved on (the levels of #3, the refusals of #7, #9 and #16, the free and proof limits, the unsubscribe link, the `purge` task).
 
-- **Repository:** `Leci37/tuisku_strategy_store`. It was renamed from `tuisku_Web_selling`, and the old name still redirects. It runs on zlecitool-core 0.35.0, with the catalogue of 2026-10: 94 strategies (84 paid, 10 free) of 36 tickers, all released on 13 Oct 2026. Its 49 hourly stock strategies left it on 26 Oct 2026 (`catalogue/release.json` lists them, with why).
+- **Repository:** `Leci37/tuisku_strategy_store`. It was renamed from `tuisku_Web_selling`, and the old name still redirects. It runs on zlecitool-core 0.36.0 (since 2026-12-06), with the catalogue of 2026-10: 94 strategies (84 paid, 10 free) of 36 tickers, all released on 13 Oct 2026. Its 49 hourly stock strategies left it on 26 Oct 2026 (`catalogue/release.json` lists them, with why).
 - **Code:**
   - Routes: `edgefolio/routes.py`.
   - The work, in the modules next to it: `search`, `catalogue`, `pricing`, `orders`, `paypal`, `downloads`, `free`, `mine`, `proofs`, `media`, `alerts`, `levels`, `tasks`.

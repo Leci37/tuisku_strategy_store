@@ -480,7 +480,7 @@ def to_markdown(script: Script, title: str) -> str:
             if leaf is None:
                 out.append(f"{k}. If {plain(path)} → (not in this copy of the script)")
             else:
-                out.append(f"{k}. If {plain(path)} → {action(leaf, script)} (score {leaf.value:.2f})")
+                out.append(f"{k}. If {plain(path)} → {action(leaf, script)} (score {leaf.value!r})")  # exact (the shortest repr of the Pine value)
         out.append("")
     return "\n".join(out)
 

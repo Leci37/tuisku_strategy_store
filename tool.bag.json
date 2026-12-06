@@ -7,11 +7,14 @@
   "_door": "members: only the members of a company with the tool (flask zt org …) see anything; the core's gate, before any route of the bag.",
   "door": "members",
   "ads": false,
-  "_brand": "A business tool carries its own brand: the shop's mark (static/favicon.svg) and its two colours (theme.css), both over 4.5:1 against white.",
+  "_brand": "A business tool carries its own brand: Edgefolio's logo (the owner's pick, 6-12-2026: the «e» with two candles in the tuisku blob; docs/MARCA.md), from the kit in static/brand/ (brand/generar.py): the mark, the tab icon and /favicon.ico, the phone icon and the share image; and the shop's two colours (theme.css), both over 4.5:1 against white. No icon_*: the installed app's icons need \"app\", which the bag does not have.",
   "brand": {
     "name": "Edgefolio",
-    "mark": "favicon.svg",
-    "favicon": "favicon.svg",
+    "mark": "brand/mark-128.png",
+    "favicon": "brand/favicon-32.png",
+    "favicon_ico": "brand/favicon.ico",
+    "touch_icon": "brand/apple-touch-icon.png",
+    "og_image": "brand/og.png",
     "colors": {"pri": "#0950e3", "acc": "#0e7c98"}
   },
   "name_key": "bagToolName"

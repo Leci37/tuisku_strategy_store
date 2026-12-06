@@ -6,8 +6,8 @@ see how each one decides; buy with PayPal and download the script. The server pr
 payment, and hands out paid scripts only through signed links that expire.
 
 It is a **zlecitool tool**: a Flask app on [zlecitool-core](https://github.com/Leci37/zlecitool-core), like
-`cv_lin` or `md_pdf`. The bar (with the Edgefolio wordmark), language, accounts, security, email, footer and legal
-pages belong to the core; only the shop lives here. It is public, has no ads, and **sells with PayPal, not
+`cv_lin` or `md_pdf`. The bar (with Edgefolio's logo, `docs/MARCA.md`), language, accounts, security, email, footer
+and legal pages belong to the core; only the shop lives here. It is public, has no ads, and **sells with PayPal, not
 credits**.
 
 This app is **the user interface**: it shows, charges and delivers. The data is made by its **twin app**,
@@ -220,6 +220,7 @@ launching Chromium costs 1–2 s each time, and CI minutes are paid for (in Sola
 | `test_tree.py`, `test_mine_page.py` | «Cómo decide»: every pattern and value of the published previews with its name, in the 8 languages; in a Chromium, the tab as a visitor (with the published levels or, without them, with each result's score; the scale and signs in Arabic; the sentence saying how many trees the forest has) and as the owner, and on a phone. My strategies in a Chromium: the email proof, favourites, the tutorial and a cut-off answer |
 | `test_logs.py` | the logs (rule 25, `docs/tecnico/LOGS.md`): each state change, refusal, task and outside failure leaves its line, with ids and counts, never an email, what was typed, a discount code or a link token; in a Chromium, the page's views and failures |
 | `test_bag.py` | [bag mode](#bag-mode), with a synthetic bag made in the test (`tests/bagpkg.py`): the import checks every sha256, the seal, every path (nothing escapes the package, no symlink, nothing unlisted) and that nothing is from the buyer's period before writing anything, and publishes in one step (`--prune`, a failure leaves the bag as it was); nothing without a session, no sign-up, nobody outside the company, none of the shop's routes; the pages, the filters and every download against the package's bytes; a file changed on the server is not handed over; `check_tool()` on the bag instance; with the setting off, the shop unchanged |
+| `test_brand.py` | Edgefolio's own logo ([docs/MARCA.md](docs/MARCA.md)): `tool.json` and bag mode's `tool.bag.json` name the kit; the kit in `static/brand/` at its sizes, from the owner's drawing; the bar, the footer and «Entrar» with the mark and «Edgefolio», no tuisku; the favicon, `/favicon.ico` and the share image |
 | `test_design_update.py` | applying a design export: one equal to the previous changes nothing; a design change reaches the adapted view; the shape of the October ones (`vendor/`, the new notes, `versions/` and `offline/` left out); `docs/design/serve.py` finds the core |
 
 ## How it works
@@ -602,7 +603,7 @@ core's `docs/familia/SERVIDOR.md` §9.5), still with `PAYPAL_MODE=fake` and with
 
 1. **The server**: Python 3.10 or later (3.11 recommended), with HTTPS in front.
 2. **The core** is private: a GitHub token with read access to `Leci37/zlecitool-core` so that `pip` installs it at
-   the tag pinned in `requirements.txt` (**v0.35.0**).
+   the tag pinned in `requirements.txt` (**v0.36.0**).
 3. `pip install -r requirements.txt`
 4. **The environment**: the family's common one (`FLASK_SECRET_KEY` the same as the others, `DATABASE_URL` to
    Postgres, `ZLECITOOL_PUBLIC_URL`, SMTP, `ZLECITOOL_TRUSTED_PROXIES=1` behind nginx, the legal data) and the

@@ -269,8 +269,16 @@ def test_a_bot_page_has_its_rules_numbers_years_robustness_equity_and_files(memb
     assert f'src="/bots/{NT8_BOT}/equity.png"' in page
     for kind in ("mq5", "cs", "py", "spec", "rules", "trades", "equity"):
         assert f'href="/bots/{NT8_BOT}/files/{kind}"' in page, kind
+    # the bot itself: one card per platform with its official logo, the files to download, the trademark notice
+    assert "Descarga el bot para tu plataforma:" in page and page.count('class="ef-format"') == 3
+    for logo in ("metatrader5.svg", "ninjatrader.png", "python.png"):
+        assert f'src="/static/img/platforms/{logo}"' in page, logo
+    assert "compílalo en MetaEditor" in page and "Strategies y compílala (F5)" in page
+    assert "MetaTrader es una marca registrada de MetaQuotes Ltd." in page
+    assert page.count('class="ef-beta"') == 1                                      # the .mq5 card only
     cfd = member.get(f"/bots/{CFD_BOT}").get_data(as_text=True)
     assert f'href="/bots/{CFD_BOT}/files/cs"' not in cfd and "NinjaTrader 8 ·" not in cfd
+    assert cfd.count('class="ef-format"') == 2 and "ninjatrader.png" not in cfd
     assert member.get("/bots/NOPE").status_code == 404
 
 

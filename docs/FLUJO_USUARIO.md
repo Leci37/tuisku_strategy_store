@@ -6,7 +6,7 @@
   - `docs/API_ENDPOINTS.md`: what each screen sends and receives;
   - the admin's side (the core's panel): `docs/FLUJO_ADMINISTRADOR.md` (2026-11-25).
 - **Server calls:** each step names its call. The number (API #7) is the one in `docs/API_ENDPOINTS_referencia.md` and `docs/API_ENDPOINTS.md`.
-- **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.35.0.
+- **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.36.0 (since 2026-12-06).
 - **Catalogue:** the 2026-10 one, 94 strategies (84 paid, 10 free) on 36 tickers, all published on 13 Oct 2026: 88 on 1Day and 6 crypto on 1Hour. The 49 intraday stock strategies left on 26 Oct 2026 (`catalogue/release.json` says which and why).
 - **From the core, since 0.23:** sign-in with an email link (0.26) and with a passkey (0.31), the account menu, the bottom bar's room measured by the core (0.28) and «Mis datos» (0.30).
 - **Replaces** the repository's former `docs/FLUJO_USUARIO.md`, the design's flow (export of 6 Oct; now `docs/design/FLUJO_USUARIO.md`).
@@ -35,7 +35,7 @@
 
 <sub>Signed out: «Edgefolio» and «Estrategias de TradingView» (core), Lite | Pro and Mis estrategias, Ver tutorial, Conectar TradingView and EUR (shop), the language and «Entrar» (core). Below, the ticker strip.</sub>
 
-**Top bar.** The core's: «Edgefolio» and, next to it, the tool name («Estrategias de TradingView», in the page language), both linking to `/` with a reload; the language menu («ES Español»), the account and the stripe. Signed out, the account is «Entrar»; signed in, the initial and the email, with a menu: Mi cuenta, Créditos, Historial de créditos, Contacto and Salir (credits are the core's: the shop charges through PayPal). The shop fills two slots:
+**Top bar.** The core's: Edgefolio's logo (since 2026-12-06 the mark, the «e» with two candles in the blob, then «Edgefolio»; [MARCA.md](MARCA.md)) and, next to it, the tool name («Estrategias de TradingView», in the page language), both linking to `/` with a reload; the language menu («ES Español»), the account and the stripe. Signed out, the account is «Entrar»; signed in, the initial and the email, with a menu: Mi cuenta, Créditos, Historial de créditos, Contacto and Salir (credits are the core's: the shop charges through PayPal). The shop fills two slots:
 - at the start, **Lite | Pro** and **Mis estrategias**;
 - before the language, **? Ver tutorial**, **TradingView** and the **currency**.
 
@@ -50,7 +50,7 @@
 | **Entrar** (core) | Goes to `/login` and then back to the address the page was loaded with, not the current one (after moving to another strategy page without reload, back to the first). Same for Contacto's `from=`. Asked of the core in `CAMBIOS.md` («Para el núcleo» 9) |
 
 - **Page:** 1320 px wide, with full-width bands under the bar.
-- **Footer (core):** Privacidad, Cookies, Condiciones de uso, Aviso legal and Contacto (the core's form, `/contacto`). On the right, «Edgefolio» with «Estrategias de TradingView» below; the title of «Edgefolio» shows the core version.
+- **Footer (core):** Privacidad, Cookies, Condiciones de uso, Aviso legal and Contacto (the core's form, `/contacto`). On the right, the mark and «Edgefolio» with «Estrategias de TradingView» below; the title of «Edgefolio» shows the core version.
 - **No ads, no cookie banner** (`tool.json`: `"ads": false`).
 - **Tab title:** «Edgefolio · Estrategias de TradingView»; on a strategy page, the strategy (screen 3).
 - **Prices** [Server]: PayPal, in USD, no credits (`tool.json` has no `"prices"`). Every price, discount and total is the server's (API #7); no discount code ever reaches the page.

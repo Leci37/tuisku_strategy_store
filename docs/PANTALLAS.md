@@ -1,7 +1,7 @@
 # Edgefolio · Screens
 
 - **What it is:** what is on each screen of the shop, as programmed on `_ztool_dev`: read from the code on 12 Oct 2026, walked in a browser and corrected on 25 and 26 Oct 2026, with the 94-strategy catalogue and the owner's decisions of 26 Oct 2026; checked against the code again on 4 Dec 2026.
-- **Repository:** `Leci37/tuisku_strategy_store`, branch `_ztool_dev`, core zlecitool-core 0.35.0.
+- **Repository:** `Leci37/tuisku_strategy_store`, branch `_ztool_dev`, core zlecitool-core 0.36.0 (since 2026-12-06).
 - **Numbering:** screens 1–9 are the same in the three documents:
   - `PANTALLAS.md` (this one): what each screen holds;
   - `API_ENDPOINTS.md`: what each screen sends and receives;
@@ -37,11 +37,11 @@ All use the same template, `templates/edgefolio/shop.html`, and the state in `st
 ![The top bar signed out, with the shop's two slots](img/edgefolio_es_bar.png)
 
 **Top bar** (core):
-- the word «Edgefolio» and, next to it, «Estrategias de TradingView» (both go to `/`); the language menu («ES Español»); the account and the colour line under the bar. Signed out, «Entrar»; signed in, the initial and the email, with its menu («Mi cuenta», «Créditos», «Historial de créditos», «Contacto» and «Salir»);
+- Edgefolio's logo (since 2026-12-06: the «e» with two candles in the blob, then the word «Edgefolio»; [MARCA.md](MARCA.md); the screenshot above is from before it) and, next to it, «Estrategias de TradingView» (all go to `/`); the language menu («ES Español»); the account and the colour line under the bar. Signed out, «Entrar»; signed in, the initial and the email, with its menu («Mi cuenta», «Créditos», «Historial de créditos», «Contacto» and «Salir»);
 - **start slot** (shop): **Lite | Pro** and **Mis estrategias**;
 - **slot before the language** (shop): **? Ver tutorial**, **TradingView** («Conectar TradingView» or «TradingView ● Conectado») and the **currency**: the language's (EUR in es, pt, fr and de; INR in hi; CNY in zh; SAR in ar) or USD.
 
-**Footer** (core): «Privacidad», «Cookies», «Condiciones de uso», «Aviso legal» and «Contacto»; on the right, «Edgefolio» and «Estrategias de TradingView».
+**Footer** (core): «Privacidad», «Cookies», «Condiciones de uso», «Aviso legal» and «Contacto»; on the right, the mark, «Edgefolio» and «Estrategias de TradingView».
 
 **Toasts** (shop): the server's refusals («No se pudo hacer»); a download link that no longer works; an order or a strategy that doesn't exist. And, with their own title, the newsletter confirmation, its expired link or the unsubscribe, «Ya está confirmado» (screen 8) and «Carrito actualizado» (screen 5: the cart held something the account already owns). Each closes with its × («Cerrar»). With a dialog open, they go on top.
 

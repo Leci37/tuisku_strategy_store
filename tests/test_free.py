@@ -63,7 +63,7 @@ def test_claim_emails_a_link_to_the_script_and_its_zip(client, free_file):
     assert 'filename="Edgefolio_NVDA_1Day_1ULT_cccc3333.pine"' in f.headers["content-disposition"]
     z = zipfile.ZipFile(io.BytesIO(client.get(link + "?format=zip").data))
     assert "Edgefolio_NVDA_1Day_1ULT_cccc3333.md" in z.namelist()
-    assert "→ Buy (score 1.00)" in z.read("Edgefolio_NVDA_1Day_1ULT_cccc3333.md").decode()
+    assert "→ Buy (score 1.0)" in z.read("Edgefolio_NVDA_1Day_1ULT_cccc3333.md").decode()
 
 
 def test_news_is_recorded_only_when_ticked(app, client, free_file):

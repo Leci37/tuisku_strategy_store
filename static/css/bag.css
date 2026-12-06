@@ -93,6 +93,7 @@
 .ef-format-text code { font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
 .ef-format-get { flex-shrink: 0; font-size: 12.5px; font-weight: 700; color: var(--pri); }
 .ef-trademarks { font-size: 11px; }
+.ef-beta { display: inline-block; margin-inline-start: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .5px; color: #9a5b00; background: #fff3dd; border: 1px solid #f6d9ae; border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
 .ef-metrics td { white-space: nowrap; }
 .ef-metrics thead th { white-space: normal; vertical-align: bottom; min-width: 4.5em; }
 .ef-rowhead { font-weight: 700; text-transform: none !important; letter-spacing: 0 !important; color: var(--ink) !important;

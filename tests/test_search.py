@@ -23,6 +23,13 @@ ROW_FIELDS = {"id", "ticker", "interval", "key", "hash", "name", "ind", "index",
 
 @pytest.fixture(scope="module")
 def rows():
+    """The public listing: a buyer's collection (Guille's six, 2026-12-06) is listed only when asked for."""
+    return [s.as_row() for s in Catalogue(ROOT / "catalogue" / "catalogue.csv") if not s.summary["collection"]]
+
+
+@pytest.fixture(scope="module")
+def every_row():
+    """Every row, the collections' too: the grades, the ranges, the filters' options and npp_max cover them all."""
     return [s.as_row() for s in Catalogue(ROOT / "catalogue" / "catalogue.csv")]
 
 
@@ -55,7 +62,7 @@ def test_row_fields(real_client):
     assert row["live"] is None, "sin cifra desde la publicación hasta que la escriba el trabajo diario"
 
 
-def test_grades_follow_the_cutoffs(real_client, rows):
+def test_grades_follow_the_cutoffs(real_client, rows, every_row):
     """E10: la nota dice cuánta prueba respalda el backtest: A desde 100 operaciones cerradas, B desde 50, C desde 25;
     D, menos (GRADE_CUTOFFS). La página los recibe para decirlos en su explicación. Con el catálogo de 2026-10
     (5–63 operaciones), B, C y D."""
@@ -70,7 +77,7 @@ def test_grades_follow_the_cutoffs(real_client, rows):
     s = Strategy("X", "1Day", "1C00", "h", Decimal("9"), {"Total Closed Trades": "30"}, grade_cutoffs=(60, 40, 30))
     assert s.grade == "C" and Strategy("X", "1Day", "1C00", "h", Decimal("9"), {"Total Closed Trades": "30"}).grade == "C"
     graded = Catalogue(Settings(catalogue=ROOT / "catalogue" / "catalogue.csv", grade_cutoffs=(60, 40, 7)))
-    assert {s.id: s.grade for s in graded} == {r["id"]: grade(r["tr"], (60, 40, 7)) for r in rows}
+    assert {s.id: s.grade for s in graded} == {r["id"]: grade(r["tr"], (60, 40, 7)) for r in every_row}
     assert "A" in {s.grade for s in graded}
 
 
@@ -218,7 +225,7 @@ def test_histograms_count_every_other_filter(real_client, rows):
     assert body["ranges"]["tree"]["bins"] == len(body["hist"]["tree"]) == 10
 
 
-def test_each_track_is_the_catalogues_own(real_client, rows):
+def test_each_track_is_the_catalogues_own(real_client, rows, every_row):
     """Cada barra va del mínimo al máximo del catálogo, redondeados hacia fuera: las estrategias la llenan.
     Con las del diseño (las del catálogo de 2024), las 94 de 2026-10 caían en un rincón: 5–63 operaciones en
     la primera de 32 barras de 0–2000, y 23 por debajo del mínimo de «Beneficio neto (%)»."""
@@ -230,6 +237,7 @@ def test_each_track_is_the_catalogues_own(real_client, rows):
         if not values:
             continue
         lo, hi = served["min"], served["max"]
+        values = [r[field] for r in every_row if r[field] is not None]  # the ranges are the whole catalogue's
         assert lo <= min(values) and max(values) <= hi, key
         if served["log"]:
             assert math.log10(max(values) / min(values)) / math.log10(hi / lo) > 0.5, key
@@ -255,37 +263,37 @@ def test_tracks_are_round_and_logarithmic_only_over_two_orders_of_magnitude():
     assert track([None], 1, 10, False) == (1, 10, False), "sin valores, la del diseño"
 
 
-def test_activity_is_trades_per_candle(real_client, rows):
+def test_activity_is_trades_per_candle(real_client, rows, every_row):
     """«Actividad por vela» es la columna del generador (operaciones por vela del backtest), no las operaciones
     por mes de entrenamiento con que la suplía la maqueta del diseño."""
     with open(ROOT / "catalogue" / "catalogue.csv", newline="", encoding="utf-8") as f:
         column = {f"{r['ticker']}_{r['interval']}_{r['key_techs']}_{r['id_model']}": float(r["Trade Activity Per Candle"])
                   for r in csv.DictReader(f, delimiter="\t")}
-    assert {r["id"]: r["actv"] for r in rows} == column
+    assert {r["id"]: r["actv"] for r in every_row} == column
     assert get(real_client, "act_max=0.01")["total"] == sum(v <= 0.01 for v in column.values()) > 0
     # sin la columna, nada: 50 operaciones en 15 meses no son 3,33 operaciones por vela
     bare = Strategy("X", "1Hour", "1C00", "h", Decimal("9"), {"Total Closed Trades": "50", "months_trained": "15"})
     assert bare.numbers["actv"] is None and bare.numbers["tr"] == 50
 
 
-def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_client, rows, client):
-    assert real_client.get("/api/config").json["npp_max"] == max(r["npp"] for r in rows)
+def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_client, every_row, client):
+    assert real_client.get("/api/config").json["npp_max"] == max(r["npp"] for r in every_row)
     assert client.get("/api/config").json["npp_max"] is None, "sin backtests, la página se queda con su 100 %"
 
 
-def test_options(real_client, rows):
+def test_options(real_client, rows, every_row):
     # (con NVDA de 1Hour, hasta que las horarias de acciones salieron del catálogo: ahora son de cripto)
     body = get(real_client, "facets=1&sym=XRPUSDT&tf=1Hour")
     sym = {o["v"]: o for o in body["options"]["sym"]}
-    assert len(sym) == len({r["ticker"] for r in rows}), "every value is listed, even with a count of 0"
+    assert len(sym) == len({r["ticker"] for r in every_row}), "every value is listed, even with a count of 0"
     assert sym["NVDA"]["label"].endswith("(NVDA)") and sym["NVDA"]["icon"] == "/static/assets/icons/NVDA_big.svg"
     assert sym["SOLUSDT"]["count"] == sum(r["ticker"] == "SOLUSDT" and r["interval"] == "1Hour" for r in rows) > 0
     tf = {o["v"]: o["count"] for o in body["options"]["tf"]}
     assert tf["1Day"] == sum(r["ticker"] == "XRPUSDT" and r["interval"] == "1Day" for r in rows) > 0
     ind = {o["v"]: o["label"] for o in body["options"]["ind"]}
     assert ind["1C00"] == "1C00 – Chaikin Money Flow (CMF)"
-    assert [o["v"] for o in body["options"]["idx"]] == ["CRYPTO", "NASDAQ", "NYSE"]
-    assert body["options"]["rel"][0]["v"] == max(r["release"] for r in rows)
+    assert [o["v"] for o in body["options"]["idx"]] == ["CRYPTO", "ICMARKETS", "NASDAQ", "NYSE"]  # ICMARKETS: Guille's EUR/USD
+    assert body["options"]["rel"][0]["v"] == max(r["release"] for r in every_row)
 
 
 def test_facets_are_fast(real_client):
@@ -328,7 +336,7 @@ def test_config_says_among_how_many_tried_strategies(real_client, client, app, s
     dice); y uno que no puede ser (menos que las que hay), tampoco."""
     release = json.loads((ROOT / "catalogue" / "release.json").read_text(encoding="utf-8"))
     real = real_client.get("/api/config").json
-    assert real["tried"] == release["tried"] == 1531 and real["strategies"] == release["rows"] == 94
+    assert real["tried"] == release["tried"] == 1531 and real["strategies"] == 94 and release["rows"] == 100, "the 94 listed and Guille's six"
     assert client.get("/api/config").json["tried"] is None, "un catálogo sin release.json"
     release_json = settings.catalogue.parent / "release.json"
     for tried, served in ((9, 9), (3, None), ("9", None), (True, None)):

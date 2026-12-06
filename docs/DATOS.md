@@ -81,46 +81,46 @@ changed table comes with its docstring and this section remade in the same commi
 
 <!-- zt:tablas:inicio -->
 
-<!-- Lo escribe el núcleo desde los modelos (flask --app app zt tables --write docs/DATOS.md): no se edita a mano. El para qué de cada tabla va en el docstring de su modelo. -->
+<!-- Written by the core from the models (flask --app app zt tables --write docs/DATOS.md): do not edit by hand. What each table is for goes in its model's docstring. -->
 
-Las 9 tablas de `edgefolio` (`edgefolio_`), por orden alfabético; en el diagrama, también las del núcleo a las que apuntan. El para qué de cada una es el docstring de su modelo. Al exportar una cuenta, lo suyo sale en `edgefolio/` del zip, como lo escribe su `export`.
+The 9 tables of `edgefolio` (`edgefolio_`), in alphabetical order; the diagram also shows the core tables they point to. What each one is for is its model's docstring. When an account is exported, its data goes in `edgefolio/` in the zip, as its `export` writes it.
 
 ```mermaid
 erDiagram
     core_user {
-        entero id PK
+        integer id PK
     }
     edgefolio_alert_state {
-        texto item_key PK
+        text item_key PK
     }
     edgefolio_download {
-        texto token PK
-        texto paypal_id FK
+        text token PK
+        text paypal_id FK
     }
     edgefolio_email_proof {
-        entero id PK
-        entero user_id FK
+        integer id PK
+        integer user_id FK
     }
     edgefolio_favourite {
-        entero user_id PK, FK
-        texto item_key PK
+        integer user_id PK, FK
+        text item_key PK
     }
     edgefolio_free_claim {
-        texto token PK
-        entero user_id FK
+        text token PK
+        integer user_id FK
     }
     edgefolio_mailbox {
-        texto email PK
+        text email PK
     }
     edgefolio_order {
-        texto paypal_id PK
-        entero user_id FK
+        text paypal_id PK
+        integer user_id FK
     }
     edgefolio_subscriber {
-        texto email PK
+        text email PK
     }
     edgefolio_task_done {
-        texto run_key PK
+        text run_key PK
     }
     edgefolio_order ||--o{ edgefolio_download : "paypal_id"
     core_user ||--o{ edgefolio_email_proof : "user_id"
@@ -133,154 +133,154 @@ erDiagram
 
 Each strategy as it was at the last alerts run: a change is alerted once.
 
-- **De quién:** ninguna columna apunta a `core_user` ni a `core_org`.
-- **Al borrar una cuenta:** no la toca (no apunta a ninguna cuenta).
+- **Whose:** no column points to `core_user` or `core_org`.
+- **On erasing an account:** not touched (it points to no account).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `item_key` | texto (200) | sí | no |  |  |  |
-| `version` | entero |  | no |  |  |  |
-| `price` | texto (20) |  | no |  |  |  |
+| `item_key` | text (200) | yes | no |  |  |  |
+| `version` | integer |  | no |  |  |  |
+| `price` | text (20) |  | no |  |  |  |
 | `bundles` | JSON |  | no |  |  |  |
-| `updated_at` | fecha y hora |  | no |  |  |  |
+| `updated_at` | date and time |  | no |  |  |  |
 
 ### `edgefolio_download`
 
 A download link for one strategy of a paid order (and the ones that renew it).
 
-- **De quién:** ninguna columna apunta a `core_user` ni a `core_org`.
-- **Al borrar una cuenta:** no la toca (no apunta a ninguna cuenta).
+- **Whose:** no column points to `core_user` or `core_org`.
+- **On erasing an account:** not touched (it points to no account).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `token` | texto (64) | sí | no |  |  |  |
-| `paypal_id` | texto (64) |  | no |  | sí | `edgefolio_order.paypal_id` |
-| `item_key` | texto (200) |  | no |  |  |  |
-| `expires_at` | fecha y hora |  | no |  |  |  |
-| `count` | entero |  | no |  |  |  |
-| `version` | entero |  | no |  |  |  |
-| `created_at` | fecha y hora |  | no |  |  |  |
+| `token` | text (64) | yes | no |  |  |  |
+| `paypal_id` | text (64) |  | no |  | yes | `edgefolio_order.paypal_id` |
+| `item_key` | text (200) |  | no |  |  |  |
+| `expires_at` | date and time |  | no |  |  |  |
+| `count` | integer |  | no |  |  |  |
+| `version` | integer |  | no |  |  |  |
+| `created_at` | date and time |  | no |  |  |  |
 
 ### `edgefolio_email_proof`
 
 That an account has proven an email is its own: it opened the link it was sent and confirmed it.
 
-- **De quién:** de una cuenta (`user_id` → `core_user.id`).
-- **Al borrar una cuenta:** lo borra su `erase`: no queda ninguna fila que apunte a la cuenta.
-- **Únicas juntas:** (`user_id`, `email`).
+- **Whose:** an account's (`user_id` → `core_user.id`).
+- **On erasing an account:** deleted by its `erase`: no row pointing to the account is left.
+- **Unique together:** (`user_id`, `email`).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `id` | entero | sí | no |  |  |  |
-| `user_id` | entero |  | no |  | sí | `core_user.id` |
-| `email` | texto (254) |  | no |  | sí |  |
-| `token_hash` | texto (64) |  | no |  | sí |  |
-| `requested_at` | fecha y hora |  | no |  |  |  |
-| `expires_at` | fecha y hora |  | no |  |  |  |
-| `verified_at` | fecha y hora |  | sí |  |  |  |
+| `id` | integer | yes | no |  |  |  |
+| `user_id` | integer |  | no |  | yes | `core_user.id` |
+| `email` | text (254) |  | no |  | yes |  |
+| `token_hash` | text (64) |  | no |  | yes |  |
+| `requested_at` | date and time |  | no |  |  |  |
+| `expires_at` | date and time |  | no |  |  |  |
+| `verified_at` | date and time |  | yes |  |  |  |
 
 ### `edgefolio_favourite`
 
 An account's favourites, with their alerts (new version, price drop, in a bundle).
 
-- **De quién:** de una cuenta (`user_id` → `core_user.id`).
-- **Al borrar una cuenta:** lo borra su `erase`: no queda ninguna fila que apunte a la cuenta.
+- **Whose:** an account's (`user_id` → `core_user.id`).
+- **On erasing an account:** deleted by its `erase`: no row pointing to the account is left.
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `user_id` | entero | sí | no |  |  | `core_user.id` |
-| `item_key` | texto (200) | sí | no |  |  |  |
+| `user_id` | integer | yes | no |  |  | `core_user.id` |
+| `item_key` | text (200) | yes | no |  |  |  |
 | `alerts` | JSON |  | no |  |  |  |
-| `email` | texto (254) |  | no |  |  |  |
-| `lang` | texto (8) |  | no |  |  |  |
-| `created_at` | fecha y hora |  | no |  |  |  |
+| `email` | text (254) |  | no |  |  |  |
+| `lang` | text (8) |  | no |  |  |  |
+| `created_at` | date and time |  | no |  |  |  |
 
 ### `edgefolio_free_claim`
 
 A free strategy sent to an email: the link goes in the mail, never in the response.
 
-- **De quién:** de una cuenta (`user_id` → `core_user.id`).
-- **Al borrar una cuenta:** lo borra su `erase`: no queda ninguna fila que apunte a la cuenta.
+- **Whose:** an account's (`user_id` → `core_user.id`).
+- **On erasing an account:** deleted by its `erase`: no row pointing to the account is left.
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `token` | texto (64) | sí | no |  |  |  |
-| `user_id` | entero |  | sí |  | sí | `core_user.id` |
-| `email` | texto (254) |  | no |  | sí |  |
-| `item_key` | texto (200) |  | no |  |  |  |
-| `news` | sí o no |  | no |  |  |  |
-| `consent_at` | fecha y hora |  | no |  |  |  |
-| `expires_at` | fecha y hora |  | no |  |  |  |
-| `count` | entero |  | no |  |  |  |
-| `version` | entero |  | no |  |  |  |
-| `lang` | texto (8) |  | no |  |  |  |
-| `requester_hash` | texto (64) |  | sí |  |  |  |
+| `token` | text (64) | yes | no |  |  |  |
+| `user_id` | integer |  | yes |  | yes | `core_user.id` |
+| `email` | text (254) |  | no |  | yes |  |
+| `item_key` | text (200) |  | no |  |  |  |
+| `news` | boolean |  | no |  |  |  |
+| `consent_at` | date and time |  | no |  |  |  |
+| `expires_at` | date and time |  | no |  |  |  |
+| `count` | integer |  | no |  |  |  |
+| `version` | integer |  | no |  |  |  |
+| `lang` | text (8) |  | no |  |  |  |
+| `requester_hash` | text (64) |  | yes |  |  |  |
 
 ### `edgefolio_mailbox`
 
 One row per address the shop writes to. It keeps nothing but when: so that what is counted per address (a day's free downloads) is counted and written at once, also with concurrent requests and several processes (its row is locked, in SQLite and in Postgres).
 
-- **De quién:** ninguna columna apunta a `core_user` ni a `core_org`.
-- **Al borrar una cuenta:** no la toca (no apunta a ninguna cuenta).
+- **Whose:** no column points to `core_user` or `core_org`.
+- **On erasing an account:** not touched (it points to no account).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `email` | texto (254) | sí | no |  |  |  |
-| `first_seen_at` | fecha y hora |  | no |  |  |  |
-| `last_seen_at` | fecha y hora |  | no |  |  |  |
+| `email` | text (254) | yes | no |  |  |  |
+| `first_seen_at` | date and time |  | no |  |  |  |
+| `last_seen_at` | date and time |  | no |  |  |  |
 
 ### `edgefolio_order`
 
 A PayPal order: what was bought, the total the server worked out and how it ended.
 
-- **De quién:** de una cuenta (`user_id` → `core_user.id`).
-- **Al borrar una cuenta:** se queda (`keep`), apuntando a la cuenta borrada y sin su correo.
+- **Whose:** an account's (`user_id` → `core_user.id`).
+- **On erasing an account:** stays (`keep`), pointing to the erased account and without its e-mail.
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `paypal_id` | texto (64) | sí | no |  |  |  |
-| `user_id` | entero |  | sí |  | sí | `core_user.id` |
+| `paypal_id` | text (64) | yes | no |  |  |  |
+| `user_id` | integer |  | yes |  | yes | `core_user.id` |
 | `items` | JSON |  | no |  |  |  |
-| `code` | texto (64) |  | no |  |  |  |
-| `total` | texto (20) |  | no |  |  |  |
-| `currency` | texto (3) |  | no |  |  |  |
-| `status` | texto (10) |  | no |  |  |  |
-| `payer` | texto (254) |  | no |  |  |  |
-| `email` | texto (254) |  | no |  | sí |  |
+| `code` | text (64) |  | no |  |  |  |
+| `total` | text (20) |  | no |  |  |  |
+| `currency` | text (3) |  | no |  |  |  |
+| `status` | text (10) |  | no |  |  |  |
+| `payer` | text (254) |  | no |  |  |  |
+| `email` | text (254) |  | no |  | yes |  |
 | `lines` | JSON |  | no |  |  |  |
-| `buyer_hash` | texto (64) |  | no |  |  |  |
-| `created_at` | fecha y hora |  | no |  |  |  |
+| `buyer_hash` | text (64) |  | no |  |  |  |
+| `created_at` | date and time |  | no |  |  |  |
 
 ### `edgefolio_subscriber`
 
 Someone who asked for the newsletter: it only counts once confirmed from the mail (double opt-in).
 
-- **De quién:** ninguna columna apunta a `core_user` ni a `core_org`.
-- **Al borrar una cuenta:** no la toca (no apunta a ninguna cuenta).
+- **Whose:** no column points to `core_user` or `core_org`.
+- **On erasing an account:** not touched (it points to no account).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `email` | texto (254) | sí | no |  |  |  |
-| `news` | sí o no |  | no |  |  |  |
-| `consent_at` | fecha y hora |  | no |  |  |  |
-| `source` | texto (20) |  | no |  |  |  |
-| `lang` | texto (8) |  | no |  |  |  |
-| `token_hash` | texto (64) |  | no |  | sí |  |
-| `confirmed_at` | fecha y hora |  | sí |  |  |  |
+| `email` | text (254) | yes | no |  |  |  |
+| `news` | boolean |  | no |  |  |  |
+| `consent_at` | date and time |  | no |  |  |  |
+| `source` | text (20) |  | no |  |  |  |
+| `lang` | text (8) |  | no |  |  |  |
+| `token_hash` | text (64) |  | no |  | yes |  |
+| `confirmed_at` | date and time |  | yes |  |  |  |
 
 ### `edgefolio_task_done`
 
 Each run of the core's clock that a shop task already did (``"schedule"`` in tool.json: fx_update, send_alerts, purge). A run can repeat (a process that dies as it ends, ``flask zt task run``): the repeat finds it here and does nothing. It is written in the same transaction as what the task changes.
 
-- **De quién:** ninguna columna apunta a `core_user` ni a `core_org`.
-- **Al borrar una cuenta:** no la toca (no apunta a ninguna cuenta).
+- **Whose:** no column points to `core_user` or `core_org`.
+- **On erasing an account:** not touched (it points to no account).
 
-| Columna | Tipo | Primaria | Vacía | Única | Índice | Apunta a |
+| Column | Type | Primary | Nullable | Unique | Index | Points to |
 |---|---|---|---|---|---|---|
-| `run_key` | texto (80) | sí | no |  |  |  |
-| `task` | texto (32) |  | no |  |  |  |
-| `scheduled_for` | fecha y hora |  | no |  |  |  |
+| `run_key` | text (80) | yes | no |  |  |  |
+| `task` | text (32) |  | no |  |  |  |
+| `scheduled_for` | date and time |  | no |  |  |  |
 | `result` | JSON |  | no |  |  |  |
-| `done_at` | fecha y hora |  | no |  |  |  |
+| `done_at` | date and time |  | no |  |  |  |
 
 <!-- zt:tablas:fin -->

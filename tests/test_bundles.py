@@ -30,7 +30,7 @@ def test_shipped_bundles_come_from_the_real_catalogue(real_client):
     the 49 hourly stock strategies left the catalogue (E2: two of top5 and one of amzn were hourly stocks), at the
     same prices: the same saving as before, 32 % on top5 and 14 % on amzn."""
     cat = Catalogue(ROOT / "catalogue" / "catalogue.csv")
-    paid = sorted((s for s in cat if s.price > 0), key=lambda s: -s.numbers["npp"])
+    paid = sorted((s for s in cat if s.price > 0 and not s.summary["collection"]), key=lambda s: -s.numbers["npp"])
     best = {}
     for s in paid:
         best.setdefault(s.ticker, s)

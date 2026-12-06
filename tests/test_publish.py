@@ -683,7 +683,8 @@ def test_the_published_catalogue_lists_no_intraday_stocks(publish):
     df = pd.read_csv(ROOT / "catalogue" / "catalogue.csv", sep="\t", dtype=str)
     release = json.loads((ROOT / "catalogue" / "release.json").read_text(encoding="utf-8"))
     assert not publish.intraday_stocks(df).any()
-    assert release["rows"] == len(df) == 94 and release["tried"] == 1531
+    assert release["rows"] == len(df) == 100 and release["tried"] == 1531, "the 94 listed and Guille's six"
+    assert (df["collection"].fillna("") == "").sum() == 94
     gone = release["left_out"]["intraday_stocks"]
     assert gone["rows"] == len(set(gone["ids"])) == 49 and "TradingView" in gone["why"]
     assert all("_1Hour_" in i for i in gone["ids"]) and not set(gone["ids"]) & set(publish.ids_of(df))

@@ -3670,6 +3670,66 @@
     "ar": "روبوت بلغة Python",
     "hi": "Python बॉट"
   },
+  "bagFormatsLead": {
+    "es": "Descarga el bot para tu plataforma:",
+    "en": "Download the bot for your platform:",
+    "pt": "Descarregue o bot para a sua plataforma:",
+    "fr": "Téléchargez le robot pour votre plateforme :",
+    "de": "Laden Sie den Bot für Ihre Plattform herunter:",
+    "zh": "下载适用于你平台的机器人：",
+    "ar": "نزّل الروبوت لمنصتك:",
+    "hi": "अपने प्लेटफ़ॉर्म के लिए बॉट डाउनलोड करें:"
+  },
+  "bagFmtMq5Desc": {
+    "es": "Expert Advisor: cópialo en MQL5\\Experts y compílalo en MetaEditor.",
+    "en": "Expert Advisor: copy it to MQL5\\Experts and compile it in MetaEditor.",
+    "pt": "Expert Advisor: copie-o para MQL5\\Experts e compile-o no MetaEditor.",
+    "fr": "Expert Advisor : copiez-le dans MQL5\\Experts et compilez-le dans MetaEditor.",
+    "de": "Expert Advisor: nach MQL5\\Experts kopieren und in MetaEditor kompilieren.",
+    "zh": "智能交易程序（EA）：复制到 MQL5\\Experts，并在 MetaEditor 中编译。",
+    "ar": "مستشار خبير: انسخه إلى ⁨MQL5\\Experts⁩ وجمّعه في MetaEditor.",
+    "hi": "एक्सपर्ट एडवाइज़र: इसे MQL5\\Experts में कॉपी करें और MetaEditor में कंपाइल करें।"
+  },
+  "bagFmtCsDesc": {
+    "es": "Estrategia NinjaScript: ponla en Documents\\NinjaTrader 8\\bin\\Custom\\Strategies y compílala (F5).",
+    "en": "NinjaScript strategy: put it in Documents\\NinjaTrader 8\\bin\\Custom\\Strategies and compile it (F5).",
+    "pt": "Estratégia NinjaScript: coloque-a em Documents\\NinjaTrader 8\\bin\\Custom\\Strategies e compile-a (F5).",
+    "fr": "Stratégie NinjaScript : placez-la dans Documents\\NinjaTrader 8\\bin\\Custom\\Strategies et compilez-la (F5).",
+    "de": "NinjaScript-Strategie: in Documents\\NinjaTrader 8\\bin\\Custom\\Strategies ablegen und kompilieren (F5).",
+    "zh": "NinjaScript 策略：放入 Documents\\NinjaTrader 8\\bin\\Custom\\Strategies 并编译（F5）。",
+    "ar": "استراتيجية NinjaScript: ضعها في ⁨Documents\\NinjaTrader 8\\bin\\Custom\\Strategies⁩ وجمّعها (F5).",
+    "hi": "NinjaScript रणनीति: इसे Documents\\NinjaTrader 8\\bin\\Custom\\Strategies में रखें और कंपाइल करें (F5)।"
+  },
+  "bagFmtPyDesc": {
+    "es": "El mismo bot en Python, para leerlo y probarlo con tus propias velas.",
+    "en": "The same bot in Python, to read it and test it on your own candles.",
+    "pt": "O mesmo bot em Python, para o ler e testar com as suas próprias velas.",
+    "fr": "Le même robot en Python, pour le lire et le tester sur vos propres bougies.",
+    "de": "Derselbe Bot in Python, zum Lesen und Testen mit Ihren eigenen Kerzen.",
+    "zh": "同一个机器人的 Python 版本，便于阅读并用你自己的 K 线测试。",
+    "ar": "الروبوت نفسه بلغة Python، لقراءته واختباره على شموعك الخاصة.",
+    "hi": "यही बॉट Python में, इसे पढ़ने और अपनी कैंडल्स पर जाँचने के लिए।"
+  },
+  "bagDownload": {
+    "es": "Descargar",
+    "en": "Download",
+    "pt": "Descarregar",
+    "fr": "Télécharger",
+    "de": "Herunterladen",
+    "zh": "下载",
+    "ar": "تنزيل",
+    "hi": "डाउनलोड करें"
+  },
+  "bagTrademarks": {
+    "es": "MetaTrader es una marca registrada de MetaQuotes Ltd. NinjaTrader es una marca registrada de NinjaTrader, LLC. Python es una marca registrada de la Python Software Foundation.",
+    "en": "MetaTrader is a registered trademark of MetaQuotes Ltd. NinjaTrader is a registered trademark of NinjaTrader, LLC. Python is a registered trademark of the Python Software Foundation.",
+    "pt": "MetaTrader é uma marca registada da MetaQuotes Ltd. NinjaTrader é uma marca registada da NinjaTrader, LLC. Python é uma marca registada da Python Software Foundation.",
+    "fr": "MetaTrader est une marque déposée de MetaQuotes Ltd. NinjaTrader est une marque déposée de NinjaTrader, LLC. Python est une marque déposée de la Python Software Foundation.",
+    "de": "MetaTrader ist eine eingetragene Marke der MetaQuotes Ltd. NinjaTrader ist eine eingetragene Marke der NinjaTrader, LLC. Python ist eine eingetragene Marke der Python Software Foundation.",
+    "zh": "MetaTrader 是 MetaQuotes Ltd. 的注册商标。NinjaTrader 是 NinjaTrader, LLC 的注册商标。Python 是 Python Software Foundation 的注册商标。",
+    "ar": "MetaTrader علامة تجارية مسجلة لشركة MetaQuotes Ltd. وNinjaTrader علامة تجارية مسجلة لشركة NinjaTrader, LLC. وPython علامة تجارية مسجلة لمؤسسة Python Software Foundation.",
+    "hi": "MetaTrader, MetaQuotes Ltd. का पंजीकृत ट्रेडमार्क है। NinjaTrader, NinjaTrader, LLC का पंजीकृत ट्रेडमार्क है। Python, Python Software Foundation का पंजीकृत ट्रेडमार्क है।"
+  },
   "bagFileSpec": {
     "es": "Especificación",
     "en": "Specification",

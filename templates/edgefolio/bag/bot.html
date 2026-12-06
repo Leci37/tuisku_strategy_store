@@ -52,8 +52,23 @@
   <section class="account-card" aria-labelledby="ef-downloads">
     <h2 class="account-card-title" id="ef-downloads" data-i18n="bagDownloadsTitle">{{ zt_t('bagDownloadsTitle') }}</h2>
     <a class="btn-ok zt-block" href="{{ url_for('edgefolio_bag.bot_zip', bot_id=bot.id) }}" download data-i18n="bagDownloadZip">{{ zt_t('bagDownloadZip') }}</a>
+    {# The bot itself, one card per platform with its official logo (static/img/platforms/, unchanged files from
+       MetaQuotes' media gallery, ninjatrader.com and python.org); the trademark notice goes under the list. #}
+    <p class="ef-bag-lead ef-formats-lead" data-i18n="bagFormatsLead">{{ zt_t('bagFormatsLead') }}</p>
+    <ul class="ef-formats">
+      {% for kind, key, desc, logo in (('mq5', 'bagFileMq5', 'bagFmtMq5Desc', 'img/platforms/metatrader5.svg'), ('cs', 'bagFileCs', 'bagFmtCsDesc', 'img/platforms/ninjatrader.png'), ('py', 'bagFilePy', 'bagFmtPyDesc', 'img/platforms/python.png')) %}
+      {% if bot.files.get(kind) %}
+      <li><a class="ef-format" href="{{ url_for('edgefolio_bag.bot_file', bot_id=bot.id, kind=kind) }}" download>
+        <img class="ef-format-logo" src="{{ url_for('static', filename=logo) }}" alt="" width="36" height="36">
+        <span class="ef-format-text"><strong data-i18n="{{ key }}">{{ zt_t(key) }}</strong>
+          <span class="ef-format-desc" data-i18n="{{ desc }}">{{ zt_t(desc) }}</span>
+          <code translate="no">{{ bot.files[kind].rsplit('/', 1)[-1] }}</code></span>
+        <span class="ef-format-get" data-i18n="bagDownload">{{ zt_t('bagDownload') }}</span></a></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
     <ul class="ef-files">
-      {% for kind, key in (('mq5', 'bagFileMq5'), ('cs', 'bagFileCs'), ('py', 'bagFilePy'), ('spec', 'bagFileSpec'), ('rules', 'bagFileRules'), ('trades', 'bagFileTrades'), ('equity', 'bagFileEquity')) %}
+      {% for kind, key in (('spec', 'bagFileSpec'), ('rules', 'bagFileRules'), ('trades', 'bagFileTrades'), ('equity', 'bagFileEquity')) %}
       {% if bot.files.get(kind) %}
       <li><a class="btn-ghost btn-sm-ghost" href="{{ url_for('edgefolio_bag.bot_file', bot_id=bot.id, kind=kind) }}" download>
         <span data-i18n="{{ key }}">{{ zt_t(key) }}</span> <code translate="no">{{ bot.files[kind].rsplit('/', 1)[-1] }}</code></a></li>
@@ -61,6 +76,7 @@
       {% endfor %}
     </ul>
     <p class="ef-stat-note" data-i18n="bagDownloadsNote">{{ zt_t('bagDownloadsNote') }}</p>
+    <p class="ef-stat-note ef-trademarks" data-i18n="bagTrademarks">{{ zt_t('bagTrademarks') }}</p>
   </section>
 </div>
 

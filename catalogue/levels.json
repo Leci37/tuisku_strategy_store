@@ -37,6 +37,7 @@
   "CRWD_1Day_2MM0_fd7d1e12": {"buy_at": 0.5, "close_at": -0.5},
   "DDOG_1Day_1ICH_2e89021c": {"buy_at": 1.0, "close_at": -0.6},
   "ETSY_1Day_1V00_41a9bc1d": {"buy_at": 0.6, "close_at": -0.7},
+  "EURUSD_1Hour_2ST0_8fc31895": {"buy_at": 0.1567, "close_at": -0.0026},
   "LTCUSDT_1Day_1C00_84aa567c": {"buy_at": 0.7, "close_at": -0.5},
   "LTCUSDT_1Day_2BC0_80a8b285": {"buy_at": 0.7, "close_at": -0.5},
   "MELI_1Day_1MAC_a81b1311": {"buy_at": 0.5, "close_at": -0.5},

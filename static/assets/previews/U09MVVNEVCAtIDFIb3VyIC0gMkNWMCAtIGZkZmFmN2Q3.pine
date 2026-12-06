@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: L_Chaikin_Money_Flow, L_Vortex_Indicator
 // ID_model: SOLUSDT_1Hour_2CV0_fdfaf7d7 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2021-10-14 to 2024-10-13. By default the backtest starts on 2025-10-13, on data the model never saw.
 //@version=5
-strategy("Tuisku_SOLUSDT_1Hour_2CV0_fdfaf7d7", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
+strategy("Edgefolio_SOLUSDT_1Hour_2CV0_fdfaf7d7", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
 //RANDOM FOREST AI: 3 tree(s), averaged as scikit-learn does
 decision_tree_0_SOLUSDT_1Hour_fdfaf7d7(ad, mf, ad_mf, VIP, VIM, VIP_VIM)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=6, max_features=0.82, max_leaf_nodes=30,min_samples_leaf=7, min_samples_split=10,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_SOLUSDT_1Hour_fdfaf7d7(ad, mf, ad_mf, VIP, VIM, VIP_VIM)=>
 	if( ad > -74532.203125 )
 		if( ad_mf <= 780882.59375 )
 			if( VIM <= 1.034359872341156 )
+				if( ad <= -70912.55078125 )
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

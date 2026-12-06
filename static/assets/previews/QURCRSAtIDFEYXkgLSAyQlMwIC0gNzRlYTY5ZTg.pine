@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: L_Bull_Bear_Power, L_Stochastic_RSI
 // ID_model: ADBE_1Day_2BS0_74ea69e8 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2016-11-29 to 2022-10-26. By default the backtest starts on 2024-11-07, on data the model never saw.
 //@version=5
-strategy("Tuisku_ADBE_1Day_2BS0_74ea69e8", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+strategy("Edgefolio_ADBE_1Day_2BS0_74ea69e8", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
 //RANDOM FOREST AI: 1 tree(s), averaged as scikit-learn does
 decision_tree_0_ADBE_1Day_74ea69e8(BBPower_Color, rsi1, k, d, d_k, smoothD_d, smoothK_k, bullPower__close, bearPower__close, bbp__close, bbm__close)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=5, max_features=0.4, max_leaf_nodes=20,random_state=843828734)

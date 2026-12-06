@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 5 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 5 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: Williams_Vix_Fix
 // ID_model: UPST_1Day_1WIL_ba91c35f Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2021-03-30 to 2024-07-23. By default the backtest starts on 2025-09-23, on data the model never saw.
 //@version=5
-strategy("Tuisku_UPST_1Day_1WIL_ba91c35f", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+strategy("Edgefolio_UPST_1Day_1WIL_ba91c35f", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
 //RANDOM FOREST AI: 5 tree(s), averaged as scikit-learn does
 decision_tree_0_UPST_1Day_ba91c35f(Color_con1, Color_con2, colInt, wvf, midLine, lowerBand, upperBand, rangeHigh, sDev)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=5, max_features=sqrt, max_leaf_nodes=20,min_impurity_decrease=0.01, min_samples_leaf=7,random_state=843828734)

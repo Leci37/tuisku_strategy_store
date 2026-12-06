@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: L_Stochastic_RSI
 // ID_model: AMZN_1Day_1S00_b5c2ac97 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2016-11-29 to 2022-10-26. By default the backtest starts on 2024-11-07, on data the model never saw.
 //@version=5
-strategy("Tuisku_AMZN_1Day_1S00_b5c2ac97", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+strategy("Edgefolio_AMZN_1Day_1S00_b5c2ac97", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
 //RANDOM FOREST AI: 1 tree(s), averaged as scikit-learn does
 decision_tree_0_AMZN_1Day_b5c2ac97(rsi1, k, d, d_k, smoothD_d, smoothK_k)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=5, max_features=0.4, max_leaf_nodes=20,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_AMZN_1Day_b5c2ac97(rsi1, k, d, d_k, smoothD_d, smoothK_k)=>
 						ret := 0.039473684210526314
 					if( rsi1 > 43.79586410522461 )
 						ret := 0.4774774774774775
+			if( rsi1 > 47.45186805725098 )
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

@@ -70,3 +70,32 @@ def test_an_hourly_cfd_is_not_an_intraday_stock():
     df = pd.DataFrame([{"interval": "1Hour", "Index": "ICMARKETS"}, {"interval": "1Hour", "Index": "NASDAQ"},
                        {"interval": "1Hour", "Index": "CRYPTO"}, {"interval": "1Day", "Index": "NYSE"}])
     assert list(publisher().intraday_stocks(df)) == [False, True, False, False]
+
+
+def test_a_collection_is_not_for_sale(client, with_guille):
+    with_guille()
+    r = client.post("/api/quote", json={"items": [GUILLE_ID]})
+    assert r.status_code == 400 and r.json["error"] == "errUnknownItems" and r.json["items"] == [GUILLE_ID]
+    assert client.post("/api/orders", json={"items": [GUILLE_ID]}).status_code == 400
+
+
+def test_the_collection_is_given_to_its_accounts_and_downloads_without_paying(app, settings, with_guille, caplog):
+    from edgefolio.catalogue import Strategy
+    from decimal import Decimal
+    s = Strategy(GUILLE["ticker"], GUILLE["interval"], GUILLE["key_techs"], GUILLE["id_model"], Decimal("48"), GUILLE)
+    (settings.strategies_dir / s.private_file).write_text('//@version=5\nstrategy("Edgefolio_x")\n', encoding="utf-8")
+    guille, other = signed(app), signed(app)
+    with_guille(collection_users={guille.user_id: "guille"})
+    with caplog.at_level(logging.INFO, logger="edgefolio"):
+        result = app.test_cli_runner().invoke(args=["edgefolio", "grant", "guille"])
+    assert result.exit_code == 0 and f"GIFT-guille-{guille.user_id}, 1 new" in result.output, result.output
+    assert "Collection given" in caplog.text
+    again = app.test_cli_runner().invoke(args=["edgefolio", "grant", "guille"])
+    assert "0 new" in again.output, "repeating it gives nothing twice"
+    mine = guille.get("/api/mine").json
+    entries = [e for e in mine["items"] if e["id"] == GUILLE_ID]
+    assert len(entries) == 1, mine
+    f = guille.get(entries[0]["url"])
+    assert f.status_code == 200 and f.get_data(as_text=True).startswith("//@version=5")
+    assert GUILLE_ID not in {e["id"] for e in other.get("/api/mine").json["items"]}
+    assert app.test_cli_runner().invoke(args=["edgefolio", "grant", "nobody"]).exit_code != 0

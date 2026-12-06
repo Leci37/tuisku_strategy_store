@@ -9,8 +9,9 @@
 2. From the shop: `docs/VISION.md`; `docs/PANTALLAS.md` and `docs/FLUJO_USUARIO.md` with their screenshots in
    `docs/img/`; `docs/COSTES.md`; `tool.json`; `i18n/ui.json`; and the current shop,
    `templates/edgefolio/shop.html` with its views (`static/js/views/`) and its reference design
-   (`docs/design/`, `python docs/design/serve.py`).
-3. From the core: `docs/familia/MARCA.md`, CONTRATO §17 («Portada y buscadores») and §19 (the security headers)
+   (`docs/design/`, `python docs/design/serve.py`); and its own logo, `docs/MARCA.md` with the kit in `brand/`
+   (since 2026-12-06: Edgefolio's mark, never tuisku's, wherever the shop shows a logo).
+3. From the core: `docs/familia/MARCA.md` (the family's, for what stays tuisku's), CONTRATO §17 («Portada y buscadores») and §19 (the security headers)
    and its `market/`.
 
 **The rules**, so that it goes into the shop without redoing it:

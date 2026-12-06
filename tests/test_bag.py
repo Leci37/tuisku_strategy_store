@@ -267,7 +267,7 @@ def test_a_bot_page_has_its_rules_numbers_years_robustness_equity_and_files(memb
     assert "+1.200 USD" in page and "−80 USD" in page
     assert "Suerte" in page and "4 %" in page and "USTEC" in page and "1,21" in page
     assert f'src="/bots/{NT8_BOT}/equity.png"' in page
-    for kind in ("mq5", "cs", "spec", "rules", "trades", "equity"):
+    for kind in ("mq5", "cs", "py", "spec", "rules", "trades", "equity"):
         assert f'href="/bots/{NT8_BOT}/files/{kind}"' in page, kind
     cfd = member.get(f"/bots/{CFD_BOT}").get_data(as_text=True)
     assert f'href="/bots/{CFD_BOT}/files/cs"' not in cfd and "NinjaTrader 8 ·" not in cfd
@@ -290,7 +290,7 @@ def test_the_bot_zip_carries_its_files_and_their_sha256(member, bag_package):
     assert r.headers["Content-Disposition"] == f'attachment; filename="{NT8_BOT}.zip"'
     with zipfile.ZipFile(io.BytesIO(r.data)) as z:
         names = set(z.namelist())
-        assert {f"{NT8_BOT}/{n}" for n in (f"{NT8_BOT}.mq5", f"{NT8_BOT}.cs", "spec.json", "rules.md", "equity.png",
+        assert {f"{NT8_BOT}/{n}" for n in (f"{NT8_BOT}.mq5", f"{NT8_BOT}.cs", f"{NT8_BOT}.py", "spec.json", "rules.md", "equity.png",
                                             "trades.csv", "SHA256SUMS", "SEAL.txt")} == names
         for line in z.read(f"{NT8_BOT}/SHA256SUMS").decode().splitlines():
             digest, name = line.split("  ")

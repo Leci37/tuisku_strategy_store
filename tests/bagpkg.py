@@ -67,6 +67,7 @@ def strategy(bot_id, symbol, timeframe, direction, contracts) -> dict:
 
 def bot_files(s: dict) -> dict:
     out = {s["files"]["mq5"]: f"// synthetic MetaTrader 5 bot {s['id']}\n".encode(),
+           s["files"]["py"]: f"# synthetic Python bot {s['id']}\n".encode(),
            s["files"]["spec"]: json.dumps({"id": s["id"], "synthetic": True}).encode(),
            s["files"]["rules"]: (f"# {s['id']}\n\n- Instrument: {s['symbol']}, {s['timeframe']} bars.\n"
                                  f"- Entry: when flat and op >= 0.31, it buys at the next bar's open.\n"

@@ -448,7 +448,7 @@ def test_a_bag_import_says_what_it_checked_and_published_by_its_seal(bag_app, ba
     result = bag_app.test_cli_runner().invoke(args=["edgefolio", "bag-import", str(bag_package)])
     assert result.exit_code == 0, result.output
     seal = manifest_of(bag_package)["seal"][:12]
-    assert one(caplog, "Bag package checked") == f"Bag package checked | bots=3 files=19 seal={seal}"
+    assert one(caplog, "Bag package checked") == f"Bag package checked | bots=3 files=22 seal={seal}"
     assert one(caplog, "Bag published").startswith("Bag published | release=") and f"seal={seal} replaced=none" in \
         one(caplog, "Bag published")
     text = everything(caplog)
@@ -470,7 +470,7 @@ def test_the_bag_pages_log_by_ids_and_never_the_email(member, caplog):
     uid = member.user_id
     assert one(caplog, "Bot page") == f"Bot page | user_id={uid} bot=US500_1Hour_rf02"
     assert one(caplog, "Bot file downloaded") == f"Bot file downloaded | user_id={uid} bot=US500_1Hour_rf02 kind=mq5"
-    assert one(caplog, "Bot zip downloaded") == f"Bot zip downloaded | user_id={uid} bot=US500_1Hour_rf02 files=6"
+    assert one(caplog, "Bot zip downloaded") == f"Bot zip downloaded | user_id={uid} bot=US500_1Hour_rf02 files=7"
     assert one(caplog, "Bag package downloaded").startswith(f"Bag package downloaded | user_id={uid} seal=")
     assert one(caplog, "Bot not in the bag") == f"Bot not in the bag: 404 | user_id={uid} published=yes"
     pair = r"[a-z0-9_]+=[^\s|]+"

@@ -8,8 +8,9 @@ catálogo, leídos de cada script completo como los lee edgefolio/formats.py: lo
 (release.py) y, para el catálogo ya publicado, ``flask --app app edgefolio levels`` desde STRATEGIES_DIR. API #3 los
 manda (``buy_at``, ``close_at``).
 
-Sólo vale el script de la propia estrategia, el que lleva su nombre (``strategy("Tuisku_<id>")``, Strategy.file): uno
-que dice ser de otra (una copia de prueba, como las de la historia del repo) se deja fuera, y se dice.
+Sólo vale el script de la propia estrategia, el que lleva su nombre (``strategy("Edgefolio_<id>")``, Strategy.file; los
+scripts generados antes del 2026-12-06 se llaman ``Tuisku_<id>`` y también valen): uno que dice ser de otra (una copia de
+prueba, como las de la historia del repo) se deja fuera, y se dice.
 
 Sin Flask: el comando (cli.py) sólo pasa la configuración y enseña el resumen.
 """
@@ -29,9 +30,20 @@ log = logging.getLogger(__name__)
 FILE = "levels.json"   # al lado de catalogue.csv
 
 
+# The name every strategy carries in the shop and in TradingView (the owner, 2026-12-06: never "Tuisku" inside
+# Edgefolio). Scripts the generator wrote before that date are titled with the old prefix: they still count as theirs.
+PREFIX = "Edgefolio_"
+OLD_PREFIXES = ("Tuisku_",)
+
+
 def title_of(strategy_id: str) -> str:
     """El nombre del script en TradingView, el que le pone la fábrica (Strategy.file)."""
-    return f"Tuisku_{strategy_id}"
+    return f"{PREFIX}{strategy_id}"
+
+
+def is_title_of(name: str, strategy_id: str) -> bool:
+    """¿Es ``name`` el título de esta estrategia, con el prefijo de ahora o con uno de antes?"""
+    return name in {title_of(strategy_id), *(f"{p}{strategy_id}" for p in OLD_PREFIXES)}
 
 
 def number(raw) -> Optional[float]:
@@ -48,7 +60,7 @@ def of_script(src: str, strategy_id: str) -> tuple:
     """(niveles, por qué no): {buy_at, close_at} del script ``src`` si es el de la estrategia ``strategy_id``; si no,
     None y por qué: «other» (es el de otra) o «none» (no dice con qué compra)."""
     script = formats.parse(src)
-    if script.name != title_of(strategy_id):
+    if not is_title_of(script.name, strategy_id):
         return None, "other"
     buy = number(script.buy)
     if buy is None:

@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: Williams_Vix_Fix
 // ID_model: ADBE_1Day_1WIL_b6954763 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2017-01-26 to 2022-11-16. By default the backtest starts on 2024-11-18, on data the model never saw.
 //@version=5
-strategy("Tuisku_ADBE_1Day_1WIL_b6954763", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+strategy("Edgefolio_ADBE_1Day_1WIL_b6954763", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
 //RANDOM FOREST AI: 1 tree(s), averaged as scikit-learn does
 decision_tree_0_ADBE_1Day_b6954763(Color_con1, Color_con2, colInt, wvf, midLine, lowerBand, upperBand, rangeHigh, rangeLow, sDev)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=5, max_features=0.4, max_leaf_nodes=20,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_ADBE_1Day_b6954763(Color_con1, Color_con2, colInt, wvf, midLine,
 						ret := -0.1958762886597938
 					if( wvf > 2.629415988922119 )
 						ret := -0.7060518731988472 // sell
+			if( midLine > 8.403526306152344 )
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

@@ -153,9 +153,9 @@ def test_every_email_text_is_in_every_language():
 
 def test_signing_out_is_the_cores(app):
     ana = signed(app, "ana@example.com")
-    assert ana.get("/api/me").json == {"email": "ana@example.com"}
+    assert ana.get("/api/me").json == {"email": "ana@example.com", "collection": None}
     assert ana.post("/logout").status_code in (200, 302)
-    assert ana.get("/api/me").json == {"email": None}
+    assert ana.get("/api/me").json == {"email": None, "collection": None}
     assert ana.get("/api/mine", headers={"Sec-Fetch-Dest": "empty"}).status_code == 401
 
 

@@ -1,0 +1,18 @@
+{
+  "_comment": "The ficha of an Edgefolio instance in bag mode (EDGEFOLIO_BAG_DIR set; app.py picks this file instead of tool.json): one buyer's private bag of trading bots on its own subdomain, never the shop. Business (the core's CONTRATO §2 and §5): no open sign-up (/register answers «el acceso es por invitación»), only members of a company that has the tool get in (the door), a host-only session cookie with the instance's own FLASK_SECRET_KEY (with an install file, the core will not start it with a cookie domain or with the key of the file's common part), no ads and no cookie notice. Same slug as the shop: the same package, tables (edgefolio_*, empty here) and data folder name. README, «Bag mode».",
+  "slug": "edgefolio",
+  "name": "Edgefolio",
+  "description": "A private Edgefolio space: access by invitation.",
+  "audience": "business",
+  "_door": "members: only the members of a company with the tool (flask zt org …) see anything; the core's gate, before any route of the bag.",
+  "door": "members",
+  "ads": false,
+  "_brand": "A business tool carries its own brand: the shop's mark (static/favicon.svg) and its two colours (theme.css), both over 4.5:1 against white.",
+  "brand": {
+    "name": "Edgefolio",
+    "mark": "favicon.svg",
+    "favicon": "favicon.svg",
+    "colors": {"pri": "#0950e3", "acc": "#0e7c98"}
+  },
+  "name_key": "bagToolName"
+}

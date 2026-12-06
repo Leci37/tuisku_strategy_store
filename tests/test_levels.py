@@ -47,6 +47,10 @@ def test_a_script_gives_its_levels_only_when_it_is_its_strategys():
     assert levels.of_script(old, sid) == ({"buy_at": 0.55, "close_at": -0.9}, "")
     # el nombre que se compara es el de la estrategia en TradingView (Strategy.file)
     assert all(levels.title_of(s.id) == s.file for s in Catalogue(ROOT / "catalogue" / "catalogue.csv"))
+    # desde el 2026-12-06 la fábrica las llama Edgefolio_<id>; las de antes (Tuisku_<id>) siguen valiendo
+    new = script_of(sid, "0.7", "-0.5").replace(f'strategy("Tuisku_{sid}"', f'strategy("Edgefolio_{sid}"')
+    assert levels.of_script(new, sid) == ({"buy_at": 0.7, "close_at": -0.5}, "")
+    assert all(s.file.startswith("Edgefolio_") for s in Catalogue(ROOT / "catalogue" / "catalogue.csv"))
 
 
 def test_the_file_reads_back_and_leaves_out_what_is_not_a_level(tmp_path):

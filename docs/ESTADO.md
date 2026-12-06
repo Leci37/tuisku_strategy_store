@@ -6,6 +6,16 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### Bag mode (2026-12-05, branch `claude/quant-bag`, not deployed)
+
+For one buyer's test (bots mined and validated only before a cutoff, sealed before he looks), an Edgefolio instance
+can run in **bag mode** (`EDGEFOLIO_BAG_DIR`): the same code with `tool.bag.json`, a business ficha (no open sign-up,
+only members of a company with the tool), the bag's pages instead of the shop's, and `flask --app app edgefolio
+bag-import` to publish the generator's sealed package into a private folder, checked in full first. With the setting
+off the shop does not change. The second instance on the server (its install file, database, keys, unit and site) is
+the owner's to write, from [BAG_MODE.md](BAG_MODE.md), «The second instance». Nothing was asked of the core: invite-only
+is the core's business type.
+
 ### Deployed (2026-12-03/04)
 
 The shop runs at https://edgefolio.tuisku.ai on the family server, from `_ztool_main` (merged by the owner on

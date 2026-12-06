@@ -18,6 +18,12 @@ NEW_DAYS              los días que una estrategia sale en «Nuevas» desde que 
 CONTACT_EMAIL         la dirección que la página da para los problemas (sales@tuisku.ai)
 GRADE_CUTOFFS         las operaciones cerradas de las notas A, B y C (100,50,25); con menos, D
 LIST_INTRADAY_STOCKS  1: el import publica también las estrategias intradía de acciones (por defecto, no)
+COLLECTION_USERS      accounts that start with a collection ticked (the catalogue's "collection" column: a buyer's
+                      strategies, hidden unless asked for): "<user id>=<collection>", comma separated ("42=guille")
+EDGEFOLIO_BAG_DIR     bag mode: the private folder of one buyer's bag of bots (relative: inside the tool's data
+                      folder; never static/). Set, this instance is not the shop: it runs tool.bag.json (a
+                      business ficha, invite-only) and serves only the bag (edgefolio/bag.py). Unset (the
+                      default), the shop, unchanged
 
 Con PayPal de verdad (sandbox o live) hace falta ZLECITOOL_PUBLIC_URL: el enlace de vuelta de PayPal se
 hace con ella y nunca con la cabecera Host, que la escribe quien pide.
@@ -39,6 +45,9 @@ DEFAULT_TIERS = ((Decimal("2500"), Decimal("0.70")), (Decimal("1000"), Decimal("
                  (Decimal("500"), Decimal("0.25")), (Decimal("290"), Decimal("0.20")),
                  (Decimal("160"), Decimal("0.15")))
 PAYPAL_MODES = ("fake", "sandbox", "live")
+# Bag mode (one buyer's bag of bots on its own instance): the setting, and the ficha that instance runs with
+BAG_DIR_VAR = "EDGEFOLIO_BAG_DIR"
+BAG_FICHA = ROOT / "tool.bag.json"
 # La nota dice cuánta prueba respalda el backtest, hecho con datos que el modelo no vio (cerca de año y medio):
 # A desde 100 operaciones cerradas, B desde 50, C desde 25; D, menos. Con los de antes (300, 100, 30), las 5–63
 # operaciones del catálogo de 2026-10 sólo daban C y D
@@ -107,6 +116,8 @@ class Settings:
     # El plan gratis de TradingView enseña otros datos intradía de las acciones (sólo Cboe BZX): sus
     # estrategias intradía operan allí distinto que en su backtest, y el import las deja fuera
     list_intraday_stocks: bool = False
+    # {account id: collection}: that account's shop starts with only that collection's strategies (2026-12-06)
+    collection_users: dict = field(default_factory=dict)
 
     @classmethod
     def for_data_dir(cls, data_dir: Path, **values) -> "Settings":
@@ -138,6 +149,7 @@ class Settings:
             contact_email=(e("CONTACT_EMAIL") or "sales@tuisku.ai").strip(),
             grade_cutoffs=_cutoffs(e("GRADE_CUTOFFS") or "100,50,25"),
             list_intraday_stocks=_flag("LIST_INTRADAY_STOCKS", e("LIST_INTRADAY_STOCKS") or ""),
+            collection_users=_collection_users(e("COLLECTION_USERS") or ""),
         )
         if e("STRATEGIES_DIR"):
             s.strategies_dir = Path(e("STRATEGIES_DIR"))
@@ -163,3 +175,47 @@ class Settings:
             raise ValueError("PAYPAL_MODE=sandbox or live needs ZLECITOOL_PUBLIC_URL, the shop's address: "
                              "ZLECITOOL_PUBLIC_URL=https://edgefolio.tuisku.ai")
         return s
+
+
+def _collection_users(raw: str) -> dict:
+    """"42=guille,57=guille" -> {42: "guille", 57: "guille"}; a pair that is not an id and a name stops the start."""
+    out = {}
+    for pair in filter(None, (p.strip() for p in raw.split(","))):
+        user, _, name = pair.partition("=")
+        if not user.strip().isdigit() or not name.strip().isidentifier():
+            raise ValueError(f"COLLECTION_USERS: {pair!r} is not <account id>=<collection> (42=guille)")
+        out[int(user)] = name.strip()
+    return out
+
+
+def bag_dir_setting(environ: Optional[Mapping[str, str]] = None) -> str:
+    """``EDGEFOLIO_BAG_DIR`` as this process will run with it; "" when it is not set (bag mode off).
+
+    app.py reads it before the core starts, to pick the ficha, and on a server the core only fills the environment
+    from the install file (``ZLECITOOL_INSTALL``: ``tools.edgefolio.env`` and its ``env_files``) inside ``init_tool``:
+    so, when the process environment does not have it, it is looked up there with the core's
+    ``install.environment`` (which changes nothing). ``environ`` (tests) is read alone."""
+    raw = ((os.environ if environ is None else environ).get(BAG_DIR_VAR) or "").strip()
+    if raw or environ is not None:
+        return raw
+    from zlecitool_core import install, load_ficha
+    installation = install.current()
+    if installation is None:
+        return ""
+    found, _ = install.environment(installation, load_ficha(ROOT))
+    return (found.get(BAG_DIR_VAR) or "").strip()
+
+
+def bag_dir(data_dir: Path, raw: str) -> Path:
+    """The private folder of the bag: ``raw`` as given if absolute, else inside the tool's data folder. Never under
+    static/, which anyone can read: the bots are the buyer's (ValueError, so the instance does not start)."""
+    folder = Path(raw)
+    if not folder.is_absolute():
+        folder = Path(data_dir) / folder
+    folder = folder.resolve()
+    try:
+        folder.relative_to(STATIC.resolve())
+    except ValueError:
+        return folder   # not under static/: as it must be (relative_to says so by raising)
+    raise ValueError(f"{BAG_DIR_VAR} is inside static/, which is public: the bots are the buyer's. Put it in the "
+                     f"data folder ({BAG_DIR_VAR}=bag is <data>/edgefolio/bag)")

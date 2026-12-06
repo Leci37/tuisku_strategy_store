@@ -211,12 +211,16 @@ def ids_of(df: pd.DataFrame) -> list:
     return ["_".join(k) for k in df[KEY].fillna("").astype(str).itertuples(index=False)]
 
 
+NOT_STOCKS = {"CRYPTO", "ICMARKETS"}   # the Index of rows that are not stocks: crypto, and the bags' CFDs
+
+
 def intraday_stocks(df: pd.DataFrame) -> pd.Series:
     """The rows of stock strategies of minutes or hours: TradingView's free plan shows other intraday stock data
-    (LEFT_OUT), so they are left out unless asked for. Crypto (Index CRYPTO, as the shop tells them) is not."""
+    (LEFT_OUT), so they are left out unless asked for. Crypto (Index CRYPTO, as the shop tells them) is not, nor
+    a CFD (Index ICMARKETS, a bag's: bag/catalogue.py in the generator, 2026-12-06), whose data is not a stock's."""
     interval = df["interval"].fillna("").astype(str).str.strip()
-    crypto = df["Index"].fillna("").astype(str).str.strip().str.upper() == "CRYPTO"
-    return interval.str.fullmatch(INTRADAY, case=False).fillna(False).astype(bool) & ~crypto
+    not_stock = df["Index"].fillna("").astype(str).str.strip().str.upper().isin(NOT_STOCKS)
+    return interval.str.fullmatch(INTRADAY, case=False).fillna(False).astype(bool) & ~not_stock
 
 
 def sha256(path: Path) -> str:

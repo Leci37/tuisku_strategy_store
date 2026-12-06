@@ -8,7 +8,7 @@
     "Avg # Bars in Trades", "Release date", "months_trained", "id_model", "path_ico", "path_ico_big", "pine_path_shadow",
     "n_candles", "Precision f1_per", "Tree Deep"
   ],
-  "optional_columns": ["version"],
+  "optional_columns": ["version", "collection"],
   "dropped_columns": ["pine_path"],
   "folders": {
     "path_stra": "pine_TW_img",

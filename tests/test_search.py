@@ -18,7 +18,7 @@ from tests.conftest import ROWS, TODAY, cart_id, strategy_id
 ROW_FIELDS = {"id", "ticker", "interval", "key", "hash", "name", "ind", "index", "market", "price", "np", "npp", "tr",
               "w", "pf", "mdd", "mddp", "avg", "avgp", "bars", "m", "actv", "cand", "prc", "tdep", "release",
               "version", "profit", "candle", "icon", "preview", "thumb_profit", "thumb_candle", "grade", "live",
-              "live_as_of", "is_new", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang"}
+              "live_as_of", "is_new", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang", "collection"}
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +44,7 @@ def test_row_fields(real_client):
     row = get(real_client, "q=NVDA&size=1")["rows"][0]
     assert set(row) == ROW_FIELDS
     assert row["id"] == f"{row['ticker']}_{row['interval']}_{row['key']}_{row['hash']}"
-    assert row["file"] == "Tuisku_" + row["id"] and row["tv_symbol"] == "NASDAQ:NVDA"
+    assert row["file"] == "Edgefolio_" + row["id"] and row["tv_symbol"] == "NASDAQ:NVDA"
     for k in ("profit", "candle", "icon", "preview"):
         assert row[k].startswith("/static/assets/") and (ROOT / row[k][1:]).is_file(), k
     # con la versión del gráfico: la miniatura se guarda un año, y un catálogo nuevo cambia el gráfico sin cambiar

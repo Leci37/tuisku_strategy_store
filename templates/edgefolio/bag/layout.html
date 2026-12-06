@@ -1,0 +1,16 @@
+{% extends "zt/base.html" %}
+{# Bag mode's pages (edgefolio/bag_routes.py), inside the core's shell: the bar (the brand, the language, the
+   account), the footer and the legal pages are the core's. Its two links go right after the brand
+   (topbar_nav). Every page here needs a session and a company with the tool (tool.bag.json, the core's door):
+   none is for search engines. Light theme, the shop's colours (static/css/theme.css) and the core's
+   components (account-card, account-table, chip, btn-grad, btn-ghost); what they lack, in css/bag.css. #}
+{% set zt_noindex = true %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bag.css') }}">
+{% endblock %}
+
+{% block topbar_nav %}
+<a href="{{ url_for('edgefolio_bag.home') }}" data-i18n="bagNavBots"{% if nav == 'bots' %} aria-current="page"{% endif %}>{{ zt_t('bagNavBots') }}</a>
+<a href="{{ url_for('edgefolio_bag.seal_page') }}" data-i18n="bagNavSeal"{% if nav == 'seal' %} aria-current="page"{% endif %}>{{ zt_t('bagNavSeal') }}</a>
+{% endblock %}

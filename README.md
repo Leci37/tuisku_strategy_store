@@ -219,6 +219,7 @@ launching Chromium costs 1–2 s each time, and CI minutes are paid for (in Sola
 | `test_strategy_page.py`, `test_scales.py` | in a Chromium, the strategy page: TradingView's time frame, the indicator's explanation in the page's language, a free strategy, «Ya es tuya», the tab title, «Cómo decide» asked for again and following the cart; Pro's scales and the strategy page's bars, from the catalogue |
 | `test_tree.py`, `test_mine_page.py` | «Cómo decide»: every pattern and value of the published previews with its name, in the 8 languages; in a Chromium, the tab as a visitor (with the published levels or, without them, with each result's score; the scale and signs in Arabic; the sentence saying how many trees the forest has) and as the owner, and on a phone. My strategies in a Chromium: the email proof, favourites, the tutorial and a cut-off answer |
 | `test_logs.py` | the logs (rule 25, `docs/tecnico/LOGS.md`): each state change, refusal, task and outside failure leaves its line, with ids and counts, never an email, what was typed, a discount code or a link token; in a Chromium, the page's views and failures |
+| `test_bag.py` | [bag mode](#bag-mode), with a synthetic bag made in the test (`tests/bagpkg.py`): the import checks every sha256, the seal, every path (nothing escapes the package, no symlink, nothing unlisted) and that nothing is from the buyer's period before writing anything, and publishes in one step (`--prune`, a failure leaves the bag as it was); nothing without a session, no sign-up, nobody outside the company, none of the shop's routes; the pages, the filters and every download against the package's bytes; a file changed on the server is not handed over; `check_tool()` on the bag instance; with the setting off, the shop unchanged |
 | `test_design_update.py` | applying a design export: one equal to the previous changes nothing; a design change reaches the adapted view; the shape of the October ones (`vendor/`, the new notes, `versions/` and `offline/` left out); `docs/design/serve.py` finds the core |
 
 ## How it works
@@ -348,7 +349,8 @@ repaints without reloading (`zt:language`). Emails go out in the request's langu
 | `PUT` / `DELETE /api/favourites/<id>` | favourites and their alerts (with a session) |
 
 Without a session, a script gets `401 {"error": "errLoginRequired"}` on what needs one. Accounts (`/register`,
-`/login`, `/cuenta`), the language, the legal pages (`/legal/…`) and contact belong to the core.
+`/login`, `/cuenta`), the language, the legal pages (`/legal/…`) and contact belong to the core. An instance in [bag mode](#bag-mode)
+has none of these routes: only the bag's.
 
 ## Commands
 
@@ -360,6 +362,7 @@ flask --app app edgefolio restore-scripts [--force]   # the paid scripts, from t
 flask --app app edgefolio fx-update                   # the day's ECB rates, by hand (the clock fetches them)
 flask --app app edgefolio send-alerts                 # favourite alerts, by hand (the clock sends them)
 flask --app app edgefolio subscribers                 # who confirmed the newsletter, as CSV
+flask --app app edgefolio bag-import PACKAGE [--prune]  # bag mode only: publish a sealed bag (see Bag mode)
 ```
 
 `levels` writes `catalogue/levels.json`: the score at which each script of the published catalogue buys and the one
@@ -412,6 +415,7 @@ are built with it, never with the Host header), `ZLECITOOL_SMTP_*` and `ZLECITOO
 | `CONTACT_EMAIL` | `sales@tuisku.ai` | the address the page gives for problems |
 | `STRATEGIES_DIR` | `<data>/edgefolio/strategies` | the paid `.pine` files |
 | `PORT` | `5105` | the one of `python app.py` (and `gunicorn.conf.py`) |
+| `EDGEFOLIO_BAG_DIR` | not set | [bag mode](#bag-mode): the private folder of one buyer's bag (relative: inside `<data>/edgefolio/`; never under `static/`). Set, the instance is not the shop |
 
 A malformed value (say, a discount code that is not a rate between 0 and 1 with at most two decimals) stops the shop
 from starting, with the reason. The amount tiers (over $160: 15 %, $290: 20 %, $500: 25 %, $1,000: 40 %, $2,500:
@@ -561,6 +565,35 @@ Two other ways, without Flask (pandas only):
 
 `docs/catalogue-updates.md` covers the monthly and the daily refresh.
 
+## Bag mode
+
+One buyer asked for a test: bots mined, chosen and tested only before a cutoff, for MetaTrader 5 (CFDs) and
+NinjaTrader 8 (index futures), each with its backtests and robustness tests, sealed with sha256 before he looks;
+he measures what comes after the cutoff himself. The generator makes that **bag** (`run_bag.py`, its
+`bag/package.py`), and **bag mode** shows it to him on a private Edgefolio of his own: the same code as a second
+instance on its own subdomain, with its own install file, database, port and keys (like the Mascotas demo,
+`tuisku_servidor/demopets/`). The whole of it, in [docs/BAG_MODE.md](docs/BAG_MODE.md).
+
+- **On** with `EDGEFOLIO_BAG_DIR` (the bag's private folder; relative, inside the data folder). Off (the default),
+  the shop does not change at all. On, `app.py` starts the core with `tool.bag.json` (same slug; a **business**
+  ficha: no open sign-up, the core's door lets in only members of a company that has the tool, a host-only cookie
+  with the instance's own key, no ads or cookie notice) and registers the bag's blueprint instead of the shop's:
+  no prices, no PayPal, none of the shop's routes or tasks.
+- **Importing:** `flask --app app edgefolio bag-import PACKAGE [--prune]` (`edgefolio/bag_import.py`) checks every
+  sha256, the seal (the sha256 of the manifest's canonical file list), every path (nothing may escape the package)
+  and that nothing in it is from the buyer's period, before writing anything; then it publishes the files into
+  `releases/<seal>-<stamp>/` of the private folder and switches `current.json` to it in one step. The pages see it
+  on the next request.
+- **Pages** (all with a session and a company with the tool; light theme): `/` (the periods with the buyer's
+  after the cutoff, «no usado»; the honest numbers of every candidate; the bots by instrument and timeframe,
+  filtered by platform and direction), `/bots/<id>` (rules, metrics per platform and contract, net by year,
+  robustness, equity, downloads), `/seal` (the seal and how to check it) and their downloads. Every file leaves only
+  if it still has its sealed sha256.
+- **The second instance** needs, in its own install file, `EDGEFOLIO_BAG_DIR` in `tools.edgefolio.env` and, in its
+  own `env_files`, its own `DATABASE_URL` and `FLASK_SECRET_KEY`; its unit must set `PORT` (the shop's
+  `gunicorn.conf.py` binds `$PORT`, default production's 5105). [docs/BAG_MODE.md](docs/BAG_MODE.md), «The second
+  instance».
+
 ## Deploying
 
 **Today** (2026-12-04) the shop runs at https://edgefolio.tuisku.ai on the family server, from `_ztool_main` (the
@@ -652,14 +685,17 @@ patch here.
 
 ```
 app.py, tool.json          start-up and the tool's manifest
+tool.bag.json              bag mode's ficha (business, invite-only), which app.py picks with EDGEFOLIO_BAG_DIR
 edgefolio/                 the shop: routes.py (the routes), models.py (the tables), cli.py (the commands);
                            catalogue, search, pricing, paypal, orders, downloads, formats, free, mine,
                            proofs, alerts, levels, media, fx, settings, shop, web (the work, without Flask);
                            tasks (the clock tasks); your_data (an account's part of Your data: export and
-                           erase); release.py (importing a generator package)
-templates/edgefolio/       shop.html, the page on zt/base.html
+                           erase); release.py (importing a generator package); bag mode: bag_import.py
+                           (checking and publishing a sealed bag), bag.py (reading it), bag_routes.py and
+                           bag_cli.py (its pages and its command)
+templates/edgefolio/       shop.html, the page on zt/base.html; bag/, bag mode's pages
 static/                    the page as it is (not compiled): js/ (Preact + htm, the design's views),
-                           css/ (edgefolio.css and theme.css), vendor/, trees/, img/, assets/ (two
+                           css/ (edgefolio.css, theme.css and bag.css), vendor/, trees/, img/, assets/ (two
                            charts and one preview per strategy, icons)
 i18n/ui.json               the shop's texts, in 8 languages
 catalogue/                 catalogue.csv, indicators.csv, bundles.json, fx.json; contract.json (the contract

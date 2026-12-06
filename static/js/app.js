@@ -62,7 +62,7 @@ export class App extends Component {
       ...route, vw: window.innerWidth,
       addOpen: false, openPill: '', tv: read('edgefolio-tv') === '1', cur: 'local',
       q: '', liteTab: 'hot', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
-      freeOnly: false, sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
+      freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
       expanded: '', tip: '',
       cart: list(cart.cart), bundles: list(cart.bundles), packIds: list(cart.packIds),
@@ -107,8 +107,9 @@ export class App extends Component {
     api('/api/bundles').then(bundleDefs => this.setState(st => ({ bundleDefs, ...withoutOverlap(st, bundleDefs) }))).catch(e => this.fail(e));
     api('/api/fx').then(fx => this.setState({ fx }))
       .catch(e => log.warn('FX rates not loaded: prices in dollars', { status: e && e.status }));
-    api(this.inLang('/api/strategies?paid=1&sort=hot&size=12')).then(d => { this.keep(d.rows); this.setState({ tape: d.rows }); }).catch(e => this.fail(e));
-    if (this.props.signedIn) api('/api/me').then(me => { this.setState({ me }); if (me.email) this.afterSignIn(); }).catch(e => {
+    this.loadTape('');
+    // An account with a collection of its own (COLLECTION_USERS) starts with only those strategies shown
+    if (this.props.signedIn) api('/api/me').then(me => { this.setState(me.collection ? { me, col: me.collection } : { me }); if (me.email) this.afterSignIn(); }).catch(e => {
       log.warn('Account not loaded: the page goes on as a guest', { status: e && e.status });
       this.setState({ me: { email: null } });
     });
@@ -211,6 +212,12 @@ export class App extends Component {
     if (th && th !== s.toastH) this.setState({ toastH: th });
   }
 
+  // The ticker tape: the hot paid strategies, of the collection when one is ticked.
+  loadTape(col) {
+    api(this.inLang('/api/strategies?paid=1&sort=hot&size=12' + (col ? '&col=' + encodeURIComponent(col) : '')))
+      .then(d => { this.keep(d.rows); if (this.state.col === col) this.setState({ tape: d.rows }); }).catch(e => this.fail(e));
+  }
+
   // Brings the server's data in line with what the state shows: lists, missing rows, the quote.
   sync(prev) {
     const s = this.state;
@@ -234,7 +241,7 @@ export class App extends Component {
         this.later('pro', () => this.loadPro(1, false), first ? 0 : 150);
       }
     } else if (s.page === 'shop') {
-      const key = new URLSearchParams({ tab: s.liteTab, q: s.q.trim().slice(0, Q_MAX) }).toString();
+      const key = new URLSearchParams({ tab: s.liteTab, q: s.q.trim().slice(0, Q_MAX), ...(s.col ? { col: s.col } : {}) }).toString();
       if (key !== this.liteKey) {
         const first = this.liteKey == null;
         this.liteKey = key;
@@ -243,6 +250,10 @@ export class App extends Component {
     }
 
     if (prev && prev.lang !== s.lang) this.relang();
+    if (prev && prev.col !== s.col) {
+      log.info('Collection filter changed', { on: !!s.col });
+      this.loadTape(s.col);
+    }
     const bundleIds = s.bundleDefs ? s.bundleDefs.bundles.flatMap(b => b.ids) : [];
     this.fetchRows([...s.cart, ...s.packIds, ...s.compare, ...s.favs, ...bundleIds, s.freeFor, s.instFor]);
     if (s.page === 'detail' && s.detail) this.fetchFull(s.detail);

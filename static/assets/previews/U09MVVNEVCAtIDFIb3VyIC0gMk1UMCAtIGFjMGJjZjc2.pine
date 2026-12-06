@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: L_Money_Flow_Index, L_Triple_EMA
 // ID_model: SOLUSDT_1Hour_2MT0_ac0bcf76 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2021-10-15 to 2024-10-13. By default the backtest starts on 2025-10-13, on data the model never saw.
 //@version=5
-strategy("Tuisku_SOLUSDT_1Hour_2MT0_ac0bcf76", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
+strategy("Edgefolio_SOLUSDT_1Hour_2MT0_ac0bcf76", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
 //RANDOM FOREST AI: 3 tree(s), averaged as scikit-learn does
 decision_tree_0_SOLUSDT_1Hour_ac0bcf76(Raw_Money_Flow, Positive_Money_Flow, Negative_Money_Flow, Positive_Money_Flow_Sum, Negative_Money_Flow_Sum, Money_Flow_Ratio, MFI, MFI_High, MFI_Low, Typical_Price__close, ema1__close, ema2__close, ema3__close, tema__close, ema12__close, ema13__close)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=6, max_features=0.82, max_leaf_nodes=30,min_samples_leaf=7, min_samples_split=10,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_SOLUSDT_1Hour_ac0bcf76(Raw_Money_Flow, Positive_Money_Flow, Nega
 					if( ema1__close <= 1.0038347840309143 )
 						if( Negative_Money_Flow_Sum <= 645533152 )
 							ret := 0.20723917672107878
+						if( Negative_Money_Flow_Sum > 645533152 )
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

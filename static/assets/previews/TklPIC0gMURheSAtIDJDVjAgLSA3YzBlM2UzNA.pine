@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 1 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: L_Chaikin_Money_Flow, L_Vortex_Indicator
 // ID_model: NIO_1Day_2CV0_7c0e3e34 Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2018-10-09 to 2023-07-27. By default the backtest starts on 2025-03-26, on data the model never saw.
 //@version=5
-strategy("Tuisku_NIO_1Day_2CV0_7c0e3e34", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
+strategy("Edgefolio_NIO_1Day_2CV0_7c0e3e34", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.05, slippage=1)
 //RANDOM FOREST AI: 1 tree(s), averaged as scikit-learn does
 decision_tree_0_NIO_1Day_7c0e3e34(ad, mf, ad_mf, VIP, VIM, VIP_VIM)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=5, max_features=0.4, max_leaf_nodes=20,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_NIO_1Day_7c0e3e34(ad, mf, ad_mf, VIP, VIM, VIP_VIM)=>
 						ret := 0.16666666666666666
 					if( VIP > 0.9493134617805481 )
 						ret := -0.6326530612244898
+			if( ad > -22795170 )
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

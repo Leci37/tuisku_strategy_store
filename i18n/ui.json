@@ -217,6 +217,16 @@
     "ar": "إعادة ضبط عوامل التصفية",
     "hi": "फ़िल्टर रीसेट करें"
   },
+  "collectionGuille": {
+    "es": "Estrategias de Guille (temporal)",
+    "en": "Guille's strategies (temporary)",
+    "pt": "Estratégias do Guille (temporário)",
+    "fr": "Stratégies de Guille (temporaire)",
+    "de": "Guilles Strategien (vorübergehend)",
+    "zh": "Guille 的策略（临时）",
+    "ar": "استراتيجيات Guille (مؤقت)",
+    "hi": "Guille की रणनीतियाँ (अस्थायी)"
+  },
   "onlyFree": {
     "es": "Solo GRATIS",
     "en": "Show only FREE",
@@ -2989,5 +2999,1245 @@
     "zh": "移除 {name}",
     "ar": "إزالة {name}",
     "hi": "{name} हटाएँ"
+  },
+  "landingTitle": {
+    "es": "Un espacio privado",
+    "en": "A private space",
+    "pt": "Um espaço privado",
+    "fr": "Un espace privé",
+    "de": "Ein privater Bereich",
+    "zh": "私人空间",
+    "ar": "مساحة خاصة",
+    "hi": "एक निजी स्थान"
+  },
+  "landingSub": {
+    "es": "Este Edgefolio es privado: solo entra quien ha sido invitado.",
+    "en": "This Edgefolio is private: only people who were invited can sign in.",
+    "pt": "Este Edgefolio é privado: só entra quem foi convidado.",
+    "fr": "Cet Edgefolio est privé : seules les personnes invitées peuvent se connecter.",
+    "de": "Dieses Edgefolio ist privat: Nur eingeladene Personen können sich anmelden.",
+    "zh": "这个 Edgefolio 是私人的：只有受邀的人才能登录。",
+    "ar": "نسخة Edgefolio هذه خاصة: لا يدخلها إلا من تمت دعوته.",
+    "hi": "यह Edgefolio निजी है: केवल आमंत्रित लोग ही साइन इन कर सकते हैं।"
+  },
+  "bagToolName": {
+    "es": "Bots de trading",
+    "en": "Trading bots",
+    "pt": "Bots de trading",
+    "fr": "Robots de trading",
+    "de": "Trading-Bots",
+    "zh": "交易机器人",
+    "ar": "روبوتات التداول",
+    "hi": "ट्रेडिंग बॉट"
+  },
+  "bagNavBots": {
+    "es": "Bots",
+    "en": "Bots",
+    "pt": "Bots",
+    "fr": "Robots",
+    "de": "Bots",
+    "zh": "机器人",
+    "ar": "الروبوتات",
+    "hi": "बॉट"
+  },
+  "bagNavSeal": {
+    "es": "Sello",
+    "en": "Seal",
+    "pt": "Selo",
+    "fr": "Sceau",
+    "de": "Siegel",
+    "zh": "封存",
+    "ar": "الختم",
+    "hi": "मुहर"
+  },
+  "bagKicker": {
+    "es": "Cartera privada de bots",
+    "en": "Private bag of bots",
+    "pt": "Carteira privada de bots",
+    "fr": "Lot privé de robots",
+    "de": "Privates Bot-Paket",
+    "zh": "私人机器人组合",
+    "ar": "حقيبة روبوتات خاصة",
+    "hi": "बॉट्स का निजी बैग"
+  },
+  "bagSubtitle": {
+    "es": "Bots: {n} · sellada el {date} · fecha de corte: {cutoff}",
+    "en": "Bots: {n} · sealed on {date} · cutoff: {cutoff}",
+    "pt": "Bots: {n} · selada em {date} · data de corte: {cutoff}",
+    "fr": "Robots : {n} · scellé le {date} · date limite : {cutoff}",
+    "de": "Bots: {n} · versiegelt am {date} · Stichtag: {cutoff}",
+    "zh": "机器人：{n} · 封存于 {date} · 截止日期：{cutoff}",
+    "ar": "الروبوتات: {n} · خُتمت في {date} · تاريخ القطع: {cutoff}",
+    "hi": "बॉट: {n} · {date} को मुहरबंद · कटऑफ़: {cutoff}"
+  },
+  "bagAsked": {
+    "es": "Lo que se pidió:",
+    "en": "What was asked:",
+    "pt": "O que foi pedido:",
+    "fr": "Ce qui a été demandé :",
+    "de": "Was gewünscht wurde:",
+    "zh": "需求：",
+    "ar": "ما طُلب:",
+    "hi": "क्या माँगा गया:"
+  },
+  "bagSealShort": {
+    "es": "Sello sha256:",
+    "en": "sha256 seal:",
+    "pt": "Selo sha256:",
+    "fr": "Sceau sha256 :",
+    "de": "sha256-Siegel:",
+    "zh": "sha256 封存值：",
+    "ar": "ختم sha256:",
+    "hi": "sha256 मुहर:"
+  },
+  "bagPeriodsTitle": {
+    "es": "Los periodos",
+    "en": "The periods",
+    "pt": "Os períodos",
+    "fr": "Les périodes",
+    "de": "Die Zeiträume",
+    "zh": "时间段",
+    "ar": "الفترات",
+    "hi": "अवधियाँ"
+  },
+  "bagPeriod_warm_up": {
+    "es": "Calentamiento",
+    "en": "Warm-up",
+    "pt": "Aquecimento",
+    "fr": "Préchauffage",
+    "de": "Vorlauf",
+    "zh": "预热",
+    "ar": "الإحماء",
+    "hi": "वार्म-अप"
+  },
+  "bagPeriod_train": {
+    "es": "Entrenamiento",
+    "en": "Training",
+    "pt": "Treino",
+    "fr": "Entraînement",
+    "de": "Training",
+    "zh": "训练",
+    "ar": "التدريب",
+    "hi": "प्रशिक्षण"
+  },
+  "bagPeriod_validation": {
+    "es": "Validación",
+    "en": "Validation",
+    "pt": "Validação",
+    "fr": "Validation",
+    "de": "Validierung",
+    "zh": "验证",
+    "ar": "التحقق",
+    "hi": "सत्यापन"
+  },
+  "bagPeriod_test": {
+    "es": "Test interno",
+    "en": "Internal test",
+    "pt": "Teste interno",
+    "fr": "Test interne",
+    "de": "Interner Test",
+    "zh": "内部测试",
+    "ar": "الاختبار الداخلي",
+    "hi": "आंतरिक परीक्षण"
+  },
+  "bagPeriod_buyer": {
+    "es": "Tu periodo",
+    "en": "Your period",
+    "pt": "O teu período",
+    "fr": "Votre période",
+    "de": "Dein Zeitraum",
+    "zh": "你的时间段",
+    "ar": "فترتك",
+    "hi": "आपकी अवधि"
+  },
+  "bagPeriodWhat_warm_up": {
+    "es": "solo para calcular los indicadores",
+    "en": "only to compute the indicators",
+    "pt": "só para calcular os indicadores",
+    "fr": "seulement pour calculer les indicateurs",
+    "de": "nur zur Berechnung der Indikatoren",
+    "zh": "仅用于计算指标",
+    "ar": "لحساب المؤشرات فقط",
+    "hi": "केवल संकेतकों की गणना के लिए"
+  },
+  "bagPeriodWhat_train": {
+    "es": "aquí aprenden los modelos (dentro de muestra)",
+    "en": "the models learn here (in-sample)",
+    "pt": "aqui aprendem os modelos (dentro da amostra)",
+    "fr": "les modèles apprennent ici (dans l'échantillon)",
+    "de": "hier lernen die Modelle (In-Sample)",
+    "zh": "模型在此学习（样本内）",
+    "ar": "هنا تتعلم النماذج (داخل العينة)",
+    "hi": "यहाँ मॉडल सीखते हैं (इन-सैंपल)"
+  },
+  "bagPeriodWhat_validation": {
+    "es": "elige umbrales, stops y modelos",
+    "en": "chooses thresholds, stops and models",
+    "pt": "escolhe limiares, stops e modelos",
+    "fr": "choisit seuils, stops et modèles",
+    "de": "wählt Schwellen, Stops und Modelle",
+    "zh": "选择阈值、止损和模型",
+    "ar": "يختار العتبات ووقف الخسارة والنماذج",
+    "hi": "थ्रेशोल्ड, स्टॉप और मॉडल चुनता है"
+  },
+  "bagPeriodWhat_test": {
+    "es": "mirado una sola vez, después de elegir",
+    "en": "looked at once, after choosing",
+    "pt": "visto uma única vez, depois de escolher",
+    "fr": "regardé une seule fois, après le choix",
+    "de": "einmal angesehen, nach der Auswahl",
+    "zh": "选择之后只看一次",
+    "ar": "نُظر إليه مرة واحدة بعد الاختيار",
+    "hi": "चुनने के बाद केवल एक बार देखा गया"
+  },
+  "bagPeriodWhat_buyer": {
+    "es": "no usado: es tuyo para medir",
+    "en": "not used: yours to measure",
+    "pt": "não usado: é teu para medir",
+    "fr": "non utilisée : à vous de la mesurer",
+    "de": "nicht verwendet: du misst selbst",
+    "zh": "未使用：留给你自己衡量",
+    "ar": "غير مستخدمة: لك أن تقيسها",
+    "hi": "उपयोग नहीं की गई: आप स्वयं मापें"
+  },
+  "bagCutoffNote": {
+    "es": "Nada desde el {cutoff} se usó para minar, elegir o probar estos bots: ninguna operación ni resultado de esta cartera es de esa fecha o posterior (la importación lo comprueba).",
+    "en": "Nothing from {cutoff} on was used to mine, choose or test these bots: no trade or result in this bag is from that date or later (the import checks it).",
+    "pt": "Nada a partir de {cutoff} foi usado para minerar, escolher ou testar estes bots: nenhuma operação nem resultado desta carteira é dessa data ou posterior (a importação verifica-o).",
+    "fr": "Rien à partir du {cutoff} n'a servi à extraire, choisir ou tester ces robots : aucun trade ni résultat de ce lot ne date de ce jour ou d'après (l'import le vérifie).",
+    "de": "Nichts ab dem {cutoff} wurde zum Finden, Auswählen oder Testen dieser Bots verwendet: Kein Trade und kein Ergebnis dieses Pakets stammt von diesem Tag oder später (der Import prüft es).",
+    "zh": "自 {cutoff} 起的数据从未用于挖掘、选择或测试这些机器人：本组合中没有任何交易或结果来自该日期或之后（导入时会检查）。",
+    "ar": "لم يُستخدم أي شيء منذ {cutoff} لاستخراج هذه الروبوتات أو اختيارها أو اختبارها: لا صفقة ولا نتيجة في هذه الحقيبة من ذلك التاريخ أو بعده (والاستيراد يتحقق من ذلك).",
+    "hi": "{cutoff} से आगे का कुछ भी इन बॉट्स को खोजने, चुनने या परखने में इस्तेमाल नहीं हुआ: इस बैग का कोई ट्रेड या परिणाम उस तारीख या उसके बाद का नहीं है (इम्पोर्ट इसकी जाँच करता है)।"
+  },
+  "bagGateTitle": {
+    "es": "Los números honestos",
+    "en": "The honest numbers",
+    "pt": "Os números honestos",
+    "fr": "Les chiffres honnêtes",
+    "de": "Die ehrlichen Zahlen",
+    "zh": "诚实的数字",
+    "ar": "الأرقام الصادقة",
+    "hi": "ईमानदार आँकड़े"
+  },
+  "bagGateLead": {
+    "es": "Todos los candidatos, elegidos solo con la validación, en el test interno y antes de cualquier filtro: lo que dice si el método tiene ventaja.",
+    "en": "Every candidate, chosen on validation only, in the internal test and before any filter: what says whether the method has an edge.",
+    "pt": "Todos os candidatos, escolhidos só com a validação, no teste interno e antes de qualquer filtro: o que diz se o método tem vantagem.",
+    "fr": "Tous les candidats, choisis sur la seule validation, au test interne et avant tout filtre : ce qui dit si la méthode a un avantage.",
+    "de": "Alle Kandidaten, nur anhand der Validierung gewählt, im internen Test und vor jedem Filter: Das zeigt, ob die Methode einen Vorteil hat.",
+    "zh": "所有候选（仅凭验证期选出）在内部测试中的表现，未经任何筛选：这说明方法是否真有优势。",
+    "ar": "كل المرشحين، المختارين بالتحقق وحده، في الاختبار الداخلي وقبل أي تصفية: هذا ما يبيّن إن كان للطريقة أفضلية.",
+    "hi": "हर उम्मीदवार, केवल सत्यापन से चुना गया, आंतरिक परीक्षण में और किसी फ़िल्टर से पहले: यही बताता है कि तरीके में बढ़त है या नहीं।"
+  },
+  "bagGateModels": {
+    "es": "Modelos entrenados",
+    "en": "Models trained",
+    "pt": "Modelos treinados",
+    "fr": "Modèles entraînés",
+    "de": "Trainierte Modelle",
+    "zh": "训练的模型",
+    "ar": "النماذج المدرَّبة",
+    "hi": "प्रशिक्षित मॉडल"
+  },
+  "bagGateCandidates": {
+    "es": "Candidatos elegidos en validación",
+    "en": "Candidates chosen on validation",
+    "pt": "Candidatos escolhidos na validação",
+    "fr": "Candidats choisis en validation",
+    "de": "In der Validierung gewählte Kandidaten",
+    "zh": "验证期选出的候选",
+    "ar": "مرشحون اختيروا في التحقق",
+    "hi": "सत्यापन में चुने गए उम्मीदवार"
+  },
+  "bagGateProfitable": {
+    "es": "Ganaron dinero en el test interno",
+    "en": "Made money in the internal test",
+    "pt": "Ganharam dinheiro no teste interno",
+    "fr": "Ont gagné de l'argent au test interne",
+    "de": "Mit Gewinn im internen Test",
+    "zh": "内部测试中盈利",
+    "ar": "ربحت في الاختبار الداخلي",
+    "hi": "आंतरिक परीक्षण में मुनाफ़ा"
+  },
+  "bagGateTraded": {
+    "es": "de los que operaron en él: {n}",
+    "en": "of those that traded in it: {n}",
+    "pt": "dos que operaram nele: {n}",
+    "fr": "parmi ceux qui y ont tradé : {n}",
+    "de": "von denen, die darin gehandelt haben: {n}",
+    "zh": "其中有交易的：{n}",
+    "ar": "من بين التي تداولت فيه: {n}",
+    "hi": "जिन्होंने इसमें ट्रेड किया: {n}"
+  },
+  "bagGateMedianPf": {
+    "es": "Factor de beneficio mediano (test interno)",
+    "en": "Median profit factor (internal test)",
+    "pt": "Fator de lucro mediano (teste interno)",
+    "fr": "Facteur de profit médian (test interne)",
+    "de": "Medianer Profitfaktor (interner Test)",
+    "zh": "盈利因子中位数（内部测试）",
+    "ar": "معامل الربح الوسيط (الاختبار الداخلي)",
+    "hi": "मीडियन प्रॉफ़िट फ़ैक्टर (आंतरिक परीक्षण)"
+  },
+  "bagGateSumNet": {
+    "es": "Neto de todos juntos (test interno)",
+    "en": "Net of all of them (internal test)",
+    "pt": "Líquido de todos juntos (teste interno)",
+    "fr": "Net de tous ensemble (test interne)",
+    "de": "Netto aller zusammen (interner Test)",
+    "zh": "全部合计净利（内部测试）",
+    "ar": "الصافي لها جميعًا (الاختبار الداخلي)",
+    "hi": "सभी का कुल नेट (आंतरिक परीक्षण)"
+  },
+  "bagGateLuck": {
+    "es": "Pasan la prueba de suerte",
+    "en": "Pass the luck test",
+    "pt": "Passam o teste de sorte",
+    "fr": "Passent le test de chance",
+    "de": "Bestehen den Glückstest",
+    "zh": "通过运气测试",
+    "ar": "تجتاز اختبار الحظ",
+    "hi": "भाग्य परीक्षण में पास"
+  },
+  "bagGateLuckNote": {
+    "es": "{n} de {of} superan al {p} % de sus copias desplazadas en el tiempo; el azar solo daría unas {chance}.",
+    "en": "{n} of {of} beat {p} % of their time-shifted copies; chance alone would give about {chance}.",
+    "pt": "{n} de {of} superam {p} % das suas cópias deslocadas no tempo; o acaso sozinho daria cerca de {chance}.",
+    "fr": "{n} sur {of} battent {p} % de leurs copies décalées dans le temps ; le hasard seul en donnerait environ {chance}.",
+    "de": "{n} von {of} schlagen {p} % ihrer zeitversetzten Kopien; reiner Zufall ergäbe etwa {chance}.",
+    "zh": "{of} 个中有 {n} 个胜过其 {p}% 的时间平移副本；单凭运气约为 {chance} 个。",
+    "ar": "{n} من {of} تتفوق على {p} % من نسخها المزاحة زمنيًا؛ والصدفة وحدها تعطي نحو {chance}.",
+    "hi": "{of} में से {n} अपनी समय-खिसकाई प्रतियों के {p} % से बेहतर; अकेले संयोग से लगभग {chance}।"
+  },
+  "bagGateInBag": {
+    "es": "En la cartera",
+    "en": "In the bag",
+    "pt": "Na carteira",
+    "fr": "Dans le lot",
+    "de": "Im Paket",
+    "zh": "入选组合",
+    "ar": "في الحقيبة",
+    "hi": "बैग में"
+  },
+  "bagCostsTitle": {
+    "es": "Costes y supuestos",
+    "en": "Costs and assumptions",
+    "pt": "Custos e pressupostos",
+    "fr": "Coûts et hypothèses",
+    "de": "Kosten und Annahmen",
+    "zh": "成本与假设",
+    "ar": "التكاليف والافتراضات",
+    "hi": "लागत और मान्यताएँ"
+  },
+  "bagCostsCfd": {
+    "es": "CFD (MetaTrader 5)",
+    "en": "CFDs (MetaTrader 5)",
+    "pt": "CFD (MetaTrader 5)",
+    "fr": "CFD (MetaTrader 5)",
+    "de": "CFDs (MetaTrader 5)",
+    "zh": "差价合约（MetaTrader 5）",
+    "ar": "عقود الفروقات (MetaTrader 5)",
+    "hi": "CFD (MetaTrader 5)"
+  },
+  "bagCostsFutures": {
+    "es": "Futuros (NinjaTrader 8), por contrato",
+    "en": "Futures (NinjaTrader 8), per contract",
+    "pt": "Futuros (NinjaTrader 8), por contrato",
+    "fr": "Futures (NinjaTrader 8), par contrat",
+    "de": "Futures (NinjaTrader 8), je Kontrakt",
+    "zh": "期货（NinjaTrader 8），每张合约",
+    "ar": "العقود الآجلة (NinjaTrader 8)، لكل عقد",
+    "hi": "फ़्यूचर्स (NinjaTrader 8), प्रति कॉन्ट्रैक्ट"
+  },
+  "bagColInstrument": {
+    "es": "Instrumento",
+    "en": "Instrument",
+    "pt": "Instrumento",
+    "fr": "Instrument",
+    "de": "Instrument",
+    "zh": "品种",
+    "ar": "الأداة",
+    "hi": "इंस्ट्रूमेंट"
+  },
+  "bagColSpread": {
+    "es": "Diferencial (en precio)",
+    "en": "Spread (in price)",
+    "pt": "Spread (em preço)",
+    "fr": "Spread (en prix)",
+    "de": "Spread (im Preis)",
+    "zh": "点差（以价格计）",
+    "ar": "الفارق (بالسعر)",
+    "hi": "स्प्रेड (मूल्य में)"
+  },
+  "bagColContract": {
+    "es": "Contrato",
+    "en": "Contract",
+    "pt": "Contrato",
+    "fr": "Contrat",
+    "de": "Kontrakt",
+    "zh": "合约",
+    "ar": "العقد",
+    "hi": "कॉन्ट्रैक्ट"
+  },
+  "bagColCommission": {
+    "es": "Comisión por lado",
+    "en": "Commission per side",
+    "pt": "Comissão por lado",
+    "fr": "Commission par côté",
+    "de": "Kommission je Seite",
+    "zh": "单边佣金",
+    "ar": "العمولة لكل جانب",
+    "hi": "प्रति साइड कमीशन"
+  },
+  "bagColSlippage": {
+    "es": "Deslizamiento (ticks)",
+    "en": "Slippage (ticks)",
+    "pt": "Derrapagem (ticks)",
+    "fr": "Glissement (ticks)",
+    "de": "Slippage (Ticks)",
+    "zh": "滑点（跳）",
+    "ar": "الانزلاق (تيك)",
+    "hi": "स्लिपेज (टिक)"
+  },
+  "bagColPointValue": {
+    "es": "Valor del punto",
+    "en": "Point value",
+    "pt": "Valor do ponto",
+    "fr": "Valeur du point",
+    "de": "Punktwert",
+    "zh": "每点价值",
+    "ar": "قيمة النقطة",
+    "hi": "पॉइंट मूल्य"
+  },
+  "bagAssumptions": {
+    "es": "Supuestos (como los escribe el generador, en inglés)",
+    "en": "Assumptions (as the generator writes them)",
+    "pt": "Pressupostos (como o gerador os escreve, em inglês)",
+    "fr": "Hypothèses (telles que le générateur les écrit, en anglais)",
+    "de": "Annahmen (wie der Generator sie schreibt, auf Englisch)",
+    "zh": "假设（生成器原文，英文）",
+    "ar": "الافتراضات (كما يكتبها المولّد، بالإنجليزية)",
+    "hi": "मान्यताएँ (जैसे जनरेटर लिखता है, अंग्रेज़ी में)"
+  },
+  "bagBotsTitle": {
+    "es": "Los bots",
+    "en": "The bots",
+    "pt": "Os bots",
+    "fr": "Les robots",
+    "de": "Die Bots",
+    "zh": "机器人",
+    "ar": "الروبوتات",
+    "hi": "बॉट"
+  },
+  "bagShown": {
+    "es": "Mostrados: {n} de {of}",
+    "en": "Shown: {n} of {of}",
+    "pt": "Mostrados: {n} de {of}",
+    "fr": "Affichés : {n} sur {of}",
+    "de": "Angezeigt: {n} von {of}",
+    "zh": "显示：{n} / {of}",
+    "ar": "المعروض: {n} من {of}",
+    "hi": "दिखाए गए: {of} में से {n}"
+  },
+  "bagFilters": {
+    "es": "Filtros",
+    "en": "Filters",
+    "pt": "Filtros",
+    "fr": "Filtres",
+    "de": "Filter",
+    "zh": "筛选",
+    "ar": "عوامل التصفية",
+    "hi": "फ़िल्टर"
+  },
+  "bagPlatform": {
+    "es": "Plataforma",
+    "en": "Platform",
+    "pt": "Plataforma",
+    "fr": "Plateforme",
+    "de": "Plattform",
+    "zh": "平台",
+    "ar": "المنصة",
+    "hi": "प्लेटफ़ॉर्म"
+  },
+  "bagDirection": {
+    "es": "Dirección",
+    "en": "Direction",
+    "pt": "Direção",
+    "fr": "Sens",
+    "de": "Richtung",
+    "zh": "方向",
+    "ar": "الاتجاه",
+    "hi": "दिशा"
+  },
+  "bagAll": {
+    "es": "Todos",
+    "en": "All",
+    "pt": "Todos",
+    "fr": "Tous",
+    "de": "Alle",
+    "zh": "全部",
+    "ar": "الكل",
+    "hi": "सभी"
+  },
+  "bagLong": {
+    "es": "Largo",
+    "en": "Long",
+    "pt": "Long",
+    "fr": "Long",
+    "de": "Long",
+    "zh": "做多",
+    "ar": "شراء",
+    "hi": "लॉन्ग"
+  },
+  "bagShort": {
+    "es": "Corto",
+    "en": "Short",
+    "pt": "Short",
+    "fr": "Short",
+    "de": "Short",
+    "zh": "做空",
+    "ar": "بيع",
+    "hi": "शॉर्ट"
+  },
+  "bagNoneShown": {
+    "es": "Ningún bot con estos filtros.",
+    "en": "No bot with these filters.",
+    "pt": "Nenhum bot com estes filtros.",
+    "fr": "Aucun robot avec ces filtres.",
+    "de": "Kein Bot mit diesen Filtern.",
+    "zh": "没有符合这些筛选条件的机器人。",
+    "ar": "لا يوجد روبوت بهذه التصفية.",
+    "hi": "इन फ़िल्टरों के साथ कोई बॉट नहीं।"
+  },
+  "bagColBot": {
+    "es": "Bot",
+    "en": "Bot",
+    "pt": "Bot",
+    "fr": "Robot",
+    "de": "Bot",
+    "zh": "机器人",
+    "ar": "الروبوت",
+    "hi": "बॉट"
+  },
+  "bagColPfValidation": {
+    "es": "PF validación",
+    "en": "PF validation",
+    "pt": "PF validação",
+    "fr": "PF validation",
+    "de": "PF Validierung",
+    "zh": "验证 PF",
+    "ar": "PF التحقق",
+    "hi": "PF सत्यापन"
+  },
+  "bagColPfTest": {
+    "es": "PF test",
+    "en": "PF test",
+    "pt": "PF teste",
+    "fr": "PF test",
+    "de": "PF Test",
+    "zh": "测试 PF",
+    "ar": "PF الاختبار",
+    "hi": "PF परीक्षण"
+  },
+  "bagColTradesTest": {
+    "es": "Operaciones test",
+    "en": "Trades test",
+    "pt": "Operações teste",
+    "fr": "Trades test",
+    "de": "Trades Test",
+    "zh": "测试交易数",
+    "ar": "صفقات الاختبار",
+    "hi": "परीक्षण ट्रेड"
+  },
+  "bagColNetTest": {
+    "es": "Neto test",
+    "en": "Net test",
+    "pt": "Líquido teste",
+    "fr": "Net test",
+    "de": "Netto Test",
+    "zh": "测试净利",
+    "ar": "صافي الاختبار",
+    "hi": "परीक्षण नेट"
+  },
+  "bagColDdTest": {
+    "es": "Máx. caída test",
+    "en": "Max DD test",
+    "pt": "Queda máx. teste",
+    "fr": "DD max test",
+    "de": "Max. DD Test",
+    "zh": "测试最大回撤",
+    "ar": "أقصى تراجع للاختبار",
+    "hi": "परीक्षण अधिकतम DD"
+  },
+  "bagColLuck": {
+    "es": "Suerte",
+    "en": "Luck",
+    "pt": "Sorte",
+    "fr": "Chance",
+    "de": "Glück",
+    "zh": "运气",
+    "ar": "الحظ",
+    "hi": "भाग्य"
+  },
+  "bagTableNote": {
+    "es": "MetaTrader 5, con sus costes. Test: el test interno. Suerte: la parte de 100 copias desplazadas en el tiempo que ganaron lo mismo o más (cuanto menos, mejor).",
+    "en": "MetaTrader 5, with its costs. Test: the internal test. Luck: the share of 100 time-shifted copies that made as much or more (lower is better).",
+    "pt": "MetaTrader 5, com os seus custos. Teste: o teste interno. Sorte: a parte de 100 cópias deslocadas no tempo que ganharam o mesmo ou mais (quanto menos, melhor).",
+    "fr": "MetaTrader 5, avec ses coûts. Test : le test interne. Chance : la part de 100 copies décalées dans le temps qui ont gagné autant ou plus (plus c'est bas, mieux c'est).",
+    "de": "MetaTrader 5, mit seinen Kosten. Test: der interne Test. Glück: der Anteil von 100 zeitversetzten Kopien, die gleich viel oder mehr verdient haben (je niedriger, desto besser).",
+    "zh": "MetaTrader 5，含其成本。测试：内部测试。运气：100 个时间平移副本中收益相同或更高的比例（越低越好）。",
+    "ar": "MetaTrader 5 بتكاليفه. الاختبار: الاختبار الداخلي. الحظ: نسبة النسخ المئة المزاحة زمنيًا التي ربحت القدر نفسه أو أكثر (الأقل أفضل).",
+    "hi": "MetaTrader 5, उसकी लागतों के साथ। परीक्षण: आंतरिक परीक्षण। भाग्य: समय में खिसकाई 100 प्रतियों में से जिन्होंने उतना या अधिक कमाया उनका हिस्सा (जितना कम, उतना बेहतर)।"
+  },
+  "bagEmptyTitle": {
+    "es": "Aún no hay cartera",
+    "en": "No bag yet",
+    "pt": "Ainda não há carteira",
+    "fr": "Pas encore de lot",
+    "de": "Noch kein Paket",
+    "zh": "尚无组合",
+    "ar": "لا توجد حقيبة بعد",
+    "hi": "अभी कोई बैग नहीं"
+  },
+  "bagEmptyText": {
+    "es": "Los bots aparecerán aquí cuando se publique la cartera sellada.",
+    "en": "The bots will show here once the sealed bag is published.",
+    "pt": "Os bots aparecerão aqui quando a carteira selada for publicada.",
+    "fr": "Les robots apparaîtront ici une fois le lot scellé publié.",
+    "de": "Die Bots erscheinen hier, sobald das versiegelte Paket veröffentlicht ist.",
+    "zh": "密封组合发布后，机器人会显示在这里。",
+    "ar": "ستظهر الروبوتات هنا عند نشر الحقيبة المختومة.",
+    "hi": "मुहरबंद बैग प्रकाशित होने पर बॉट यहाँ दिखेंगे।"
+  },
+  "bagBack": {
+    "es": "← Todos los bots",
+    "en": "← All bots",
+    "pt": "← Todos os bots",
+    "fr": "← Tous les robots",
+    "de": "← Alle Bots",
+    "zh": "← 全部机器人",
+    "ar": "→ كل الروبوتات",
+    "hi": "← सभी बॉट"
+  },
+  "bagRulesTitle": {
+    "es": "Las reglas, en palabras",
+    "en": "The rules, in words",
+    "pt": "As regras, em palavras",
+    "fr": "Les règles, en mots",
+    "de": "Die Regeln in Worten",
+    "zh": "规则说明",
+    "ar": "القواعد بالكلمات",
+    "hi": "नियम, शब्दों में"
+  },
+  "bagDownloadsTitle": {
+    "es": "Descargas",
+    "en": "Downloads",
+    "pt": "Transferências",
+    "fr": "Téléchargements",
+    "de": "Downloads",
+    "zh": "下载",
+    "ar": "التنزيلات",
+    "hi": "डाउनलोड"
+  },
+  "bagDownloadZip": {
+    "es": "Todo en un zip",
+    "en": "Everything in one zip",
+    "pt": "Tudo num zip",
+    "fr": "Tout dans un zip",
+    "de": "Alles in einem Zip",
+    "zh": "全部打包为 zip",
+    "ar": "الكل في ملف zip واحد",
+    "hi": "सब कुछ एक zip में"
+  },
+  "bagFileMq5": {
+    "es": "Bot de MetaTrader 5",
+    "en": "MetaTrader 5 bot",
+    "pt": "Bot do MetaTrader 5",
+    "fr": "Robot MetaTrader 5",
+    "de": "MetaTrader-5-Bot",
+    "zh": "MetaTrader 5 机器人",
+    "ar": "روبوت MetaTrader 5",
+    "hi": "MetaTrader 5 बॉट"
+  },
+  "bagFileCs": {
+    "es": "Bot de NinjaTrader 8",
+    "en": "NinjaTrader 8 bot",
+    "pt": "Bot do NinjaTrader 8",
+    "fr": "Robot NinjaTrader 8",
+    "de": "NinjaTrader-8-Bot",
+    "zh": "NinjaTrader 8 机器人",
+    "ar": "روبوت NinjaTrader 8",
+    "hi": "NinjaTrader 8 बॉट"
+  },
+  "bagFilePy": {
+    "es": "Bot en Python",
+    "en": "Python bot",
+    "pt": "Bot em Python",
+    "fr": "Robot en Python",
+    "de": "Python-Bot",
+    "zh": "Python 机器人",
+    "ar": "روبوت بلغة Python",
+    "hi": "Python बॉट"
+  },
+  "bagFileSpec": {
+    "es": "Especificación",
+    "en": "Specification",
+    "pt": "Especificação",
+    "fr": "Spécification",
+    "de": "Spezifikation",
+    "zh": "规格",
+    "ar": "المواصفات",
+    "hi": "विनिर्देश"
+  },
+  "bagFileRules": {
+    "es": "Reglas",
+    "en": "Rules",
+    "pt": "Regras",
+    "fr": "Règles",
+    "de": "Regeln",
+    "zh": "规则",
+    "ar": "القواعد",
+    "hi": "नियम"
+  },
+  "bagFileTrades": {
+    "es": "Operaciones",
+    "en": "Trades",
+    "pt": "Operações",
+    "fr": "Trades",
+    "de": "Trades",
+    "zh": "交易记录",
+    "ar": "الصفقات",
+    "hi": "ट्रेड"
+  },
+  "bagFileEquity": {
+    "es": "Curva de capital",
+    "en": "Equity curve",
+    "pt": "Curva de capital",
+    "fr": "Courbe de capital",
+    "de": "Kapitalkurve",
+    "zh": "资金曲线",
+    "ar": "منحنى رأس المال",
+    "hi": "इक्विटी कर्व"
+  },
+  "bagDownloadsNote": {
+    "es": "El zip lleva el sha256 de cada fichero (SHA256SUMS) y el sello de la cartera.",
+    "en": "The zip carries each file's sha256 (SHA256SUMS) and the bag's seal.",
+    "pt": "O zip leva o sha256 de cada ficheiro (SHA256SUMS) e o selo da carteira.",
+    "fr": "Le zip contient le sha256 de chaque fichier (SHA256SUMS) et le sceau du lot.",
+    "de": "Das Zip enthält die sha256 jeder Datei (SHA256SUMS) und das Siegel des Pakets.",
+    "zh": "zip 内含每个文件的 sha256（SHA256SUMS）和组合的封存值。",
+    "ar": "يتضمن ملف zip قيمة sha256 لكل ملف (SHA256SUMS) وختم الحقيبة.",
+    "hi": "zip में हर फ़ाइल का sha256 (SHA256SUMS) और बैग की मुहर है।"
+  },
+  "bagResultsTitle": {
+    "es": "Resultados por plataforma",
+    "en": "Results by platform",
+    "pt": "Resultados por plataforma",
+    "fr": "Résultats par plateforme",
+    "de": "Ergebnisse je Plattform",
+    "zh": "各平台结果",
+    "ar": "النتائج حسب المنصة",
+    "hi": "प्लेटफ़ॉर्म के अनुसार परिणाम"
+  },
+  "bagResultsLead": {
+    "es": "Validación y test interno, cada uno con los costes de su plataforma; NinjaTrader, con los de cada contrato.",
+    "en": "Validation and internal test, each with its platform's costs; NinjaTrader with each contract's.",
+    "pt": "Validação e teste interno, cada um com os custos da sua plataforma; NinjaTrader com os de cada contrato.",
+    "fr": "Validation et test interne, chacun avec les coûts de sa plateforme ; NinjaTrader avec ceux de chaque contrat.",
+    "de": "Validierung und interner Test, jeweils mit den Kosten der Plattform; NinjaTrader mit denen jedes Kontrakts.",
+    "zh": "验证期与内部测试，均按各平台的成本计算；NinjaTrader 按每张合约的成本。",
+    "ar": "التحقق والاختبار الداخلي، كلٌّ بتكاليف منصته؛ وNinjaTrader بتكاليف كل عقد.",
+    "hi": "सत्यापन और आंतरिक परीक्षण, हर एक अपने प्लेटफ़ॉर्म की लागत के साथ; NinjaTrader हर कॉन्ट्रैक्ट की लागत के साथ।"
+  },
+  "bagColPeriod": {
+    "es": "Periodo",
+    "en": "Period",
+    "pt": "Período",
+    "fr": "Période",
+    "de": "Zeitraum",
+    "zh": "时间段",
+    "ar": "الفترة",
+    "hi": "अवधि"
+  },
+  "bagMNet": {
+    "es": "Neto",
+    "en": "Net",
+    "pt": "Líquido",
+    "fr": "Net",
+    "de": "Netto",
+    "zh": "净利",
+    "ar": "الصافي",
+    "hi": "नेट"
+  },
+  "bagMNetPct": {
+    "es": "Neto %",
+    "en": "Net %",
+    "pt": "Líquido %",
+    "fr": "Net %",
+    "de": "Netto %",
+    "zh": "净利 %",
+    "ar": "الصافي %",
+    "hi": "नेट %"
+  },
+  "bagMTrades": {
+    "es": "Operaciones",
+    "en": "Trades",
+    "pt": "Operações",
+    "fr": "Trades",
+    "de": "Trades",
+    "zh": "交易数",
+    "ar": "الصفقات",
+    "hi": "ट्रेड"
+  },
+  "bagMWin": {
+    "es": "Ganadoras",
+    "en": "Win rate",
+    "pt": "Ganhadoras",
+    "fr": "Gagnants",
+    "de": "Trefferquote",
+    "zh": "胜率",
+    "ar": "نسبة الربح",
+    "hi": "जीत दर"
+  },
+  "bagMPf": {
+    "es": "Factor de beneficio",
+    "en": "Profit factor",
+    "pt": "Fator de lucro",
+    "fr": "Facteur de profit",
+    "de": "Profitfaktor",
+    "zh": "盈利因子",
+    "ar": "معامل الربح",
+    "hi": "प्रॉफ़िट फ़ैक्टर"
+  },
+  "bagMDd": {
+    "es": "Máx. caída",
+    "en": "Max drawdown",
+    "pt": "Queda máx.",
+    "fr": "Drawdown max",
+    "de": "Max. Drawdown",
+    "zh": "最大回撤",
+    "ar": "أقصى تراجع",
+    "hi": "अधिकतम ड्रॉडाउन"
+  },
+  "bagMDdPct": {
+    "es": "Máx. caída %",
+    "en": "Max drawdown %",
+    "pt": "Queda máx. %",
+    "fr": "Drawdown max %",
+    "de": "Max. Drawdown %",
+    "zh": "最大回撤 %",
+    "ar": "أقصى تراجع %",
+    "hi": "अधिकतम ड्रॉडाउन %"
+  },
+  "bagMAvg": {
+    "es": "Media por operación",
+    "en": "Avg trade",
+    "pt": "Média por operação",
+    "fr": "Moyenne par trade",
+    "de": "Ø je Trade",
+    "zh": "平均每笔",
+    "ar": "متوسط الصفقة",
+    "hi": "औसत ट्रेड"
+  },
+  "bagMBars": {
+    "es": "Velas por operación",
+    "en": "Bars per trade",
+    "pt": "Velas por operação",
+    "fr": "Bougies par trade",
+    "de": "Kerzen je Trade",
+    "zh": "每笔 K 线数",
+    "ar": "شموع لكل صفقة",
+    "hi": "प्रति ट्रेड बार"
+  },
+  "bagYearsTitle": {
+    "es": "Neto por año",
+    "en": "Net by year",
+    "pt": "Líquido por ano",
+    "fr": "Net par année",
+    "de": "Netto je Jahr",
+    "zh": "年度净利",
+    "ar": "الصافي حسب السنة",
+    "hi": "वर्ष के अनुसार नेट"
+  },
+  "bagInSample": {
+    "es": "dentro de muestra",
+    "en": "in-sample",
+    "pt": "dentro da amostra",
+    "fr": "dans l'échantillon",
+    "de": "In-Sample",
+    "zh": "样本内",
+    "ar": "داخل العينة",
+    "hi": "इन-सैंपल"
+  },
+  "bagYearsNote": {
+    "es": "MetaTrader 5. Los años de entrenamiento son dentro de muestra: los modelos los vieron, así que no prueban nada.",
+    "en": "MetaTrader 5. The training years are in-sample: the models saw them, so they prove nothing.",
+    "pt": "MetaTrader 5. Os anos de treino são dentro da amostra: os modelos viram-nos, por isso não provam nada.",
+    "fr": "MetaTrader 5. Les années d'entraînement sont dans l'échantillon : les modèles les ont vues, elles ne prouvent donc rien.",
+    "de": "MetaTrader 5. Die Trainingsjahre sind In-Sample: Die Modelle haben sie gesehen, sie beweisen also nichts.",
+    "zh": "MetaTrader 5。训练年份属于样本内：模型见过这些数据，因此不能证明任何东西。",
+    "ar": "MetaTrader 5. سنوات التدريب داخل العينة: رأتها النماذج، فلا تثبت شيئًا.",
+    "hi": "MetaTrader 5। प्रशिक्षण वाले वर्ष इन-सैंपल हैं: मॉडल ने उन्हें देखा है, इसलिए वे कुछ साबित नहीं करते।"
+  },
+  "bagNoYears": {
+    "es": "El generador no dio el neto por año de este bot.",
+    "en": "The generator gave no net by year for this bot.",
+    "pt": "O gerador não deu o líquido por ano deste bot.",
+    "fr": "Le générateur n'a pas donné le net par année de ce robot.",
+    "de": "Der Generator hat für diesen Bot kein Netto je Jahr geliefert.",
+    "zh": "生成器没有给出此机器人的年度净利。",
+    "ar": "لم يقدّم المولّد صافي هذا الروبوت حسب السنة.",
+    "hi": "जनरेटर ने इस बॉट का वर्षवार नेट नहीं दिया।"
+  },
+  "bagRobustTitle": {
+    "es": "Robustez",
+    "en": "Robustness",
+    "pt": "Robustez",
+    "fr": "Robustesse",
+    "de": "Robustheit",
+    "zh": "稳健性",
+    "ar": "المتانة",
+    "hi": "मज़बूती"
+  },
+  "bagRobustLead": {
+    "es": "En los años de validación y test interno juntos ({from} → {to}).",
+    "en": "On the validation and internal test years together ({from} → {to}).",
+    "pt": "Nos anos de validação e teste interno juntos ({from} → {to}).",
+    "fr": "Sur les années de validation et de test interne réunies ({from} → {to}).",
+    "de": "Auf den Validierungs- und Testjahren zusammen ({from} → {to}).",
+    "zh": "验证期与内部测试期合并计算（{from} → {to}）。",
+    "ar": "على سنوات التحقق والاختبار الداخلي معًا ({from} → {to}).",
+    "hi": "सत्यापन और आंतरिक परीक्षण के वर्षों पर एक साथ ({from} → {to})।"
+  },
+  "bagLuckNote": {
+    "es": "Solo en el test interno (la validación lo eligió): la parte de 100 copias con la señal desplazada en el tiempo que ganaron lo mismo o más: cuanto menos, más cuenta el momento de entrar.",
+    "en": "On the internal test year only (validation chose it): the share of 100 copies with the signal shifted in time that made as much or more: the lower, the more its timing matters.",
+    "pt": "Só no teste interno (a validação o escolheu): a parte de 100 cópias com o sinal deslocado no tempo que ganharam o mesmo ou mais: quanto menos, mais conta o momento de entrar.",
+    "fr": "Sur le test interne seulement (la validation l'a choisi) : la part de 100 copies au signal décalé dans le temps qui ont gagné autant ou plus : plus c'est bas, plus le moment d'entrée compte.",
+    "de": "Nur im internen Testjahr (die Validierung hat ihn gewählt): der Anteil von 100 Kopien mit zeitversetztem Signal, die gleich viel oder mehr verdient haben: je niedriger, desto mehr zählt das Timing.",
+    "zh": "仅在内部测试期计算（验证期选中了它）：100 个信号时间平移副本中收益相同或更高的比例：越低，说明入场时机越重要。",
+    "ar": "في سنة الاختبار الداخلي فقط (التحقق هو من اختاره): نسبة النسخ المئة ذات الإشارة المزاحة زمنيًا التي ربحت القدر نفسه أو أكثر: كلما قلّت، زادت أهمية توقيت الدخول.",
+    "hi": "केवल आंतरिक परीक्षण वर्ष में (सत्यापन ने इसे चुना): सिग्नल को समय में खिसकाकर बनी 100 प्रतियों में से जिन्होंने उतना या अधिक कमाया उनका हिस्सा: जितना कम, समय उतना ही मायने रखता है।"
+  },
+  "bagMcP5": {
+    "es": "Monte Carlo: neto en el peor 5 %",
+    "en": "Monte Carlo: net at the worst 5 %",
+    "pt": "Monte Carlo: líquido nos piores 5 %",
+    "fr": "Monte Carlo : net au pire 5 %",
+    "de": "Monte Carlo: Netto bei den schlechtesten 5 %",
+    "zh": "蒙特卡洛：最差 5% 时的净利",
+    "ar": "مونت كارلو: الصافي عند أسوأ 5 %",
+    "hi": "मोंटे कार्लो: सबसे खराब 5 % पर नेट"
+  },
+  "bagMcDd": {
+    "es": "Monte Carlo: caída máxima al 95 %",
+    "en": "Monte Carlo: drawdown at 95 %",
+    "pt": "Monte Carlo: queda máxima a 95 %",
+    "fr": "Monte Carlo : drawdown à 95 %",
+    "de": "Monte Carlo: Drawdown bei 95 %",
+    "zh": "蒙特卡洛：95% 分位回撤",
+    "ar": "مونت كارلو: التراجع عند 95 %",
+    "hi": "मोंटे कार्लो: 95 % पर ड्रॉडाउन"
+  },
+  "bagMcLoss": {
+    "es": "Monte Carlo: probabilidad de perder",
+    "en": "Monte Carlo: chance of a loss",
+    "pt": "Monte Carlo: probabilidade de perder",
+    "fr": "Monte Carlo : probabilité de perte",
+    "de": "Monte Carlo: Verlustwahrscheinlichkeit",
+    "zh": "蒙特卡洛：亏损概率",
+    "ar": "مونت كارلو: احتمال الخسارة",
+    "hi": "मोंटे कार्लो: नुकसान की संभावना"
+  },
+  "bagMcNote": {
+    "es": "Sus operaciones, remuestreadas con reemplazo muchas veces.",
+    "en": "Its trades, resampled with replacement many times.",
+    "pt": "As suas operações, reamostradas com reposição muitas vezes.",
+    "fr": "Ses trades, rééchantillonnés avec remise de nombreuses fois.",
+    "de": "Seine Trades, viele Male mit Zurücklegen neu gezogen.",
+    "zh": "对其交易进行多次有放回的重抽样。",
+    "ar": "صفقاته، مُعاد اعتيانها مع الإرجاع مرات كثيرة.",
+    "hi": "उसके ट्रेड, प्रतिस्थापन के साथ कई बार दोबारा चुने गए।"
+  },
+  "bagCostX2": {
+    "es": "PF con el doble de costes",
+    "en": "PF with double costs",
+    "pt": "PF com o dobro dos custos",
+    "fr": "PF avec coûts doublés",
+    "de": "PF mit doppelten Kosten",
+    "zh": "成本翻倍时的 PF",
+    "ar": "PF بتكاليف مضاعفة",
+    "hi": "दोगुनी लागत पर PF"
+  },
+  "bagCostX3": {
+    "es": "PF con el triple de costes",
+    "en": "PF with triple costs",
+    "pt": "PF com o triplo dos custos",
+    "fr": "PF avec coûts triplés",
+    "de": "PF mit dreifachen Kosten",
+    "zh": "成本三倍时的 PF",
+    "ar": "PF بثلاثة أضعاف التكاليف",
+    "hi": "तिगुनी लागत पर PF"
+  },
+  "bagJitter": {
+    "es": "Parámetros movidos: variantes que ganan",
+    "en": "Parameters moved: variants that make money",
+    "pt": "Parâmetros alterados: variantes que ganham",
+    "fr": "Paramètres déplacés : variantes gagnantes",
+    "de": "Parameter verschoben: Varianten mit Gewinn",
+    "zh": "参数扰动：盈利的变体",
+    "ar": "معاملات محرّكة: المتغيرات الرابحة",
+    "hi": "पैरामीटर बदले: मुनाफ़े वाले वेरिएंट"
+  },
+  "bagJitterNote": {
+    "es": "Umbrales de entrada y salida, stops y objetivos movidos un poco; detrás, su PF mediano.",
+    "en": "Entry and exit thresholds, stops and targets moved a little; after it, their median PF.",
+    "pt": "Limiares de entrada e saída, stops e alvos movidos um pouco; a seguir, o seu PF mediano.",
+    "fr": "Seuils d'entrée et de sortie, stops et objectifs légèrement déplacés ; ensuite, leur PF médian.",
+    "de": "Ein- und Ausstiegsschwellen, Stops und Ziele leicht verschoben; dahinter ihr medianer PF.",
+    "zh": "略微调整入场/出场阈值、止损和目标；后面是它们的 PF 中位数。",
+    "ar": "عتبات الدخول والخروج ووقف الخسارة والأهداف محرّكة قليلًا؛ وبعدها معامل الربح الوسيط لها.",
+    "hi": "प्रवेश और निकास थ्रेशोल्ड, स्टॉप और लक्ष्य थोड़े बदले गए; उसके बाद उनका मीडियन PF।"
+  },
+  "bagSister": {
+    "es": "En los mercados hermanos (PF)",
+    "en": "On the sister markets (PF)",
+    "pt": "Nos mercados irmãos (PF)",
+    "fr": "Sur les marchés frères (PF)",
+    "de": "Auf den Schwestermärkten (PF)",
+    "zh": "在姊妹市场上（PF）",
+    "ar": "في الأسواق الشقيقة (PF)",
+    "hi": "सिस्टर बाज़ारों पर (PF)"
+  },
+  "bagSisterNote": {
+    "es": "La misma estrategia, sin cambiar nada, en los otros índices.",
+    "en": "The same strategy, unchanged, on the other indices.",
+    "pt": "A mesma estratégia, sem mudar nada, nos outros índices.",
+    "fr": "La même stratégie, inchangée, sur les autres indices.",
+    "de": "Dieselbe Strategie, unverändert, auf den anderen Indizes.",
+    "zh": "同一策略、不做任何改动，用于其他指数。",
+    "ar": "الاستراتيجية نفسها، دون تغيير، على المؤشرات الأخرى.",
+    "hi": "वही रणनीति, बिना बदले, दूसरे सूचकांकों पर।"
+  },
+  "bagEquityAlt": {
+    "es": "Curva de capital del bot, con los periodos sombreados",
+    "en": "The bot's equity curve, with the periods shaded",
+    "pt": "Curva de capital do bot, com os períodos sombreados",
+    "fr": "Courbe de capital du robot, périodes ombrées",
+    "de": "Kapitalkurve des Bots, Zeiträume schattiert",
+    "zh": "机器人的资金曲线，各时间段以阴影标出",
+    "ar": "منحنى رأس مال الروبوت مع تظليل الفترات",
+    "hi": "बॉट का इक्विटी कर्व, अवधियाँ छायांकित"
+  },
+  "bagEquityNote": {
+    "es": "MetaTrader 5 con sus costes, desde el entrenamiento hasta el {cutoff}: entrenamiento, validación y test interno, sombreados.",
+    "en": "MetaTrader 5 with its costs, from training to {cutoff}: training, validation and internal test, shaded.",
+    "pt": "MetaTrader 5 com os seus custos, do treino até {cutoff}: treino, validação e teste interno, sombreados.",
+    "fr": "MetaTrader 5 avec ses coûts, de l'entraînement au {cutoff} : entraînement, validation et test interne, ombrés.",
+    "de": "MetaTrader 5 mit seinen Kosten, vom Training bis zum {cutoff}: Training, Validierung und interner Test, schattiert.",
+    "zh": "MetaTrader 5，含其成本，从训练期到 {cutoff}：训练、验证和内部测试以阴影标出。",
+    "ar": "MetaTrader 5 بتكاليفه، من التدريب حتى {cutoff}: التدريب والتحقق والاختبار الداخلي مظللة.",
+    "hi": "MetaTrader 5 उसकी लागतों के साथ, प्रशिक्षण से {cutoff} तक: प्रशिक्षण, सत्यापन और आंतरिक परीक्षण छायांकित।"
+  },
+  "bagSealTitle": {
+    "es": "El sello",
+    "en": "The seal",
+    "pt": "O selo",
+    "fr": "Le sceau",
+    "de": "Das Siegel",
+    "zh": "封存",
+    "ar": "الختم",
+    "hi": "मुहर"
+  },
+  "bagSealLead": {
+    "es": "Un sha256 que cubre cada fichero de la cartera: si cambia un solo byte, cambia el sello. Apúntalo antes de medir nada.",
+    "en": "One sha256 that covers every file of the bag: change a single byte and the seal changes. Write it down before you measure anything.",
+    "pt": "Um sha256 que cobre cada ficheiro da carteira: se mudar um só byte, o selo muda. Anota-o antes de medires seja o que for.",
+    "fr": "Un sha256 qui couvre chaque fichier du lot : qu'un seul octet change et le sceau change. Notez-le avant de mesurer quoi que ce soit.",
+    "de": "Ein sha256, das jede Datei des Pakets abdeckt: Ändert sich ein einziges Byte, ändert sich das Siegel. Notiere es, bevor du irgendetwas misst.",
+    "zh": "一个覆盖组合中每个文件的 sha256：哪怕改动一个字节，封存值也会改变。请在衡量任何结果之前把它记下来。",
+    "ar": "قيمة sha256 واحدة تغطي كل ملفات الحقيبة: إذا تغيّر بايت واحد تغيّر الختم. دوّنه قبل أن تقيس أي شيء.",
+    "hi": "एक sha256 जो बैग की हर फ़ाइल को कवर करता है: एक भी बाइट बदले तो मुहर बदल जाती है। कुछ भी मापने से पहले इसे लिख लें।"
+  },
+  "bagSealHash": {
+    "es": "Sello (sha256)",
+    "en": "Seal (sha256)",
+    "pt": "Selo (sha256)",
+    "fr": "Sceau (sha256)",
+    "de": "Siegel (sha256)",
+    "zh": "封存值（sha256）",
+    "ar": "الختم (sha256)",
+    "hi": "मुहर (sha256)"
+  },
+  "bagSealCreated": {
+    "es": "Sellada (UTC)",
+    "en": "Sealed (UTC)",
+    "pt": "Selada (UTC)",
+    "fr": "Scellé (UTC)",
+    "de": "Versiegelt (UTC)",
+    "zh": "封存时间（UTC）",
+    "ar": "تاريخ الختم (UTC)",
+    "hi": "मुहर लगी (UTC)"
+  },
+  "bagSealCutoff": {
+    "es": "Fecha de corte",
+    "en": "Cutoff",
+    "pt": "Data de corte",
+    "fr": "Date limite",
+    "de": "Stichtag",
+    "zh": "截止日期",
+    "ar": "تاريخ القطع",
+    "hi": "कटऑफ़"
+  },
+  "bagSealFiles": {
+    "es": "Ficheros",
+    "en": "Files",
+    "pt": "Ficheiros",
+    "fr": "Fichiers",
+    "de": "Dateien",
+    "zh": "文件数",
+    "ar": "الملفات",
+    "hi": "फ़ाइलें"
+  },
+  "bagSealGenerator": {
+    "es": "Generador",
+    "en": "Generator",
+    "pt": "Gerador",
+    "fr": "Générateur",
+    "de": "Generator",
+    "zh": "生成器",
+    "ar": "المولّد",
+    "hi": "जनरेटर"
+  },
+  "bagSealPackage": {
+    "es": "Descargar el paquete sellado (zip)",
+    "en": "Download the sealed package (zip)",
+    "pt": "Transferir o pacote selado (zip)",
+    "fr": "Télécharger le paquet scellé (zip)",
+    "de": "Versiegeltes Paket herunterladen (Zip)",
+    "zh": "下载封存的完整包（zip）",
+    "ar": "تنزيل الحزمة المختومة (zip)",
+    "hi": "मुहरबंद पैकेज डाउनलोड करें (zip)"
+  },
+  "bagSealManifest": {
+    "es": "Descargar manifest.json",
+    "en": "Download manifest.json",
+    "pt": "Transferir manifest.json",
+    "fr": "Télécharger manifest.json",
+    "de": "manifest.json herunterladen",
+    "zh": "下载 manifest.json",
+    "ar": "تنزيل manifest.json",
+    "hi": "manifest.json डाउनलोड करें"
+  },
+  "bagSealReport": {
+    "es": "Descargar el informe (REPORT.md)",
+    "en": "Download the report (REPORT.md)",
+    "pt": "Transferir o relatório (REPORT.md)",
+    "fr": "Télécharger le rapport (REPORT.md)",
+    "de": "Bericht herunterladen (REPORT.md)",
+    "zh": "下载报告（REPORT.md）",
+    "ar": "تنزيل التقرير (REPORT.md)",
+    "hi": "रिपोर्ट डाउनलोड करें (REPORT.md)"
+  },
+  "bagVerifyTitle": {
+    "es": "Cómo comprobarlo tú mismo",
+    "en": "How to check it yourself",
+    "pt": "Como verificar por ti mesmo",
+    "fr": "Comment le vérifier vous-même",
+    "de": "So prüfst du es selbst",
+    "zh": "如何自行验证",
+    "ar": "كيف تتحقق منه بنفسك",
+    "hi": "इसे स्वयं कैसे जाँचें"
+  },
+  "bagVerifyStep1": {
+    "es": "Descarga el paquete sellado: {zip} trae manifest.json, todos los ficheros y, junto a su carpeta, el sha256 de cada uno.",
+    "en": "Download the sealed package: {zip} holds manifest.json, every file and, beside its folder, each file's sha256.",
+    "pt": "Transfere o pacote selado: {zip} traz manifest.json, todos os ficheiros e, junto à sua pasta, o sha256 de cada um.",
+    "fr": "Téléchargez le paquet scellé : {zip} contient manifest.json, tous les fichiers et, à côté de son dossier, le sha256 de chacun.",
+    "de": "Lade das versiegelte Paket herunter: {zip} enthält manifest.json, alle Dateien und neben dem Ordner die sha256 jeder Datei.",
+    "zh": "下载封存的完整包：{zip} 包含 manifest.json、所有文件，以及其文件夹旁边每个文件的 sha256。",
+    "ar": "نزّل الحزمة المختومة: يحتوي {zip} على manifest.json وكل الملفات، وبجانب مجلدها قيمة sha256 لكل ملف.",
+    "hi": "मुहरबंद पैकेज डाउनलोड करें: {zip} में manifest.json, हर फ़ाइल और उसके फ़ोल्डर के साथ हर फ़ाइल का sha256 है।"
+  },
+  "bagVerifyStep2": {
+    "es": "Comprueba cada fichero con su sha256 (el de manifest.json):",
+    "en": "Check each file against its sha256 (the one in manifest.json):",
+    "pt": "Verifica cada ficheiro com o seu sha256 (o de manifest.json):",
+    "fr": "Vérifiez chaque fichier avec son sha256 (celui de manifest.json) :",
+    "de": "Prüfe jede Datei mit ihrer sha256 (der aus manifest.json):",
+    "zh": "用 sha256 逐一核对每个文件（与 manifest.json 中的值比较）：",
+    "ar": "تحقّق من كل ملف بقيمة sha256 الخاصة به (الموجودة في manifest.json):",
+    "hi": "हर फ़ाइल को उसके sha256 से जाँचें (manifest.json वाला):"
+  },
+  "bagVerifyStep3": {
+    "es": "Comprueba el sello: es el sha256 de la lista de ficheros de manifest.json en JSON canónico (claves ordenadas, sin espacios):",
+    "en": "Check the seal: it is the sha256 of manifest.json's list of files in canonical JSON (keys sorted, no spaces):",
+    "pt": "Verifica o selo: é o sha256 da lista de ficheiros de manifest.json em JSON canónico (chaves ordenadas, sem espaços):",
+    "fr": "Vérifiez le sceau : c'est le sha256 de la liste des fichiers de manifest.json en JSON canonique (clés triées, sans espaces) :",
+    "de": "Prüfe das Siegel: Es ist die sha256 der Dateiliste von manifest.json als kanonisches JSON (Schlüssel sortiert, ohne Leerzeichen):",
+    "zh": "核对封存值：它是 manifest.json 中文件列表的规范 JSON（键已排序、无空格）的 sha256：",
+    "ar": "تحقّق من الختم: إنه قيمة sha256 لقائمة ملفات manifest.json بصيغة JSON القياسية (مفاتيح مرتبة، بلا مسافات):",
+    "hi": "मुहर जाँचें: यह manifest.json की फ़ाइल-सूची के कैनॉनिकल JSON (कुंजियाँ क्रम में, बिना स्पेस) का sha256 है:"
+  },
+  "bagVerifyExpect": {
+    "es": "Tiene que dar el sello de arriba, que empieza por {seal}.",
+    "en": "It must print the seal above, which starts with {seal}.",
+    "pt": "Tem de dar o selo acima, que começa por {seal}.",
+    "fr": "Il doit afficher le sceau ci-dessus, qui commence par {seal}.",
+    "de": "Es muss das Siegel oben ausgeben, das mit {seal} beginnt.",
+    "zh": "输出必须与上面的封存值一致，它以 {seal} 开头。",
+    "ar": "يجب أن يطبع الختم أعلاه، الذي يبدأ بـ {seal}.",
+    "hi": "इसे ऊपर वाली मुहर ही देनी चाहिए, जो {seal} से शुरू होती है।"
+  },
+  "bagVerifyWhy": {
+    "es": "Si apuntaste el sello antes de mirar tu periodo, ningún fichero pudo cambiarse después sin que el sello deje de coincidir.",
+    "en": "If you wrote the seal down before looking at your period, no file can have changed since without the seal no longer matching.",
+    "pt": "Se anotaste o selo antes de olhar para o teu período, nenhum ficheiro pode ter mudado depois sem que o selo deixe de coincidir.",
+    "fr": "Si vous avez noté le sceau avant de regarder votre période, aucun fichier n'a pu changer depuis sans que le sceau cesse de correspondre.",
+    "de": "Wenn du das Siegel notiert hast, bevor du deinen Zeitraum angesehen hast, kann sich seitdem keine Datei geändert haben, ohne dass das Siegel nicht mehr passt.",
+    "zh": "如果你在查看自己的时间段之前记下了封存值，那么此后任何文件被改动，封存值都将不再一致。",
+    "ar": "إذا دوّنت الختم قبل النظر في فترتك، فلا يمكن أن يتغير أي ملف بعد ذلك دون أن يتوقف الختم عن المطابقة.",
+    "hi": "अगर आपने अपनी अवधि देखने से पहले मुहर लिख ली थी, तो उसके बाद कोई भी फ़ाइल बदली जाती तो मुहर मेल नहीं खाती।"
+  },
+  "bagSealList": {
+    "es": "Los ficheros y su sha256 ({n})",
+    "en": "The files and their sha256 ({n})",
+    "pt": "Os ficheiros e o seu sha256 ({n})",
+    "fr": "Les fichiers et leur sha256 ({n})",
+    "de": "Die Dateien und ihre sha256 ({n})",
+    "zh": "文件及其 sha256（{n}）",
+    "ar": "الملفات وقيم sha256 ({n})",
+    "hi": "फ़ाइलें और उनके sha256 ({n})"
+  },
+  "bagColFile": {
+    "es": "Fichero",
+    "en": "File",
+    "pt": "Ficheiro",
+    "fr": "Fichier",
+    "de": "Datei",
+    "zh": "文件",
+    "ar": "الملف",
+    "hi": "फ़ाइल"
+  },
+  "bagTf15Min": {
+    "es": "15 minutos",
+    "en": "15 minutes",
+    "pt": "15 minutos",
+    "fr": "15 minutes",
+    "de": "15 Minuten",
+    "zh": "15 分钟",
+    "ar": "15 دقيقة",
+    "hi": "15 मिनट"
+  },
+  "bagTf1Hour": {
+    "es": "1 hora",
+    "en": "1 hour",
+    "pt": "1 hora",
+    "fr": "1 heure",
+    "de": "1 Stunde",
+    "zh": "1 小时",
+    "ar": "ساعة واحدة",
+    "hi": "1 घंटा"
   }
 }

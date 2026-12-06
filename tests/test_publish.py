@@ -209,7 +209,7 @@ def test_the_contract_is_what_publish_reads(publish):
     """contract.json es la única fuente: de él salen las carpetas de publish.py, y su script privado se llama
     como lo busca la tienda (Strategy.private_file)."""
     assert publish.PATH_COLUMNS == {col: (CONTRACT["assets"][col], folder) for col, folder in CONTRACT["folders"].items()}
-    assert publish.OPTIONAL == ["version"] and publish.DROPPED == ["pine_path"]
+    assert publish.OPTIONAL == ["version", "collection"] and publish.DROPPED == ["pine_path"]
     assert "pine_path" not in CONTRACT["columns"] and set(CONTRACT["folders"]) == set(CONTRACT["assets"])
     assert set(CONTRACT["folders"]) <= set(CONTRACT["columns"]) and len(set(CONTRACT["columns"])) == 29
     assert "tuisku" in CONTRACT["private"]["name"] and CONTRACT["private"]["folder"] == "pine_TW_b"

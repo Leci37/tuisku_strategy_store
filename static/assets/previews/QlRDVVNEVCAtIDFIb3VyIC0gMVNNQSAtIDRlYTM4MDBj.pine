@@ -1,12 +1,11 @@
-//Welcome to © Tuisku Trading Strategy, created by the team at Tuisku.ai. The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
-//Tuisku's commitment to quality and innovation shines through in every aspect of this strategy.
+//© Edgefolio trading strategy (edgefolio.tuisku.ai). The buy and sell decisions come from a random forest of 3 decision tree(s) trained with scikit-learn, translated line by line into Pine Script.
 
 
 // Technical base pattern: Smart_Money_Concepts
 // ID_model: BTCUSDT_1Hour_1SMA_4ea3800c Date Creation: 2026/10/13 Expiry date: 2027/06/13 (no new trades after it; download the updated version)
 // Trained on 2021-10-13 to 2024-10-11. By default the backtest starts on 2025-10-12, on data the model never saw.
 //@version=5
-strategy("Tuisku_BTCUSDT_1Hour_1SMA_4ea3800c", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
+strategy("Edgefolio_BTCUSDT_1Hour_1SMA_4ea3800c", overlay=true, margin_long=1000, margin_short=1000, pyramiding=1, commission_type=strategy.commission.percent, commission_value=0.1, slippage=1)
 //RANDOM FOREST AI: 3 tree(s), averaged as scikit-learn does
 decision_tree_0_BTCUSDT_1Hour_4ea3800c(Bullish_BOSInt, Bearish_BOSInt, Bullish_CHoCHInt, Bearish_CHoCHInt, FVG_UpInt, FVG_DownInt, Premium_Zone, Discount_Zone, Equilibrium_Zone, atr__close, Swing_High__close, Swing_Low__close, Internal_Swing_High__close, Internal_Swing_Low__close, Order_Block_High__close, Order_Block_Low__close)=>
 	float ret = na  // # DecisionTreeRegressor(max_depth=6, max_features=0.82, max_leaf_nodes=30,min_samples_leaf=7, min_samples_split=10,random_state=843828734)
@@ -57,6 +56,7 @@ decision_tree_0_BTCUSDT_1Hour_4ea3800c(Bullish_BOSInt, Bearish_BOSInt, Bullish_C
 						if( Internal_Swing_High__close > 0.5009495615959167 )
 							ret := 1 // buy
 					if( atr__close > 0.02510763332247734 )
+						ret := 1 // buy
 
 	...
 The rest of this Pine script is part of the paid version. Visit the website for more info.

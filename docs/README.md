@@ -60,6 +60,7 @@ Inside the page, the manual is the five-step install tutorial of the Thanks scre
 | [tecnico/LOGS.md](tecnico/LOGS.md) | What the shop writes to the log, layer by layer: each `except` and `catch` with its decision, and what waits for core 0.36 |
 | [IMPLEMENTATION-v7.md](IMPLEMENTATION-v7.md) | The v7 design's technical guide. Its "Status" block is the design hand-off's and has fallen behind: it is not corrected here, because `tools/design_update.py` merges the file with each export. How the shop stands today is told by the Interface files |
 | [catalogue-updates.md](catalogue-updates.md) | How the catalogue is kept up to date, and what it costs. `tools/design_update.py` merges it too |
+| [BAG_MODE.md](BAG_MODE.md) | Bag mode: one buyer's sealed bag of bots on a private instance of its own (`EDGEFOLIO_BAG_DIR`, `tool.bag.json`): the package and its seal, `edgefolio bag-import`, who gets in, the pages, and what the second instance's install file needs |
 
 ## Process: where it comes from
 

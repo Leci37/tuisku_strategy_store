@@ -59,10 +59,11 @@ def test_claim_emails_a_link_to_the_script_and_its_zip(client, free_file):
     link = emailed_link()
     f = client.get(link)
     assert f.status_code == 200 and f.get_data(as_text=True) == ONE_TREE and f.headers["cache-control"] == "private, no-store"
-    assert 'filename="Tuisku_NVDA_1Day_1ULT_cccc3333.pine"' in f.headers["content-disposition"]
+    # The shop's name, never the family's (the owner, 2026-12-06), even for a script written before with Tuisku_
+    assert 'filename="Edgefolio_NVDA_1Day_1ULT_cccc3333.pine"' in f.headers["content-disposition"]
     z = zipfile.ZipFile(io.BytesIO(client.get(link + "?format=zip").data))
-    assert "Tuisku_NVDA_1Day_1ULT_cccc3333.md" in z.namelist()
-    assert "→ Buy (score 1.00)" in z.read("Tuisku_NVDA_1Day_1ULT_cccc3333.md").decode()
+    assert "Edgefolio_NVDA_1Day_1ULT_cccc3333.md" in z.namelist()
+    assert "→ Buy (score 1.00)" in z.read("Edgefolio_NVDA_1Day_1ULT_cccc3333.md").decode()
 
 
 def test_news_is_recorded_only_when_ticked(app, client, free_file):

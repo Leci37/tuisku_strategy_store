@@ -1,0 +1,158 @@
+{% extends "edgefolio/bag/layout.html" %}
+{% import "edgefolio/bag/macros.html" as m with context %}
+{# The bag (/, with a session; edgefolio/bag_routes.py home): what it is, its periods with the buyer's after the
+   cutoff (never used), the honest numbers of every candidate before any filter, and the bots by instrument and
+   timeframe, filtered by platform and direction through the address (?platform=, ?direction=: links, no
+   script). #}
+{% set nav = 'bots' %}
+{% block title %}{{ bag.doc.title if bag else zt_t('bagToolName') }} · Edgefolio{% endblock %}
+
+{% block content %}
+{% if not bag %}
+{{ m.empty() }}
+{% else %}
+{% set gate = bag.doc.gate or {} %}
+{% set tried = bag.doc.tried or {} %}
+<header class="ef-bag-head">
+  <p class="ef-bag-kicker" data-i18n="bagKicker">{{ zt_t('bagKicker') }}</p>
+  <h1 class="zt-title" dir="auto">{{ bag.doc.title }}</h1>
+  {% set v = {"n": bag.bots|length, "date": bag.manifest.created[:10], "cutoff": bag.cutoff[:10]} %}
+  <p class="account-sub" data-i18n="bagSubtitle" data-i18n-vars='{{ v|tojson }}'>{{ zt_t('bagSubtitle', **v) }}</p>
+  {% if bag.doc.asked %}<blockquote class="ef-bag-asked" dir="auto"><span class="ef-bag-asked-label" data-i18n="bagAsked">{{ zt_t('bagAsked') }}</span> {{ bag.doc.asked }}</blockquote>{% endif %}
+  <p class="ef-bag-sealline"><span data-i18n="bagSealShort">{{ zt_t('bagSealShort') }}</span>
+    <a class="ef-bag-hash" href="{{ url_for('edgefolio_bag.seal_page') }}" translate="no">{{ bag.seal[:16] }}…</a></p>
+</header>
+
+<section class="account-card" aria-labelledby="ef-bag-periods">
+  <h2 class="account-card-title" id="ef-bag-periods" data-i18n="bagPeriodsTitle">{{ zt_t('bagPeriodsTitle') }}</h2>
+  <ol class="ef-tl">
+    {% for name, start, end, share in spans %}
+    <li class="ef-tl-seg ef-tl-{{ name }}" style="flex-basis: {{ share }}%">
+      <b data-i18n="bagPeriod_{{ name }}">{{ zt_t('bagPeriod_' ~ name) }}</b>
+      <span class="ef-tl-what" data-i18n="bagPeriodWhat_{{ name }}">{{ zt_t('bagPeriodWhat_' ~ name) }}</span>
+      <span class="ef-tl-dates" translate="no">{{ start[:10] }} → {% if end %}{{ end[:10] }}{% else %}…{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% set c = {"cutoff": bag.cutoff[:10]} %}
+  <p class="ef-tl-note" data-i18n="bagCutoffNote" data-i18n-vars='{{ c|tojson }}'>{{ zt_t('bagCutoffNote', **c) }}</p>
+</section>
+
+<section class="account-card" aria-labelledby="ef-bag-gate">
+  <h2 class="account-card-title" id="ef-bag-gate" data-i18n="bagGateTitle">{{ zt_t('bagGateTitle') }}</h2>
+  <p class="ef-bag-lead" data-i18n="bagGateLead">{{ zt_t('bagGateLead') }}</p>
+  <dl class="ef-stats">
+    {% if tried.models is defined %}
+    <div><dt data-i18n="bagGateModels">{{ zt_t('bagGateModels') }}</dt><dd>{{ num(tried.models, 0) }}</dd></div>
+    {% endif %}
+    <div><dt data-i18n="bagGateCandidates">{{ zt_t('bagGateCandidates') }}</dt><dd>{{ num(gate.candidates, 0) }}</dd></div>
+    <div><dt data-i18n="bagGateProfitable">{{ zt_t('bagGateProfitable') }}</dt><dd>{{ pct(gate.test_profitable_share) }}</dd>
+      {% if gate.traded_in_test is defined %}{% set t = {"n": gate.traded_in_test} %}<p class="ef-stat-note" data-i18n="bagGateTraded" data-i18n-vars='{{ t|tojson }}'>{{ zt_t('bagGateTraded', **t) }}</p>{% endif %}</div>
+    <div><dt data-i18n="bagGateMedianPf">{{ zt_t('bagGateMedianPf') }}</dt><dd>{{ num(gate.test_median_pf) }}</dd></div>
+    <div><dt data-i18n="bagGateSumNet">{{ zt_t('bagGateSumNet') }}</dt><dd class="{{ 'ef-neg' if (gate.test_sum_net or 0) < 0 else 'ef-pos' }}">{{ num(gate.test_sum_net, 0, sign=True, suffix=' USD') }}</dd></div>
+    <div><dt data-i18n="bagGateLuck">{{ zt_t('bagGateLuck') }}</dt>
+      {#- the luck threshold, from the gate: chance alone passes tested × max_luck (luck_expected_by_chance) #}
+      {% set beat = (100 - 100 * gate.luck_expected_by_chance / gate.luck_tested)|round|int if gate.luck_tested and gate.luck_expected_by_chance is not none else 90 %}
+      {% set l = {"n": num(gate.luck_pass, 0), "of": num(gate.luck_tested, 0), "p": beat, "chance": num(gate.luck_expected_by_chance, 1)} %}
+      <dd>{{ num(gate.luck_pass, 0) }}{% if gate.luck_tested is defined %} <small>/ {{ num(gate.luck_tested, 0) }}</small>{% endif %}</dd>
+      <p class="ef-stat-note" data-i18n="bagGateLuckNote" data-i18n-vars='{{ l|tojson }}'>{{ zt_t('bagGateLuckNote', **l) }}</p></div>
+    <div><dt data-i18n="bagGateInBag">{{ zt_t('bagGateInBag') }}</dt><dd>{{ num(gate.in_bag if gate.in_bag is defined else bag.bots|length, 0) }}</dd></div>
+  </dl>
+</section>
+
+<details class="account-card ef-bag-more">
+  <summary class="account-card-title" data-i18n="bagCostsTitle">{{ zt_t('bagCostsTitle') }}</summary>
+  {% set costs = bag.doc.costs or {} %}
+  <div class="ef-bag-two">
+    {% if costs.cfd %}
+    <div class="zt-table-wrap">
+      <table class="account-table">
+        <caption class="ef-caption" data-i18n="bagCostsCfd">{{ zt_t('bagCostsCfd') }}</caption>
+        <thead><tr><th data-i18n="bagColInstrument">{{ zt_t('bagColInstrument') }}</th><th data-i18n="bagColSpread">{{ zt_t('bagColSpread') }}</th></tr></thead>
+        <tbody>{% for symbol, c in costs.cfd.items() %}<tr><td translate="no">{{ symbol }}</td><td class="account-num">{{ num(c.spread, 5) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% if costs.futures %}
+    <div class="zt-table-wrap">
+      <table class="account-table">
+        <caption class="ef-caption" data-i18n="bagCostsFutures">{{ zt_t('bagCostsFutures') }}</caption>
+        <thead><tr><th data-i18n="bagColContract">{{ zt_t('bagColContract') }}</th><th data-i18n="bagColCommission">{{ zt_t('bagColCommission') }}</th><th data-i18n="bagColSlippage">{{ zt_t('bagColSlippage') }}</th><th data-i18n="bagColPointValue">{{ zt_t('bagColPointValue') }}</th></tr></thead>
+        <tbody>{% for contract, c in costs.futures.items() %}<tr><td translate="no">{{ contract }}</td><td class="account-num">{{ num(c.commission_side, 2, suffix=' USD') }}</td><td class="account-num">{{ num(c.slippage_ticks, 0) }}</td><td class="account-num">{{ num(c.point_value, 2, suffix=' USD') }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+  {% if bag.doc.assumptions %}
+  <h3 class="ef-bag-h3" data-i18n="bagAssumptions">{{ zt_t('bagAssumptions') }}</h3>
+  <ul class="ef-bag-list" lang="en" dir="ltr">{% for a in bag.doc.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>
+  {% endif %}
+</details>
+
+<section aria-labelledby="ef-bag-bots">
+  <div class="ef-bag-barhead">
+    <h2 class="ef-bag-h2" id="ef-bag-bots" data-i18n="bagBotsTitle">{{ zt_t('bagBotsTitle') }}</h2>
+    {% set s = {"n": shown, "of": bag.bots|length} %}
+    <p class="account-sub" data-i18n="bagShown" data-i18n-vars='{{ s|tojson }}'>{{ zt_t('bagShown', **s) }}</p>
+  </div>
+  <nav class="ef-filters" aria-label="{{ zt_t('bagFilters') }}" data-i18n="bagFilters" data-i18n-attr="aria-label">
+    <div class="ef-filter">
+      <span class="ef-filter-label" data-i18n="bagPlatform">{{ zt_t('bagPlatform') }}</span>
+      {% for value, label in (('', None), ('mt5', 'MetaTrader 5'), ('nt8', 'NinjaTrader 8')) %}
+      <a class="chip chip-plain{% if platform == value %} is-on{% endif %}"{% if platform == value %} aria-current="true"{% endif %}
+         href="{{ url_for('edgefolio_bag.home', platform=value or None, direction=direction or None) }}"
+         {%- if not label %} data-i18n="bagAll"{% endif %}>{{ label or zt_t('bagAll') }}</a>
+      {% endfor %}
+    </div>
+    <div class="ef-filter">
+      <span class="ef-filter-label" data-i18n="bagDirection">{{ zt_t('bagDirection') }}</span>
+      {% for value, key in (('', 'bagAll'), ('long', 'bagLong'), ('short', 'bagShort')) %}
+      <a class="chip chip-plain{% if direction == value %} is-on{% endif %}"{% if direction == value %} aria-current="true"{% endif %}
+         href="{{ url_for('edgefolio_bag.home', platform=platform or None, direction=value or None) }}" data-i18n="{{ key }}">{{ zt_t(key) }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  {% if not groups %}
+  <p class="account-notice is-info" data-i18n="bagNoneShown">{{ zt_t('bagNoneShown') }}</p>
+  {% endif %}
+  {% for g in groups %}
+  <article class="account-card ef-group">
+    <h3 class="ef-group-title"><span dir="auto">{{ g.name }}</span> <span class="ef-group-sym" translate="no">{{ g.symbol }}</span> · {{ m.tf(g.timeframe) }}</h3>
+    <div class="zt-table-wrap">
+      <table class="account-table ef-bots">
+        <thead><tr>
+          <th data-i18n="bagColBot">{{ zt_t('bagColBot') }}</th>
+          <th data-i18n="bagDirection">{{ zt_t('bagDirection') }}</th>
+          <th data-i18n="bagPlatform">{{ zt_t('bagPlatform') }}</th>
+          <th class="ef-num" data-i18n="bagColPfValidation">{{ zt_t('bagColPfValidation') }}</th>
+          <th class="ef-num" data-i18n="bagColPfTest">{{ zt_t('bagColPfTest') }}</th>
+          <th class="ef-num" data-i18n="bagColTradesTest">{{ zt_t('bagColTradesTest') }}</th>
+          <th class="ef-num" data-i18n="bagColNetTest">{{ zt_t('bagColNetTest') }}</th>
+          <th class="ef-num" data-i18n="bagColDdTest">{{ zt_t('bagColDdTest') }}</th>
+          <th class="ef-num" data-i18n="bagColLuck">{{ zt_t('bagColLuck') }}</th>
+        </tr></thead>
+        <tbody>
+        {% for b in g.bots %}
+          {% set net = b.key('Net Profit') %}
+          <tr>
+            <td><a class="ef-bot-link" href="{{ url_for('edgefolio_bag.bot_page', bot_id=b.id) }}" translate="no">{{ b.id }}</a></td>
+            <td>{{ m.direction(b.direction) }}</td>
+            <td>{{ m.platforms(b, bag) }}</td>
+            <td class="account-num ef-num">{{ num(b.key('Profit Factor', 'validation')) }}</td>
+            <td class="account-num ef-num">{{ num(b.key('Profit Factor')) }}</td>
+            <td class="account-num ef-num">{{ num(b.key('Total Closed Trades'), 0) }}</td>
+            <td class="account-num ef-num {{ 'ef-neg' if (net or 0) < 0 else 'ef-pos' }}">{{ num(net, 0, sign=True, suffix=' USD') }}</td>
+            <td class="account-num ef-num">{{ num(b.key('Max Drawdown_per'), 1, suffix=' %') }}</td>
+            <td class="account-num ef-num">{{ pct(b.robustness.luck) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+  {% endfor %}
+  <p class="ef-bag-foot" data-i18n="bagTableNote">{{ zt_t('bagTableNote') }}</p>
+</section>
+{% endif %}
+{% endblock %}

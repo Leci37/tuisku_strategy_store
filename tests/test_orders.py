@@ -38,7 +38,7 @@ def test_full_purchase(client, ids):
     f = client.get(body["downloads"][0]["url"])
     assert f.status_code == 200 and f.get_data(as_text=True).startswith("//@version=5")
     # con el nombre del script en TradingView, el del tutorial y el del zip (antes era <id>_TW.pine)
-    assert 'filename="Tuisku_AAPL_1Day_1ADX_aaaa1111.pine"' in f.headers["content-disposition"]
+    assert 'filename="Edgefolio_AAPL_1Day_1ADX_aaaa1111.pine"' in f.headers["content-disposition"]
     assert f.headers["cache-control"] == "private, no-store"
 
 
@@ -132,7 +132,7 @@ def test_receipt(app, client, ids, settings):
     body = buy(client, ids[:2]).json
     assert body["valid_days"] == settings.download_days and body["max_downloads"] == settings.max_downloads
     d = body["downloads"][0]
-    assert d["id"] == "AAPL_1Day_1ADX_aaaa1111" and d["file"] == "Tuisku_AAPL_1Day_1ADX_aaaa1111"
+    assert d["id"] == "AAPL_1Day_1ADX_aaaa1111" and d["file"] == "Edgefolio_AAPL_1Day_1ADX_aaaa1111"
     assert d["zip"] == d["url"] + "?format=zip" and d["price"] == 79 and d["name"] == "Apple"
     tokens = [x["url"].rsplit("/", 1)[1] for x in body["downloads"]]
     assert body["download_all"] == "/api/download/all?" + "&".join(f"t={t}" for t in tokens)

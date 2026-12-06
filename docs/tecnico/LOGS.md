@@ -594,3 +594,59 @@ git history of `edgefolio/` and `static/js/` before 2026-12-04.
 
 Counted again on 2026-12-04, after the change: client 37, server 71, endpoint 30 (as on 24-11-2026). `except` in
 Python: 39 (38 in `edgefolio/`, 1 in `app.py`; since F1, `read_release` has two); `catch` in the JavaScript: 37.
+
+## Bag mode (2026-12-05)
+
+Bag mode ([../BAG_MODE.md](../BAG_MODE.md)) came with its lines, in the same format and under the same rules: the
+buyer's account by its id, a bot by its id (`bot=`, as in its URL), the bag by its release folder and the first 12
+characters of its seal; **never** the bag's title or name, what was asked, the package's path (any of them could carry
+the buyer's name), a typed address (an unknown bot id is not repeated) or a file's content.
+
+| File, function | Line | Level |
+|---|---|---|
+| `bag_import.py` `publish` | `Bag import starts \| prune=yes\|no` | info |
+| `bag_import.py` `publish` | `Bag package checked \| bots= files= seal=`: the whole package passed, before anything is written | info |
+| `bag_import.py` `publish` | `Bag published \| release= bots= files= seal= replaced=<previous seal>\|none pruned=` | info |
+| `bag_import.py` `publish`: `except Exception` | `Bag import failed: the bag shown is unchanged \| seal=`, with its traceback (the unexpected: a full disk); a `Refused` stays quiet here and the command logs it | error |
+| `bag_import.py` `prune_releases` | `Old bag releases deleted \| releases=` | info |
+| `bag_import.py` `read_pointer` | `Bag pointer unreadable: no bag shown \| file=current.json \| <error>`; `Bag pointer names no release folder: no bag shown \| file=current.json`. A missing one is quiet: no bag yet | error |
+| `bag_cli.py`: `except Refused` | `Bag import refused \| problems=`: one line, how many (the command prints which) | warning |
+| `bag.py` `load` | `Bag loaded \| release= bots= seal=`: once per release and process | info |
+| `bag.py` `_read_release` | `Bag release unreadable`, `Bag manifest changed since its import`, `Bag file changed since its import: no bag shown \| release= file=bag.json` | error |
+| `bag.py` `Bag.read` | `Bag file changed since its import: not handed over \| release= file=`: a sealed file changed on the server (then `Tampered`: the core's 500, its log and its alert) | error |
+| `bag_routes.py` `_start` | `Bag mode \| published=yes\|no bots=`: at start-up | info |
+| `bag_routes.py` `home` | `Bag home \| user_id= platform= direction= shown= of=` (each visit: debug); `Bag home: a filter that is not ours, ignored` (without the value); `Bag home without a published bag \| user_id=` | debug, info |
+| `bag_routes.py` `bot_page` | `Bot page \| user_id= bot=` | info |
+| `bag_routes.py` `_bot` | `Bot not in the bag: 404 \| user_id= published=yes\|no` (without what was typed) | info |
+| `bag_routes.py` `bot_file`, `bot_zip` | `Bot file downloaded \| user_id= bot= kind=`, `Bot zip downloaded \| user_id= bot= files=`; `Bot file not in the bag: 404 \| user_id= bot=` | info |
+| `bag_routes.py` `seal_page` | `Seal page \| user_id= published=` | debug |
+| `bag_routes.py` `manifest_file`, `report_file`, `package_zip` | `Bag manifest downloaded`, `Bag report downloaded`, `Bag package downloaded \| user_id= seal= files= bytes=`; `The bag has no REPORT.md: 404`; `Sealed file asked for without a published bag: 404 \| user_id= kind=` | info |
+
+The equity image (`/bots/<id>/equity.png`) writes nothing: the bot page asks for it, and its line already says the
+bot was seen. Every quiet `except` of `bag_import.py` (a value that is not a date, a file that cannot be read, a CSV or
+JSON that does not parse) adds one of the problems the refusal lists, and says so in a comment. The bag pages have no
+JavaScript of their own: the client layer does not change.
+
+| Layer | Before (2026-12-04) | After | Target |
+|---|---|---|---|
+| Client | 37 | 37 | ≥ 30 |
+| Server | 71 | 84 (+5 `bag.py`, +7 `bag_import.py`, +1 `bag_cli.py`) | ≥ 65 |
+| Endpoint | 30 | 45 (+15 `bag_routes.py`, the bag's endpoint) | ≥ 30 |
+
+`except` in Python: 11 more, all in `bag.py`, `bag_import.py` and `bag_cli.py`. The tests, in `tests/test_logs.py`
+(«bag mode»): an import says what it checked and published by its seal, without the bag's title or the package's path;
+a refused import is one warning with how many problems; the pages log by ids, never the email or a typed id, in the
+format; a sealed file changed on the server is an error line.
+
+## A buyer's collection, 2026-12-06
+
+The switch «Guille's strategies (temporary)» (the catalogue's optional `collection` column) brings two lines: in the
+client, INFO `Collection filter changed | on=` (`static/js/app.js`, when the switch or its chip changes it, also when an
+account starts with it on); in the endpoint, DEBUG `Account with a collection of its own: the shop starts with it |
+user_id= collection=` (`routes.py`, `/api/me`), by the account's id, never its email. A collection that does not exist
+is the usual refusal (`errRequest`, field `col`), with its line. Its test is in `tests/test_collections.py`.
+
+| Layer | Before | After | Target |
+|---|---|---|---|
+| Client | 37 | 38 | ≥ 30 |
+| Endpoint | 30 (shop) | 31 (shop) | ≥ 30 |

@@ -22,7 +22,8 @@ With it set, `app.py`:
 
 - starts the core with **`tool.bag.json`** instead of `tool.json`: the same slug (`edgefolio`: the same package,
   table prefix and data folder), but a **business** ficha (`"audience": "business"`, `"door": "members"`, the
-  Edgefolio brand from `static/favicon.svg` and the shop's two colours, no ads, no `"schedule"`);
+  Edgefolio brand from the kit in `static/brand/` (the logo, the tab icon and `/favicon.ico`, the phone icon and the
+  share image; [MARCA.md](MARCA.md)) and the shop's two colours, no ads, no `"schedule"`);
 - registers the bag's blueprint (`edgefolio/bag_routes.py`) and **not** the shop's: no catalogue, prices, PayPal,
   free strategies, My strategies or newsletter, and none of the shop's tasks (`fx_update`, `send_alerts`, `purge`);
 - keeps «Your data» registered as in the shop: the shop's tables exist in the instance's database, empty.

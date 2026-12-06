@@ -34,6 +34,8 @@ Stays where it is, because the code reads it or it belongs to `docs/`:
 
 - **The shop**, `templates/edgefolio/shop.html` (on the core's `zt/base.html`), with its views
   (`static/js/views/`) and its texts (`i18n/ui.json`).
+- **Its logo and its kit** (for the web, the videos and social media): `brand/`, with its guidelines in
+  [`docs/MARCA.md`](../docs/MARCA.md); the share image is `static/brand/og.png`.
 - **Its screenshots**, `docs/img/edgefolio_*.png` (the README's and, in Spanish, `edgefolio_es_*.png`), made by
   `tools/screenshots.py` with the shop running. `web/img/`, still empty: the same script could leave the sales
   ones there (IDEAS.md).

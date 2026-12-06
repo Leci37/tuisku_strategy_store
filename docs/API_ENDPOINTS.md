@@ -4,7 +4,7 @@
 - **Numbering:**
   - screens 1–9 are those of `PANTALLAS.md` and `FLUJO_USUARIO.md`;
   - calls #1–#22 are those of `API_ENDPOINTS_referencia.md`, which has the full detail: every server rule, the request and response examples, limits, configuration and tables. This document is the short map per screen.
-- **Repository:** `Leci37/tuisku_strategy_store`, branch `_ztool_dev`, core zlecitool-core 0.35.0.
+- **Repository:** `Leci37/tuisku_strategy_store`, branch `_ztool_dev`, core zlecitool-core 0.36.0 (since 2026-12-06).
   - Routes: `edgefolio/routes.py`.
   - The page's calls: `static/js/app.js`, through `static/js/lib/api.js`.
 

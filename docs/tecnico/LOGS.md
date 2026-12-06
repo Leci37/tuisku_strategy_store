@@ -325,8 +325,10 @@ translated).
 
 ## What depends on 0.36
 
-Core 0.36.0 came out on 2026-12-04, but the shop stays on 0.35.0 until it needs it (the owner, 2026-12-04;
-[../ESTADO.md](../ESTADO.md), «With 0.36»). When the `requirements.txt` pin moves to 0.36 (CONTRATO §27, «Los logs»):
+Core 0.36.0 came out on 2026-12-04, but the shop stayed on 0.35.0 until it needed it (the owner, 2026-12-04). It
+needed it for its own logo, and the `requirements.txt` pin moved to 0.36.0 on 2026-12-06
+([../ESTADO.md](../ESTADO.md), «With 0.36»): 4 and 5 are done, and 1 in the code (`lib/log.js` now writes through
+`zt.log`); 1's tests of `POST /zt/log`, 2 and 3 are still to do (CONTRATO §27, «Los logs»):
 
 1. **The front end**: no code change: `lib/log.js` already uses `zt.log` when the page has it (above, «The front end
    and screen changes»); `warn`, `error` and the view changes then reach the server. Its tests, in the pytest
@@ -346,7 +348,7 @@ Core 0.36.0 came out on 2026-12-04, but the shop stays on 0.35.0 until it needs 
 5. **gunicorn's `accesslog`**: with the core's line it is redundant and carries the IP and the query. In the same
    change that moves the pin, `accesslog = "-"` becomes `accesslog = None` in `gunicorn.conf.py`, like the template
    (decided on 15-11-2026; the core's 0.36 CHANGELOG says so in «Para las herramientas»). Until then it is not
-   touched.
+   touched. **Done on 2026-12-06.**
 
 ## What was added (F3, 15-11-2026)
 

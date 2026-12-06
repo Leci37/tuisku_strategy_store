@@ -55,4 +55,7 @@ max_requests = int(os.environ.get("GUNICORN_MAX_REQUESTS", "10000"))
 max_requests_jitter = max_requests // 10
 # En un despliegue (SIGTERM), lo que se espera a las peticiones en curso.
 graceful_timeout = int(os.environ.get("GUNICORN_GRACEFUL_TIMEOUT", "30"))
-accesslog = "-"
+# No access log of gunicorn's: it carries the IP, the query, the referer and the agent. The per-request line is the
+# core's (0.36, `zlecitool.requests`: the route's rule, the account by its id, the result and the time). Decided on
+# 2026-11-15 for the move to 0.36 (docs/DECISIONES.md).
+accesslog = None

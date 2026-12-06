@@ -4,8 +4,10 @@ This is a **zlecitool** tool: a small Flask app that holds only its own work. Wh
 `zlecitool-core`, installed as a dependency (its version is pinned in `requirements.txt`).
 
 It is **public**: anyone browses the shop without an account and buys without one; accounts are the core's (the same
-in every tool). It shows the word Edgefolio in the top bar and the footer (`"wordmark"` in `tool.json`), has no ads,
-and **sells with PayPal, not credits** (no `"prices"`).
+in every tool). It has its own logo (the «e» with two candles in the blob, 2026-12-06; `docs/MARCA.md`, `brand/`):
+the mark and the word Edgefolio in the top bar, the footer and «Entrar», and its favicon and share image
+(`"wordmark"`, `"mark"`, `"favicon"`, `"favicon_ico"` and `"og_image"` in `tool.json`). It has no ads, and **sells
+with PayPal, not credits** (no `"prices"`).
 
 Before writing code, read what the core offers: its **CONTRATO.md** (in development, `../zlecitool-core/CONTRATO.md`;
 if missing, on GitHub: `Leci37/zlecitool-core`, at the tag in `requirements.txt`). And this repo's README: the
@@ -121,11 +123,11 @@ before each thing. This repo's documents are in `docs/` (index: `docs/README.md`
     `docs/tecnico/LOGS.md` stays up to date, layer by layer and with its count. **No layer below 30**: client,
     server and endpoint (on 24-11-2026, 37, 71 and 30). In the endpoint (`edgefolio/routes.py`) goes what only the
     route knows: what it refuses before calling the service, which response it picks and why, how many results;
-    never a copy of the core's per-request line, nor what was searched. In the browser, until 0.36, the shop's helper
-    `static/js/lib/log.js` (`log.debug`, `info`, `warn`, `error` and `log.view(type, name)`, the latter only on a
-    change of screen, tab or dialog). Format «What happened | key=value key=value», in English (since 2026-12-04),
-    keys in lowercase English snake_case; nothing personal (no email, name, typed text, IP, tokens, codes or PINs:
-    accounts by their id, strategies by theirs); no filler: each line a real event, repeats at DEBUG. What matters
+    never a copy of the core's per-request line, nor what was searched. In the browser, the shop's helper
+    `static/js/lib/log.js`, which writes through the core's `zt.log` (0.36) (`log.debug`, `info`, `warn`, `error` and
+    `log.view(type, name)`, the latter only on a change of screen, tab or dialog). Format «What happened |
+    key=value key=value», in English (since 2026-12-04), keys in lowercase English snake_case; nothing personal (no
+    email, name, typed text, IP, tokens, codes or PINs: accounts by their id, strategies by theirs); no filler: each line a real event, repeats at DEBUG. What matters
     gets its `caplog` test in `tests/test_logs.py`. The full guideline: the core's `docs/estandar/LOGS.md` and its
     CONTRATO §27.
 

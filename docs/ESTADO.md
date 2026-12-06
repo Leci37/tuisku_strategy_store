@@ -6,6 +6,26 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### Its own logo, on core 0.36.0 (2026-12-06, branch `claude/marca-propia`, not deployed)
+
+The owner's pick in the family's logo round: the lowercase «e» with two candles and the tuisku wind, inside the
+tuisku blob ([MARCA.md](MARCA.md)).
+
+- The kit from one drawing, `brand/` with `brand/generar.py`; what the web serves, in `static/brand/`, and
+  `static/favicon.svg` (the server's panel) is now the small drawing, no longer the white «E».
+- `tool.json`: `"mark"`, `"favicon"`, `"favicon_ico"` and `"og_image"` beside the `"wordmark"`. The bar and the
+  footer carry the mark and «Edgefolio», with no tuisku in view; «Entrar» too; the tab and `/favicon.ico` are the
+  shop's, and the share image is `static/brand/og.png`. Bag mode's `"brand"` (`tool.bag.json`) names the same files,
+  plus the phone icon.
+- `requirements.txt` on `v0.36.0`, which `"mark"` needs, with [DATOS.md](DATOS.md) (the core's generated tables,
+  which its `check_tool()` requires) and `accesslog = None` in `gunicorn.conf.py` (below, «With 0.36»).
+- `tests/test_brand.py`: both tool cards, the kit at its sizes from the owner's drawing, and what the pages show and
+  serve.
+- Waiting for core 0.37 (not tagged yet): the phone icon and the installed app's icons (`"touch_icon"`,
+  `"icon_192"`, `"icon_512"`, `"icon_maskable"`, with their files ready in `static/brand/`) and the mark on the HTML
+  mails. When it is tagged: pin it and add the four keys to `tool.json`. Not retaken: the screenshots in `docs/img/`
+  still show the bar without the mark (`tools/screenshots.py` makes them again).
+
 ### Bag mode (2026-12-05, branch `claude/quant-bag`, not deployed)
 
 For one buyer's test (bots mined and validated only before a cutoff, sealed before he looks), an Edgefolio instance
@@ -77,8 +97,9 @@ the videos of the two flows (`market/videos/VIDEOS.md`). What the code already a
   The work was defined as WP1, WP2 and WP3 in the «trade» chat on claude.ai, which is not written in this repo: what
   each one is has to be brought here before starting them. The Alpaca keys, only through the secure form, never
   through a chat.
-- **What of the logs waits for 0.36** (below, "For the core"): the front end, screen changes, the trace of the ECB
-  call and the `check_tool()` checks. What the shop will do with each, in [tecnico/LOGS.md](tecnico/LOGS.md).
+- **What of the logs is left from 0.36** (below, «With 0.36»): the trace of the ECB call (`external_call`) and the
+  `Refused |` lines the core's per-request line now repeats. What the shop will do with each, in
+  [tecnico/LOGS.md](tecnico/LOGS.md).
 - **What is still open from October**, for the owner to decide (TradingView's terms for selling scripts, expired
   strategies that keep being sold, the levels on the server…): in «Lo que sigue abierto» of
   [handoff/2026-10-06/CAMBIOS.md](handoff/2026-10-06/CAMBIOS.md). What is already decided, in
@@ -87,18 +108,29 @@ the videos of the two flows (`market/videos/VIDEOS.md`). What the code already a
 ## With 0.36
 
 Core 0.36.0 came out on 2026-12-04, but the owner decided that day that only alter moves up: the tools that work on
-0.35.0 stay pinned to it and adopt 0.36 when they need it (the core's `docs/plan/DECISIONES.md`). When the shop moves
-up (the core's `docs/estandar/ESTRUCTURA.md` §12), all of this goes in the same change, and none of it before:
+0.35.0 stay pinned to it and adopt 0.36 when they need it (the core's `docs/plan/DECISIONES.md`). The shop needed it
+for its own logo (`"mark"`), so it moved up on 2026-12-06 (above, «Its own logo»), with only what the move itself
+asks. **Done**:
 
-- **The pin**, in `requirements.txt`.
-- **`docs/DATOS.md`, its "Tables"**, generated (`flask --app app zt tables --write docs/DATOS.md`): the docstrings of
-  the nine tables are already there.
+- **The pin**, `v0.36.0` in `requirements.txt`; the whole suite passes against the tag (on Windows, 479 passed and
+  2 skipped: no symlinks, no paid scripts on this machine).
+- **`docs/DATOS.md`, its "Tables"**, generated (`flask --app app zt tables --write docs/DATOS.md`) and checked by
+  `check_tool()`.
+- **`check_tool()` with `logs_check`**: nothing to fix (no own handlers, `print` or loggers outside the slug).
+- **The per-request line is the core's** (`zlecitool.requests`), and `accesslog = None` in `gunicorn.conf.py`
+  (decided on 2026-11-15). **`zt.log`** is on every page: `static/js/lib/log.js` uses it with no change («For the
+  core», 1).
+
+**Still to do** (the core's `docs/estandar/ESTRUCTURA.md` §12 and its CHANGELOG, «Para las herramientas»):
+
 - **`tests/test_flow.py`** with `testing.flow` and `flow.assert_walked` (today the purchase walk-through is
   `tests/test_walkthrough.py`); the `<!-- zt:paso … -->` markers in the two flows, their screenshots (`FLOW_SHOTS=1`,
   in `docs/img/flujo/`) and `tests/test_docs.py` with `flow.doc_problems`.
-- **`check_tool()` with `logs_check`**, and the logs work already waiting: `zt.log` instead of the
-  `static/js/lib/log.js` helper, `external_call` for the ECB, the per-request line and `accesslog = None` (below,
-  "For the core"; the plan, in [tecnico/LOGS.md](tecnico/LOGS.md)).
+- **`external_call` for the ECB** («For the core», 2), the `Refused |` lines the core's line now says, and the
+  browser tests of a failure reaching `POST /zt/log` ([tecnico/LOGS.md](tecnico/LOGS.md), «What depends on 0.36», 1
+  to 3).
+- **Core 0.37** (not tagged yet), for the logo: `"touch_icon"`, `"icon_192"`, `"icon_512"` and `"icon_maskable"` in
+  `tool.json` (above, «Its own logo»).
 
 ## For the core
 
@@ -108,11 +140,11 @@ up (the core's `docs/estandar/ESTRUCTURA.md` §12), all of this goes in the same
    `lib/api.js`, not `zt.fetchJSON`, so the core does not see its network failures), in the `catch` blocks that were
    silent, and in `App.componentDidUpdate` for its screens, tabs and dialogs (its dialogs are not `zt.openDialog`).
    Until 0.36 it only writes to the console; after the upgrade, the helper uses `zt.log` and `warn` and `error` reach
-   the server, with nothing else touched.
+   the server, with nothing else touched. **On 0.36 since 2026-12-06.**
 2. **`external_call`** (0.36: `from zlecitool_core.observability.trace import external_call`): the trace of the ECB
-   call (`edgefolio/fx.py`). Waits for the move to 0.36.
+   call (`edgefolio/fx.py`). The shop is on 0.36 since 2026-12-06: still to do («With 0.36»).
 3. **The `check_tool()` checks**: no own handlers and no `print` in the package, and, with `privacy_sample`, that the
-   test account's email and name do not show in the logs. Waits for 0.36.
+   test account's email and name do not show in the logs. **Passing on 0.36 since 2026-12-06**, with nothing to fix.
 4. **The per-request line.** With `python app.py`, the core sends werkzeug's line to the day's file, and it carries
    the IP, the path with its credentials (`/api/download/<token>`, `/api/news/confirm?token=…`,
    `/api/download/all?t=…`), the query the person typed (`GET /api/strategies?q=…`, seen with the test account on
@@ -121,5 +153,5 @@ up (the core's `docs/estandar/ESTRUCTURA.md` §12), all of this goes in the same
    output. 0.36 solves it: the per-request line is the core's (`zlecitool.requests`, by the route's rule, with the
    account by its id, the result, the time and `error=errAlgo` on a refusal; no IP or query) and werkzeug's goes.
    And when moving to 0.36, in the same change, `accesslog = "-"` becomes `accesslog = None` in `gunicorn.conf.py`,
-   like the template (decided on 2026-11-15; the core will say so in «Para las herramientas» of its CHANGELOG). Until
-   then it is not touched.
+   like the template (decided on 2026-11-15; the core will say so in «Para las herramientas» of its CHANGELOG).
+   **Done on 2026-12-06**, with the move to 0.36.

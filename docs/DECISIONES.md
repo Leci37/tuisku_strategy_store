@@ -76,3 +76,15 @@ From the coordinator of the 0.36 cycle, delegated by the owner and open to his r
   what stays in Spanish on purpose.
 - **The shop stays on core 0.35.0** (the core's `docs/plan/DECISIONES.md`): when 0.36.0 came out, the owner decided
   that only alter moves up; the tools that work on 0.35.0 adopt 0.36 when they need it (`ESTADO.md`, "With 0.36").
+
+## 2026-12-06
+
+- **Its own logo** ([MARCA.md](MARCA.md), `brand/`): the owner chose it in the family's logo round, **a lowercase
+  «e» with two candles (one white, one yellow) and the tuisku wind, inside the tuisku blob** (proposal C), and wants
+  it in everything under the domain: the bar and the footer, «Entrar», the tab, the share image, the phone, the
+  emails and the server's panel. In `tool.json`, `"mark"`, `"favicon"`, `"favicon_ico"` and `"og_image"` beside the
+  `"wordmark"`; bag mode's `"brand"` names the same kit. What stays tuisku's: the legal pages and the stripe under
+  the bar (the family's), and, until core 0.37, the phone icon and the emails.
+- **The shop moves to core 0.36.0**, which the mark needs (the decision of 2026-12-04 above: adopt 0.36 when it is
+  needed): `requirements.txt` pins `v0.36.0`, [DATOS.md](DATOS.md) carries the tables the core generates, and
+  `gunicorn.conf.py` has `accesslog = None` (2026-11-15).

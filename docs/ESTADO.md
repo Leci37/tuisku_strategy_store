@@ -26,10 +26,8 @@ a public tool's whole brand; the shop asks for it ([MARCA.md](MARCA.md), «Where
   `README.txt` is plain text headed «Edgefolio», and nothing in `i18n/ui.json`, the templates or `market/` names
   tuisku's logo for the shop. What still shows it: the screenshots in `docs/img/` and the two guide videos, made
   before the logo (below, "What is missing").
-- **Not shippable on v0.36.0**: `requirements.txt` still pins `v0.36.0`, whose core refuses the four new keys (an
-  unknown key in `tool.json` is an error: the shop would not start). The suite passes against the core's
-  `_ztool_dev`, which the CI installs. **Before merging into `_ztool_main` or deploying: pin the 0.37 tag**
-  (below, «With 0.36»).
+- **On v0.37.0** (pinned 2026-12-06): `requirements.txt` pins the 0.37 tag, which knows the four new keys (an
+  older core refuses them: the shop would not start). The suite passes against the tag.
 
 ### Its own logo, on core 0.36.0 (2026-12-06, branch `claude/marca-propia`, not deployed)
 
@@ -42,12 +40,12 @@ tuisku blob ([MARCA.md](MARCA.md)).
   footer carry the mark and «Edgefolio», with no tuisku in view; «Entrar» too; the tab and `/favicon.ico` are the
   shop's, and the share image is `static/brand/og.png`. Bag mode's `"brand"` (`tool.bag.json`) names the same files,
   plus the phone icon.
-- `requirements.txt` on `v0.36.0`, which `"mark"` needs, with [DATOS.md](DATOS.md) (the core's generated tables,
+- `requirements.txt` on `v0.37.0` (since 2026-12-06; `"mark"` needs 0.36 or later), with [DATOS.md](DATOS.md) (the core's generated tables,
   which its `check_tool()` requires) and `accesslog = None` in `gunicorn.conf.py` (below, «With 0.36»).
 - `tests/test_brand.py`: both tool cards, the kit at its sizes from the owner's drawing, and what the pages show and
   serve.
 - The phone icon, the installed app's icons and the mark on the HTML mails waited for core 0.37: done the same day
-  on its `_ztool_dev` (above, «Its logo everywhere»), with the 0.37 tag still to pin.
+  on its `_ztool_dev` (above, «Its logo everywhere»), pinned at the 0.37.0 tag the same evening.
 
 ### Bag mode (2026-12-05, branch `claude/quant-bag`, not deployed)
 

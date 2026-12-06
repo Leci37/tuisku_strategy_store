@@ -603,10 +603,8 @@ core's `docs/familia/SERVIDOR.md` §9.5), still with `PAYPAL_MODE=fake` and with
 
 1. **The server**: Python 3.10 or later (3.11 recommended), with HTTPS in front.
 2. **The core** is private: a GitHub token with read access to `Leci37/zlecitool-core` so that `pip` installs it at
-   the tag pinned in `requirements.txt` (**v0.36.0**). Since 2026-12-06 `tool.json` carries the logo's 0.37 keys
-   (`"touch_icon"`, `"icon_192"`, `"icon_512"`, `"icon_maskable"`) and `docs/DATOS.md` the 0.37 tables, which a
-   0.36.0 core refuses: **nothing from `_ztool_dev` goes to `_ztool_main` or the server until the 0.37 tag is pinned**
-   (`docs/ESTADO.md`, «With 0.36»).
+   the tag pinned in `requirements.txt` (**v0.37.0**). Pinned on 2026-12-06: `tool.json` carries the logo's 0.37 keys
+   (`"touch_icon"`, `"icon_192"`, `"icon_512"`, `"icon_maskable"`), which an older core refuses.
 3. `pip install -r requirements.txt`
 4. **The environment**: the family's common one (`FLASK_SECRET_KEY` the same as the others, `DATABASE_URL` to
    Postgres, `ZLECITOOL_PUBLIC_URL`, SMTP, `ZLECITOOL_TRUSTED_PROXIES=1` behind nginx, the legal data) and the

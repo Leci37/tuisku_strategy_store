@@ -10,7 +10,7 @@ closes /register in a business tool), no price and no PayPal: the shop's routes 
     /                         the bag: its periods, the honest numbers and the bots (?platform=mt5|nt8,
                               ?direction=long|short)
     /bots/<id>                one bot: its rules, numbers, robustness, equity and downloads
-    /bots/<id>/files/<kind>   one of its files (mq5, cs, spec, rules, trades, equity); /equity.png, inline
+    /bots/<id>/files/<kind>   one of its files (mq5, cs, py, spec, rules, trades, equity); /equity.png, inline
     /bots/<id>/zip            all of them, with their sha256
     /seal                     the seal: what it covers and how to check it
     /seal/manifest.json, /seal/report.md, /seal/package.zip   the sealed package, as published

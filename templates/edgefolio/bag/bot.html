@@ -53,7 +53,7 @@
     <h2 class="account-card-title" id="ef-downloads" data-i18n="bagDownloadsTitle">{{ zt_t('bagDownloadsTitle') }}</h2>
     <a class="btn-ok zt-block" href="{{ url_for('edgefolio_bag.bot_zip', bot_id=bot.id) }}" download data-i18n="bagDownloadZip">{{ zt_t('bagDownloadZip') }}</a>
     <ul class="ef-files">
-      {% for kind, key in (('mq5', 'bagFileMq5'), ('cs', 'bagFileCs'), ('spec', 'bagFileSpec'), ('rules', 'bagFileRules'), ('trades', 'bagFileTrades'), ('equity', 'bagFileEquity')) %}
+      {% for kind, key in (('mq5', 'bagFileMq5'), ('cs', 'bagFileCs'), ('py', 'bagFilePy'), ('spec', 'bagFileSpec'), ('rules', 'bagFileRules'), ('trades', 'bagFileTrades'), ('equity', 'bagFileEquity')) %}
       {% if bot.files.get(kind) %}
       <li><a class="btn-ghost btn-sm-ghost" href="{{ url_for('edgefolio_bag.bot_file', bot_id=bot.id, kind=kind) }}" download>
         <span data-i18n="{{ key }}">{{ zt_t(key) }}</span> <code translate="no">{{ bot.files[kind].rsplit('/', 1)[-1] }}</code></a></li>

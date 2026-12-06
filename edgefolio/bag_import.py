@@ -9,7 +9,8 @@ he looks. The package is a folder:
                       "rows", "files": {relative path: sha256}, "seal"}: written last
     bag.json          the bag: its periods, costs, the honest numbers ("gate") and every bot ("strategies")
     REPORT.md         the same in words
-    bots/<id>/        <id>.mq5, <id>.cs (NinjaTrader bots only), spec.json, rules.md, equity.png, trades.csv
+    bots/<id>/        <id>.mq5, <id>.cs (NinjaTrader bots only), <id>.py (optional: the plain Python bot),
+                      spec.json, rules.md, equity.png, trades.csv
 
 The seal is the sha256 of the canonical JSON of "files" (keys sorted, no spaces: ``seal_of``), so a change to any
 file, or to the list, changes it. This bag contract (``CONTRACT``) is the bag's own: it is not the catalogue's
@@ -55,7 +56,8 @@ PERIODS = ("warm_up", "train", "validation", "test", "buyer")
 PLATFORMS = ("mt5", "nt8")
 DIRECTIONS = ("long", "short")
 # Each kind of a bot's file and the extension it must have
-FILE_KINDS = {"mq5": ".mq5", "cs": ".cs", "spec": ".json", "rules": ".md", "equity": ".png", "trades": ".csv"}
+FILE_KINDS = {"mq5": ".mq5", "cs": ".cs", "py": ".py", "spec": ".json", "rules": ".md", "equity": ".png",
+              "trades": ".csv"}
 METRICS = ("Net Profit", "Net Profit_per", "Total Closed Trades", "Percent Profitable", "Profit Factor",
            "Max Drawdown", "Max Drawdown_per", "Avg Trade", "Avg Trade_per", "Avg # Bars in Trades")
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,95}$")

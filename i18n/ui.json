@@ -3660,6 +3660,16 @@
     "ar": "روبوت NinjaTrader 8",
     "hi": "NinjaTrader 8 बॉट"
   },
+  "bagFilePy": {
+    "es": "Bot en Python",
+    "en": "Python bot",
+    "pt": "Bot em Python",
+    "fr": "Robot en Python",
+    "de": "Python-Bot",
+    "zh": "Python 机器人",
+    "ar": "روبوت بلغة Python",
+    "hi": "Python बॉट"
+  },
   "bagFileSpec": {
     "es": "Especificación",
     "en": "Specification",

@@ -43,7 +43,7 @@ def trades(last: str = "2023-12-28 15:00") -> str:
 
 def strategy(bot_id, symbol, timeframe, direction, contracts) -> dict:
     platforms = ["mt5"] + (["nt8"] if contracts else [])
-    files = {"mq5": f"bots/{bot_id}/{bot_id}.mq5", "spec": f"bots/{bot_id}/spec.json",
+    files = {"mq5": f"bots/{bot_id}/{bot_id}.mq5", "py": f"bots/{bot_id}/{bot_id}.py", "spec": f"bots/{bot_id}/spec.json",
              "rules": f"bots/{bot_id}/rules.md", "equity": f"bots/{bot_id}/equity.png",
              "trades": f"bots/{bot_id}/trades.csv"}
     if contracts:

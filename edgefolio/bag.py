@@ -25,7 +25,7 @@ from .bag_import import (BAG, FILE_KINDS, MANIFEST, PERIODS, PLATFORMS, DIRECTIO
 log = logging.getLogger(__name__)
 
 # How each kind of file is handed over: its media type and whether a page shows it (the equity image)
-MEDIA = {"mq5": "text/plain", "cs": "text/plain", "spec": "application/json", "rules": "text/markdown",
+MEDIA = {"mq5": "text/plain", "cs": "text/plain", "py": "text/plain", "spec": "application/json", "rules": "text/markdown",
          "equity": "image/png", "trades": "text/csv", "report": "text/markdown", "manifest": "application/json"}
 # The order of the timeframes the generator writes: the short bars first
 TIMEFRAME_ORDER = {"1Min": 1, "5Min": 5, "15Min": 15, "30Min": 30, "1Hour": 60, "4Hour": 240, "1Day": 1440}

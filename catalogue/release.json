@@ -1,11 +1,11 @@
 {
   "contract": 1,
-  "created": "2026-12-06T12:54:18Z",
+  "created": "2026-12-06T13:04:14Z",
   "generator": {
     "repo": "Leci37/tuisku_strategy_generator",
     "commit": "dd28715fc33b2784e3dfb7eb151abd91c611892d"
   },
-  "rows": 95,
+  "rows": 100,
   "tried": 1531,
   "left_out": {
     "intraday_stocks": {

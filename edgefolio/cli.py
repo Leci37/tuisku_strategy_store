@@ -8,6 +8,7 @@
     fx-update                   los cambios de moneda del día (del BCE), a mano: el reloj del núcleo los trae solo
     send-alerts                 los avisos de las favoritas, a mano: el reloj del núcleo los manda cada día
     subscribers                 quién ha confirmado las novedades (CSV)
+    grant COLLECTION [--days N] a collection's strategies, given to the accounts of COLLECTION_USERS (orders.gift)
 
 Los scripts de pago no están en el repo, sólo en su historia (``git checkout c3fa796 --
 d_result/pine_TW_b``). ``restore-scripts`` los saca de ahí sin tocar la copia de trabajo ni el índice
@@ -218,6 +219,24 @@ def register(bp):
         else:
             click.echo(f"{result['changes']} strategies changed; {result['emails']} mails; "
                        f"{result['unconfirmed']} accounts without a confirmed email")
+
+    @bp.cli.command("grant")
+    @click.argument("collection")
+    @click.option("--days", default=365, show_default=True, help="how long each download link lasts")
+    def grant(collection, days):
+        """A collection's strategies, given to every account COLLECTION_USERS names for it: they show in its
+        Mis estrategias and download without paying (one order of 0 each, GIFT-<collection>-<id>)."""
+        from .orders import gift
+        s = shop()
+        users = sorted(uid for uid, name in s.settings.collection_users.items() if name == collection)
+        if not users:
+            raise click.ClickException(f"COLLECTION_USERS names no account for {collection!r}")
+        for uid in users:
+            try:
+                order, new = gift(s, uid, collection, days)
+            except ValueError as e:
+                raise click.ClickException(str(e)) from e
+            click.echo(f"account {uid}: {order}, {new} new strategies")
 
     @bp.cli.command("subscribers")
     def list_subscribers():

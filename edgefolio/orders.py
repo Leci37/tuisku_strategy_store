@@ -52,9 +52,14 @@ def cart_of(body) -> dict:
 
 
 def strategies(catalogue, ids: list) -> list:
+    """The cart's strategies. A buyer's collection (the catalogue's "collection" column) is not for sale: it is
+    given to its accounts (``gift``), and with PayPal in fake mode a sale would give it to anyone."""
     found, unknown = [], []
     for item_id in ids:
         s = catalogue.resolve(item_id)
+        if s is not None and s.summary["collection"]:
+            log.info("A collection's strategy is not sold | strategy=%s collection=%s", s.id, s.summary["collection"])
+            s = None
         (found if s else unknown).append(s or item_id)
     if unknown:
         raise Refusal("errUnknownItems", 400, items=unknown[:20])
@@ -255,6 +260,30 @@ def issue_links(paypal_id: str, strategies_bought: Iterable, days: int) -> dict:
     if new:
         log.info("Download links | order=%s new=%s", paypal_id, new)   # los tokens, nunca
     return existing
+
+
+def gift(shop, user_id: int, collection: str, days: int = 365) -> tuple:
+    """A collection's strategies, given to an account (the owner, 2026-12-06: Guille downloads his without paying):
+    one PAID order of 0 per account and collection, GIFT-<collection>-<id>, so Mis estrategias lists them and their
+    links download as a purchase's do. Again, the same order with the strategies added since. (order id, new)"""
+    keys = [s.key for s in shop.catalogue if s.summary["collection"] == collection]
+    if not keys:
+        raise ValueError(f"no strategy of the collection {collection!r} in the catalogue")
+    paypal_id = f"GIFT-{collection}-{user_id}"[:64]
+    order = db.session.get(Order, paypal_id)
+    if order is None:
+        order = Order(paypal_id=paypal_id, user_id=user_id, items=[], code="", total="0.00",
+                      currency=shop.settings.currency, status="PAID", payer="", email="", lines={"items": []},
+                      buyer_hash="")
+        db.session.add(order)
+    added = [k for k in keys if k not in (order.items or [])]
+    order.items = list(order.items or []) + added
+    order.lines = {"items": [{"key": k, "price": "0.00", "gift": collection} for k in order.items]}
+    db.session.commit()
+    issue_links(paypal_id, [shop.catalogue.items[k] for k in order.items if k in shop.catalogue.items], days)
+    log.info("Collection given | order=%s user_id=%s collection=%s strategies=%s new=%s", paypal_id, user_id,
+             collection, len(order.items), len(added))
+    return paypal_id, len(added)
 
 
 def masked(email: str) -> str:

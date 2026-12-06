@@ -192,15 +192,15 @@ def test_parses_trees_combination_and_thresholds():
 
 def test_markdown_rules_in_plain_words():
     md = formats.to_markdown(formats.parse(ONE_TREE), "Tuisku_NVDA")
-    assert "1. If ema3 ≤ 100.5 and ema12 ≤ -30.33 → Buy (score 1.00)" in md, "repeated splits become one bound"
-    assert "2. If 100.5 < ema3 ≤ 1954.56 and ema12 ≤ -30.33 → Buy (score 0.60)" in md, "0.60 ≥ 0.55: the script buys"
+    assert "1. If ema3 ≤ 100.5 and ema12 ≤ -30.33 → Buy (score 1.0)" in md, "repeated splits become one bound"
+    assert "2. If 100.5 < ema3 ≤ 1954.56 and ema12 ≤ -30.33 → Buy (score 0.6)" in md, "0.60 ≥ 0.55: the script buys"
     assert "3. If ema3 ≤ 1954.56 and ema12 > -30.33 → Close (score -0.95)" in md, "-0.95 ≤ -0.9: it closes"
-    assert "4. If ema3 > 1954.56 and histA_IsUpInt = 0 → Wait (score 0.10)" in md, "0/1 values read as yes/no"
+    assert "4. If ema3 > 1954.56 and histA_IsUpInt = 0 → Wait (score 0.1)" in md, "0/1 values read as yes/no"
     assert "- `ema3`: Slow average." in md, "los nombres de static/trees/features.json"
     assert "0.55 or more" in md and "-0.9 or less" in md
     # with several trees one leaf does not decide alone: the factory's labels are used
     md2 = formats.to_markdown(formats.parse(TWO_TREES), "Tuisku_NVDA")
-    assert "→ Wait (score 0.60)" in md2 and "## Tree 2 of 2" in md2 and "average" in md2
+    assert "→ Wait (score 0.6)" in md2 and "## Tree 2 of 2" in md2 and "average" in md2
 
 
 # Una de WaveTrend y Triple EMA que pregunta por d__close (la distancia de WaveTrend dividida por el cierre),
@@ -362,7 +362,7 @@ def test_markdown_says_what_the_script_does_with_the_score_and_the_exits():
             "it is not a stop loss"):
         assert line in md, line
     # each leaf by what the script does with its score: >= 0.55, (0, 0.55), (-0.9, 0], <= -0.9
-    for rule in ("→ Buy (score 1.00)", "→ Buy (score 0.60)", "→ Wait (score 0.10)", "→ Arm the exits (score -0.30)",
+    for rule in ("→ Buy (score 1.0)", "→ Buy (score 0.6)", "→ Wait (score 0.1)", "→ Arm the exits (score -0.3)",
                  "→ Close (score -0.95)"):
         assert rule in md, rule
     assert "Buy, Wait, Arm the exits and Close are what the script does" in md

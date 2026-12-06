@@ -207,7 +207,7 @@ def test_a_bought_strategy_that_left_the_catalogue(app, settings, paypal):
     assert gone.status_code == 404 and gone.json == {"error": "errStrategyGone"}
     opened = ana.get(links[MSFT], headers={"Sec-Fetch-Dest": "document"})
     assert opened.status_code == 303 and opened.headers["location"] == "/mine?link=errStrategyGone"
-    assert zipfile.ZipFile(io.BytesIO(ana.get(receipt["download_all"]).data)).namelist() == [f"Tuisku_{AAPL}.pine"]
+    assert zipfile.ZipFile(io.BytesIO(ana.get(receipt["download_all"]).data)).namelist() == [f"Edgefolio_{AAPL}.pine"]
     again = ana.post(f"/api/orders/{receipt['order_id']}/capture")
     assert again.status_code == 200 and [d["id"] for d in again.json["downloads"]] == [AAPL]
     renewed = ana.post("/api/mine/renew", json={"id": MSFT})
@@ -251,7 +251,7 @@ def test_download_all_in_one_zip(client, settings):
     r = client.get(url + "&t=made-up")
     assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
     z = zipfile.ZipFile(io.BytesIO(r.data))
-    assert sorted(z.namelist()) == ["Tuisku_AAPL_1Day_1ADX_aaaa1111.pine", "Tuisku_MSFT_1Hour_2BB0_bbbb2222.pine"]
+    assert sorted(z.namelist()) == ["Edgefolio_AAPL_1Day_1ADX_aaaa1111.pine", "Edgefolio_MSFT_1Hour_2BB0_bbbb2222.pine"]
     assert client.get("/api/download/all?t=made-up").status_code == 404
     assert client.get("/api/download/all").status_code == 404
     settings.max_downloads = 2
@@ -296,7 +296,7 @@ def test_parallel_download_all_never_passes_the_limit(app, client, settings, mon
     with ThreadPoolExecutor(8) as pool:
         answers = list(pool.map(lambda _: client.get(receipt["download_all"]), range(8)))
     sent = [n for r in answers if r.status_code == 200 for n in zipfile.ZipFile(io.BytesIO(r.data)).namelist()]
-    assert sorted(sent) == sorted([f"Tuisku_{AAPL}.pine", f"Tuisku_{MSFT}.pine"] * 2), "cada fichero, dos veces como mucho"
+    assert sorted(sent) == sorted([f"Edgefolio_{AAPL}.pine", f"Edgefolio_{MSFT}.pine"] * 2), "cada fichero, dos veces como mucho"
     assert {r.status_code for r in answers} <= {200, 429}
     with app.app_context():
         assert [read(d["url"].rsplit("/", 1)[1]).count for d in receipt["downloads"]] == [2, 2]
@@ -316,7 +316,7 @@ def test_one_script_through_two_links_is_sent_and_counted_once(app, settings):
                                 expires_at=link.expires_at, count=0, version=1))
         db.session.commit()
     r = ana.get(f"/api/download/all?t={old}&t={new}&t=third-link-token")
-    assert zipfile.ZipFile(io.BytesIO(r.data)).namelist() == [f"Tuisku_{AAPL}.pine"]
+    assert zipfile.ZipFile(io.BytesIO(r.data)).namelist() == [f"Edgefolio_{AAPL}.pine"]
     with app.app_context():
         assert (downloads.find_link(new).count, downloads.find_link("third-link-token").count) == (1, 0)
 

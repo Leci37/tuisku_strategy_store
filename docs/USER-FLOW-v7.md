@@ -335,7 +335,7 @@ It can be opened from:
    - A missing value shows "—".
 8. **About the indicator:** "KEY · name", its description, and "See the indicator on TradingView".
 9. **Pine Script preview:**
-   - a dark editor with the file name "Tuisku_<file>.pine" and a "Pine Script v5" tag;
+   - a dark editor with the file name "Edgefolio_<file>.pine" and a "Pine Script v5" tag;
    - lines 5–16 readable; lines 17–21 blurred and not selectable;
    - a lock note: "The rest of the script is delivered after purchase".
    - [Rule] The full script never reaches the browser.

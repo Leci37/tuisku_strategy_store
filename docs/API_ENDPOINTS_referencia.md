@@ -219,7 +219,7 @@ Lists, the strategy record, receipts and My strategies all use the same row:
 | `preview` | The cut Pine preview, under `/static/assets/previews/` |
 | `thumb_profit`, `thumb_candle` | Thumbnails of the two charts: `/thumbs/<stem>.webp` |
 | `tv_symbol` | The TradingView symbol: `NYSE:SNOW`, or `BINANCE:BTCUSDT` for crypto |
-| `file` | `Tuisku_<id>`, the script's name in TradingView |
+| `file` | `Edgefolio_<id>`, the script's name in TradingView |
 | `ind_text`, `ind_lang`, `ind_url` | The indicator's explanation in the language asked (`ind_lang`), from `catalogue/indicators.csv` (`Explanation`, the English one, and `Explanation_es` … `Explanation_hi`); `ind_lang` says which language it is: `en` when a translation is missing, and only then does the page mark it `lang="en"`. And its TradingView page. Only in lists and the full record. The 43 strategies with a combined indicator (keys starting with 2) link to `https://www.tradingview.com/scripts/`. |
 
 Any missing number is `null`.
@@ -437,8 +437,8 @@ Anyone else gets `links_hidden: true`, `downloads: []` and `download_all: null`.
 ### 10 · GET /api/download/<token>[?format=zip]
 
 **What it sends:**
-- Without `format`, or with any value other than `zip`: the full `.pine`, as `text/plain`, named `Tuisku_<id>.pine`.
-- With `format=zip`: `Tuisku_<id>.zip`, which holds:
+- Without `format`, or with any value other than `zip`: the full `.pine`, as `text/plain`, named `Edgefolio_<id>.pine`.
+- With `format=zip`: `Edgefolio_<id>.zip`, which holds:
   - the `.pine`;
   - the rules, as `.md`, whose «Values used» names each value as the tree does (`formats.feature_label`: its pattern's key, `d@Wave_Trend_Calculation`, then its own if it belongs to one of the script's patterns, then without `__close`, with the divided-by-close note);
   - the `.py` and `.js` beta versions;

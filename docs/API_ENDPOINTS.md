@@ -200,8 +200,8 @@ Each histogram and count applies every filter except its own. A bad parameter ge
 
 | Button | Call | Receives |
 |---|---|---|
-| **.pine** | #10 | `Tuisku_<id>.pine` (text) |
-| **.zip** | #10 with `?format=zip` | `Tuisku_<id>.zip`: the `.pine`, the rules as `.md` (each value named as «Cómo decide» names it), the `.py` and `.js` (beta) and a `README.txt` |
+| **.pine** | #10 | `Edgefolio_<id>.pine` (text) |
+| **.zip** | #10 with `?format=zip` | `Edgefolio_<id>.zip`: the `.pine`, the rules as `.md` (each value named as «Cómo decide» names it), the `.py` and `.js` (beta) and a `README.txt` |
 | **Descargar todo** | #11, up to 100 tokens | `edgefolio-strategies.zip`, with the `.pine` of each valid link (invalid ones are skipped, without a notice) |
 
 - Each download uses one of the link's 10; a `.zip` counts as one.

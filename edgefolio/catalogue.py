@@ -22,7 +22,7 @@ from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
 
-from .levels import load as load_levels
+from .levels import load as load_levels, title_of
 from .settings import GRADE_CUTOFFS, Settings
 
 log = logging.getLogger(__name__)
@@ -177,7 +177,7 @@ class Strategy:
     @property
     def file(self) -> str:
         """El nombre del script dentro de TradingView, y la base del nombre de cada formato."""
-        return f"Tuisku_{self.id}"
+        return title_of(self.id)  # Edgefolio_<id>: the shop's name, never the family's
 
     @property
     def market(self) -> str:

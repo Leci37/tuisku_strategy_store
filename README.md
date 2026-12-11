@@ -572,8 +572,8 @@ One buyer asked for a test: bots mined, chosen and tested only before a cutoff, 
 NinjaTrader 8 (index futures), each with its backtests and robustness tests, sealed with sha256 before he looks;
 he measures what comes after the cutoff himself. The generator makes that **bag** (`run_bag.py`, its
 `bag/package.py`), and **bag mode** shows it to him on a private Edgefolio of his own: the same code as a second
-instance on its own subdomain, with its own install file, database, port and keys (like the Mascotas demo,
-`tuisku_servidor/demopets/`). The whole of it, in [docs/BAG_MODE.md](docs/BAG_MODE.md).
+instance on its own subdomain, with its own install file, database, port and keys
+(`tuisku_servidor/quant/`). The whole of it, in [docs/BAG_MODE.md](docs/BAG_MODE.md).
 
 - **On** with `EDGEFOLIO_BAG_DIR` (the bag's private folder; relative, inside the data folder). Off (the default),
   the shop does not change at all. On, `app.py` starts the core with `tool.bag.json` (same slug; a **business**

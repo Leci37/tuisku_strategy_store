@@ -6,7 +6,7 @@ a test: bots for **MetaTrader 5** (CFDs) and **NinjaTrader 8** (index futures, m
 **cutoff** and **sealed** with sha256 before he looks. He measures what came after the cutoff himself.
 
 **Bag mode** turns an Edgefolio instance into that buyer's private room, on its own subdomain: the same code, a
-second instance on the same server (like the Mascotas demo, `tuisku_servidor/demopets/`), with its own install file,
+second instance on the same server (`tuisku_servidor/quant/`), with its own install file,
 database, port and keys. Written on 2026-12-05 with the code (`edgefolio/bag.py`, `bag_import.py`, `bag_routes.py`,
 `bag_cli.py`, `tool.bag.json`, `templates/edgefolio/bag/`); if they disagree, the code wins.
 
@@ -51,7 +51,7 @@ Everything the core gives a business tool (its `CONTRATO.md`, §2 and §5), noth
   (`install.apply`); its own key goes in its `env_file`, and must not be a copy of the family's (the core cannot tell
   a copied value). Without an install file, bag mode itself refuses to start with `ZLECITOOL_COOKIE_DOMAIN` set. The
   public tools' cookie (`Domain=tuisku.ai`) does reach the bag's subdomain, but signed with
-  another key, so the core ignores it (as with demopets, the core's `docs/familia/SERVIDOR.md` §9.12).
+  another key, so the core ignores it (the core's `docs/familia/SERVIDOR.md` §9.12).
 - **Its own database**, so its accounts are not the family's: the buyer's account exists only there.
 
 ## The package (bag contract 1)
@@ -139,7 +139,7 @@ printed by the server in the reader's language (`1.234,50` in Spanish, `1,234.50
 
 ## The second instance
 
-The server side is written in `tuisku_servidor/` (like `demopets/`), not here. What the instance needs, as the core's
+The server side is written in `tuisku_servidor/` (like `quant/`), not here. What the instance needs, as the core's
 install file sees it:
 
 ```yaml
@@ -186,7 +186,7 @@ What to know when writing the unit and the site:
   the install file, which only reaches the app inside `init_tool`, after gunicorn has bound: the bag's unit must set
   `Environment=PORT=<its port>`, or it would try production's port.
 - **One process** is enough (`workers: 1`); without `PAYPAL_MODE`, `gunicorn.conf.py` forces one anyway.
-- **Names.** As with demopets, never `server systemd edgefolio --write` or `server nginx edgefolio --write` with the
+- **Names.** Never `server systemd edgefolio --write` or `server nginx edgefolio --write` with the
   bag's install file: they would overwrite production's `tuisku-edgefolio` unit or site. Ask for the text and save it
   under the bag's own name. `server check` with the bag's install file reads `tool.json` (the shop's public ficha) from
   the folder: the business checks run when the instance starts (`init_tool` reads `tool.bag.json`).

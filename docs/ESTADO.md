@@ -6,6 +6,27 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### The necio test's findings, fixed (2026-12-22, `_ztool_dev`)
+
+The «usuario necio» test was designed on 2026-12-22 (`pruebas/2026-12-22_diseno_tests_necio_por_herramienta/05_edgefolio.md`
+in the `tuisku` workspace; its findings, rows EF-1 to EF-15 of `HALLAZGOS_Y_ARREGLOS.html`). Each row marked «Confirmar
+primero» was checked on the code and in a Chromium; all of them reproduced. As the core's `docs/estandar/TESTNECIO.md`
+§9 asks, one failing test, the fix and one commit each, with the core the README pins (v0.37.0):
+
+- **EF-3** «Conectar TradingView» turned into «Conectado» and connected nothing: the chip now says «Cómo instalarla en
+  TradingView» and opens the 5-step tutorial (`tests/test_lists_cart.py`).
+- **EF-5** «Hecho. Mira tu correo» did not say the free strategy was already in My strategies: signed in and sent to
+  the account's email, «Hecho» also offers «Ir a Mis estrategias» (`tests/test_buying_page.py`).
+- **EF-7** «Comprar» is a toggle and a double click took the strategy out without a word: taking one out shows the
+  core's toast with «Deshacer» (`tests/test_lists_cart.py`; one more client log line, [tecnico/LOGS.md](tecnico/LOGS.md)).
+- **EF-8** «Enviarme el enlace» did not change while it waited: grey with a spinner and busy, like «Pagar»
+  (`tests/test_buying_page.py`).
+- **EF-11** «¿Compraste sin cuenta?» showed open to every account whose email the shop had not proven: folded, its
+  title opens it (`tests/test_mine_page.py`).
+
+Confirmed but not fixed here, because what fixes them is the owner's (below, «For the owner»): **EF-10** (new wording)
+and **EF-15** (quant). EF-12 and EF-13 are the core's (its session). The «Decide el dueño» rows are below, unchanged.
+
 ### Its logo everywhere, on core 0.37 (2026-12-06, branch `claude/marca-propia`, not deployed)
 
 The owner, the same day: "the new logos have to appear everywhere: the admin panel, statistics, the commercial web,
@@ -157,6 +178,45 @@ asks. **Done**:
   four keys of «Its logo everywhere» are already in `tool.json` and only a 0.37 core accepts them, so `_ztool_main`
   and the server wait for it. With the pin, read its CHANGELOG («For the tools»: the logs and `check_tool()` texts
   in English) and run the suite against the tag.
+
+## For the owner («Para el dueño»)
+
+From the necio test of 2026-12-22 (`HALLAZGOS_Y_ARREGLOS.html`, rows EF-*). Copied as they are; nothing here was
+changed in the shop, the server or its settings.
+
+- **EF-1** (fallo, «Decide el dueño»). «Pagar» completa la compra al instante, sin PayPal y sin decir que es de
+  mentira. Va derecho a «gracias» con un pedido «Pagado con PayPal · FAKE-…» sin haber pagado nada. Propuesta: no
+  servir `PAYPAL_MODE=fake` en producción: PayPal sandbox, o «Pagar» apagado con «Pagos próximamente». Si se deja, un
+  banner que lo diga. Dónde: `edgefolio/paypal.py:119-124`, `settings.py` (`PAYPAL_MODE`); config del servidor.
+- **EF-2** (bloqueo, «Decide el dueño»). Ninguna descarga funciona si la carpeta de scripts del servidor está vacía, ni
+  las 10 gratis. Pide una gratis y sale «El fichero no está disponible ahora. Escríbenos». Nunca llega nada.
+  Propuesta: copiar los scripts de `tuisku_strategy_scripts` al servidor (README, Deploying, paso 5) y cambiar el
+  aviso. Dónde: servidor, `data/edgefolio/strategies`; `edgefolio/downloads.py:63`, `free.py:107`, `mine.py:211`.
+- **EF-4** (fallo, «Decide el dueño»). El nombre de pila de un comprador real se ve en la tienda pública. En el modo
+  Pro, cualquiera ve un interruptor con candado «Estrategias de <nombre> (temporal)». Propuesta: ocultarlo salvo a
+  esa cuenta o llamarlo «Colección privada»; quitarlo cuando acabe lo temporal. Dónde: `i18n/ui.json`
+  (`collectionGuille`), `edgefolio/settings.py` (`COLLECTION_USERS`), `/api/config`.
+- **EF-6** (confuso, «Decide el dueño»). Con sesión iniciada, la gratis pide el correo con el campo vacío. Ya ha
+  entrado y se pregunta para qué le piden el correo. Propuesta: rellenarlo con el de la cuenta, o no pedirlo. Dónde:
+  `views/dialogs.js` (diálogo gratis). (Today it is empty on purpose: [FLUJO_USUARIO.md](FLUJO_USUARIO.md) §6.)
+- **EF-9** (confuso, «Decide el dueño»). No queda claro cuánto se paga: «≈ 64 €» y «Pagas 69,00 US$». No sabe cuánto
+  le cobrarán en euros. Propuesta: una sola cifra, la que se cobra, con el cambio aproximado en pequeño. Dónde:
+  `static/js/lib/vals_cart.js`, `i18n/ui.json`.
+- **EF-14** (fallo, «Decide el dueño»). quant: cualquier miembro vería todo el bolso del comprador real. Una cuenta de
+  prueba de una empresa con la herramienta vería sus robots y ficheros. Propuesta: limitar la bolsa a las cuentas del
+  comprador y decidir si quant sigue viva (`cuenta-guille.sh` dice que se va). Dónde: modo bolsa (`market/`),
+  `tuisku_servidor/quant/`.
+- **EF-10** (confuso, confirmed on 2026-12-22, not fixed: new wording). La nota A–D y el aviso de sobreajuste no se
+  entienden: «94 estrategias elegidas entre 1531» y una C no le dicen nada. Propuesta: una frase junto a la nota («C =
+  pocas operaciones, poca fiabilidad») y el aviso en lenguaje llano. What the code shows today: the grade's
+  explanation (`gradeTip` and `gradeCuts`) only as a `title`, on hover (no touch screen sees it), and the notice
+  `riskText` + `riskTried`. The new sentences, in the 8 languages, and the risk notice's wording are the owner's.
+- **EF-15** (detalle, quant, not touched as asked). quant: reglas en inglés y los `.mq5` se descargan en vez de verse.
+  Página en español con reglas en inglés; al abrir un fichero, se descarga. Propuesta: botón «Ver» (inline) aparte de
+  «Descargar» y marcar o traducir las reglas. Dónde: `market/`, `templates/edgefolio/bag/`. Seen in the code: the bag's
+  files are sent as attachments.
+- **Question: is quant still alive?** `tuisku_servidor/edgefolio/cuenta-guille.sh` (2026-12-06) says «quant.tuisku.ai
+  goes»; the core's `SERVIDOR.md` still lists it. EF-14 and EF-15 wait for that answer.
 
 ## For the core
 

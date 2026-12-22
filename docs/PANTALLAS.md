@@ -39,7 +39,7 @@ All use the same template, `templates/edgefolio/shop.html`, and the state in `st
 **Top bar** (core):
 - Edgefolio's logo (since 2026-12-06: the «e» with two candles in the blob, then the word «Edgefolio»; [MARCA.md](MARCA.md); the screenshot above is from before it) and, next to it, «Estrategias de TradingView» (all go to `/`); the language menu («ES Español»); the account and the colour line under the bar. Signed out, «Entrar»; signed in, the initial and the email, with its menu («Mi cuenta», «Créditos», «Historial de créditos», «Contacto» and «Salir»);
 - **start slot** (shop): **Lite | Pro** and **Mis estrategias**;
-- **slot before the language** (shop): **? Ver tutorial**, **TradingView** («Conectar TradingView» or «TradingView ● Conectado») and the **currency**: the language's (EUR in es, pt, fr and de; INR in hi; CNY in zh; SAR in ar) or USD.
+- **slot before the language** (shop): **? Ver tutorial**, **TradingView** («Cómo instalarla en TradingView», the install tutorial; until 2026-12-22, «Conectar TradingView» or «TradingView ● Conectado») and the **currency**: the language's (EUR in es, pt, fr and de; INR in hi; CNY in zh; SAR in ar) or USD.
 
 **Footer** (core): «Privacidad», «Cookies», «Condiciones de uso», «Aviso legal» and «Contacto»; on the right, the mark, «Edgefolio» and «Estrategias de TradingView».
 
@@ -208,7 +208,8 @@ After **Pagar** comes PayPal, outside the shop.
 - the **Correo** field, with the error under it;
 - the checkbox «Avísame también de estrategias nuevas (opcional)», unticked;
 - **Enviarme el enlace** and the Privacidad link;
-- when done: «Hecho. Mira tu correo: el enlace vale 7 días.» (the days of `DOWNLOAD_DAYS`) and **Volver a la tienda**.
+- while it waits, «Enviarme el enlace» grey with a spinner;
+- when done: «Hecho. Mira tu correo: el enlace vale 7 días.» (the days of `DOWNLOAD_DAYS`), **Ir a Mis estrategias** if it is already there (signed in, sent to the account's email) and **Volver a la tienda**.
 
 ---
 
@@ -235,7 +236,7 @@ Each step has its picture, title and text. Below, the dots (clickable), **Atrás
 ## 8 · My strategies
 
 - **Top:** the title, «Todo lo que has comprado o descargado, con su enlace.» (`mineSub`), «Has entrado como <correo>» and **Salir**.
-- **¿Compraste sin cuenta?** (`proofTitle`, `proofText`). Shown only when the account's email isn't proven in the shop, or after a used or expired link:
+- **¿Compraste sin cuenta?** (`proofTitle`, `proofText`). Shown only when the account's email isn't proven in the shop, or after a used or expired link; folded (its title opens it) unless a link or «Hecho» opened it:
   - after a used or expired link, the `errProofExpired` note on top;
   - the email field (the account's by default), with the error under it, «Enviarme el enlace» and the Privacidad link;
   - after sending, only `proofSent`;

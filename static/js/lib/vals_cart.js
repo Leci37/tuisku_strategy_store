@@ -33,9 +33,18 @@ export function cartVals(c) {
   if (s.bundles.includes('custom') && s.packIds.length === pack.size) BUN.custom = { key: 'custom', name_key: 'packTitle', ids: s.packIds, price: pack.price };
   const inBundle = id => s.bundles.some(b => BUN[b] && BUN[b].ids.includes(id));
   c.inCart = id => s.cart.includes(id) || inBundle(id);
-  c.toggleCart = id => app.setState(st => st.bundles.some(b => BUN[b] && BUN[b].ids.includes(id))
-    ? { bundles: st.bundles.filter(b => !(BUN[b] && BUN[b].ids.includes(id))) }
-    : { cart: st.cart.includes(id) ? st.cart.filter(x => x !== id) : [...st.cart, id] });
+  // «Comprar» is a toggle: taking one out (a second click, or a double click) says so in the core's toast, with
+  // «Deshacer» (EF-7, the necio test of 2026-12-22); what went out is recorded in the update, which sees the
+  // state as it is (two quick clicks do not read a stale cart)
+  c.toggleCart = id => {
+    let out = null;
+    app.setState(st => {
+      const gone = st.bundles.filter(b => BUN[b] && BUN[b].ids.includes(id));
+      if (gone.length) { out = { bundles: gone }; return { bundles: st.bundles.filter(b => !gone.includes(b)) }; }
+      if (st.cart.includes(id)) { out = { cart: true }; return { cart: st.cart.filter(x => x !== id) }; }
+      return { cart: [...st.cart, id] };
+    }, () => { if (out) app.leftCart(id, out); });
+  };
 
   const q = s.quote;
   const bunIds = [...new Set(s.bundles.filter(b => BUN[b]).flatMap(b => BUN[b].ids))];

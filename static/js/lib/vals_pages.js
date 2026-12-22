@@ -220,6 +220,10 @@ function mineVals(c) {
     // del servidor): la clave, no el texto, para que siga al idioma
     proofErrOn: !!s.proofErr, proofErr: s.proofErr ? t(s.proofErr) : '', proofBd: s.proofErr ? '#c0392b' : '#e2e9f0',
     proofSent: s.proofSent, proofNotSent: !s.proofSent, proofExpired: s.proofExpired && !s.proofSent,
+    // folded until asked for (EF-11, the necio test of 2026-12-22: it showed open to every account whose email the
+    // shop had not proven, also to one that never bought without it); a link that arrives, or «Hecho», opens it
+    proofUnfolded: !!s.proofOpen, proofExpanded: String(!!s.proofOpen), toggleProof: () => app.setState(st => ({ proofOpen: !st.proofOpen })),
+    proofChevron: s.proofOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down',
     signOut: () => app.signOut(),
     // algo de la cuenta (API #15): la lista y «Añádela a TradingView». Sin nada, el tutorial no tenía qué enseñar
     // («strategy.pine», «el intervalo ,», TradingView sin símbolo) o enseñaba la primera de Lite, que no es suya
@@ -296,10 +300,14 @@ function freeVals(c) {
     // key, not the text, so it follows a change of language
     freeErrOn: !!s.freeErr, freeErr: s.freeErr ? t(s.freeErr) : '', freeBd: s.freeErr ? '#c0392b' : '#e2e9f0',
     freeSentNow: s.freeSent, freeNotSent: !s.freeSent, newsOn: String(s.freeNews),
+    // while the server answers: «Enviarme el enlace» busy, like «Pagar» (aria-disabled keeps the focus on it)
+    freeBusy: s.freeBusy || null, sendBg: s.freeBusy ? '#9aa7b8' : 'linear-gradient(135deg,#0950e3,#0e7c98)',
+    sendCursor: s.freeBusy ? 'default' : 'pointer', sendShadow: s.freeBusy ? 'none' : '0 8px 20px rgba(9,80,227,.22)',
     newsBg: s.freeNews ? '#0950e3' : '#ffffff', newsBorder: s.freeNews ? '#0950e3' : '#cfd6e6', newsCheck: s.freeNews ? '✓' : '',
     toggleNews: () => app.setState(st => ({ freeNews: !st.freeNews })),
     // Enter sends; not while an input method is composing (zh, hi), where Enter picks the characters
     sendFree: () => app.sendFree(), freeKey: e => { if (e.key === 'Enter' && !e.isComposing) app.sendFree(); },
-    closeFree: () => app.closeFree()
+    closeFree: () => app.closeFree(),
+    freeInMine: s.freeSent && s.freeInMine, freeGoMine: () => { app.closeFree(); app.goMine(); }
   };
 }

@@ -79,6 +79,7 @@ def test_buy_by_clicking_then_see_it_in_my_strategies(real_app, chromium):
             # con una cuenta del núcleo: demostrar el correo con el que se pagó, a clics y con el enlace del correo
             mobile.sign_in(tab)
             tab.goto("/mine")
+            page.locator("section h2 button", has_text=es("proofTitle")).click()     # folded until asked for (EF-11)
             page.locator("section input[type=email]").fill(BUYER)
             page.get_by_role("button", name=es("sendLink"), exact=True).click()
             page.get_by_text(es("proofSent")).first.wait_for()

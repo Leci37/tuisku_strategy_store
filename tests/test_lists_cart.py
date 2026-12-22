@@ -347,3 +347,73 @@ def test_on_arrival_dictionary_favourites_and_thanks(real_app, chromium):
                 assert tab.problems() == []
             finally:
                 tab.close()
+
+
+def test_the_tradingview_chip_explains_how_to_add_it_and_connects_nothing(real_app, chromium):
+    """EF-3 (the necio test of 2026-12-22, design 05, B4): «Conectar TradingView» opened tradingview.com and turned into
+    «TradingView ● Conectado», which connects nothing (TradingView has no API for it): a buyer expected the strategy
+    to show up in TradingView by itself. Now the chip says «Cómo instalarla en TradingView» and opens the 5-step
+    tutorial, on the shop and on a strategy's page (with that strategy); no new tab, and a browser that had it
+    «connected» before no longer says so."""
+    row = real_app.test_client().get("/api/strategies?paid=1&size=1").json["rows"][0]
+    sid = row["id"]
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN + "try { localStorage.setItem('edgefolio-tv', '1'); } catch (e) {}")
+            dialog = page.locator("[role=dialog]")
+            for where in ("/", f"/s/{sid}"):
+                tab.goto(where)
+                bar = page.locator("[data-ef-bar=end]")
+                chip = bar.get_by_role("button", name=UI["instTourTitle"]["es"])
+                chip.wait_for()
+                said = bar.inner_text()
+                assert UI["tvConnected"]["es"] not in said and UI["tvConnect"]["es"] not in said, said
+                chip.click()
+                dialog.wait_for()
+                assert dialog.get_attribute("aria-label") == UI["instTourTitle"]["es"]
+                assert "1" in dialog.inner_text() and "5" in dialog.inner_text()
+                if where != "/":
+                    assert row["ticker"] in dialog.inner_text()
+                page.keyboard.press("Escape")
+                dialog.wait_for(state="detached")
+            assert len(page.context.pages) == 1, "it opened another tab"
+            assert tab.problems() == []
+        finally:
+            tab.close()
+
+
+CART_IDS = "() => { try { return JSON.parse(localStorage.getItem('edgefolio-cart-v1')).cart; } catch (e) { return null; } }"
+
+
+def test_a_double_click_on_buy_says_it_left_the_cart_and_can_be_undone(real_app, chromium):
+    """EF-7 (the necio test of 2026-12-22, design 05, B3-2): «Comprar» is a toggle, so a double click put the strategy
+    in the cart and took it out again without a word («le di y no está»). Taking one out of the cart now says so in
+    the core's toast, with its name and «Deshacer», which puts it back; putting one in says nothing."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto("/")
+            buy = page.locator("#app button", has_text=re.compile(r"^\s*Comprar\s*$")).first
+            buy.wait_for()
+            card = buy.element_handle()
+            card.click()
+            page.wait_for_function(f"() => ({CART_IDS})().length === 1")
+            sid = page.evaluate(CART_IDS)[0]
+            assert page.locator(".zt-toast").count() == 0, "putting one in says nothing"
+            card.click()                                  # the second click of the double click
+            toast = page.locator(".zt-toast", has_text="Quitada del carrito")
+            toast.wait_for()
+            row = real_app.test_client().get(f"/api/strategies/{sid}").json
+            assert page.evaluate(CART_IDS) == []
+            assert row["ticker"] in toast.inner_text()
+            undo = toast.locator(".zt-toast-action")
+            assert undo.inner_text().strip() == "Deshacer"
+            undo.click()
+            page.wait_for_function(f"id => JSON.stringify(({CART_IDS})()) === JSON.stringify([id])", arg=sid)
+            assert tab.problems() == []
+        finally:
+            tab.close()

@@ -60,7 +60,7 @@ export class App extends Component {
       lang: pageLang(), dir: pageDir(), mode: read('tuisku-sf-mode') === 'pro' ? 'pro' : 'lite',
       pview: ['table', 'rows', 'cards'].includes(pview) ? pview : 'rows',
       ...route, vw: window.innerWidth,
-      addOpen: false, openPill: '', tv: read('edgefolio-tv') === '1', cur: 'local',
+      addOpen: false, openPill: '', cur: 'local',
       q: '', liteTab: 'hot', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
       freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
@@ -69,9 +69,9 @@ export class App extends Component {
       code: savedCode(cart.code), applied: savedCode(cart.applied), codeState: '', codeOpen: !!savedCode(cart.applied), quote: null,
       favs: list(favs.favs), alerts: favs.alerts && typeof favs.alerts === 'object' ? favs.alerts : {},
       compare: [], cmpOpen: false, packOpen: false, packQ: '', packFound: [],
-      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeErr: '', dockH: 0, toastH: 0,
+      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeInMine: false, freeErr: '', freeBusy: false, dockH: 0, toastH: 0,
       // proofEmail: lo escrito en el campo; null hasta que se escribe algo (sale el de la cuenta), '' si se vació
-      me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false,
+      me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false, proofOpen: false,
       proofToken: '', proofAs: '',
       receipt: null, instStep: -1, instFor: '',
       tourStep: route.page === 'shop' && !read('edgefolio-tour-v1') ? 0 : -1,
@@ -603,7 +603,7 @@ export class App extends Component {
     this.proofBusy = true;
     post('/api/mine/proofs', { email }).then(() => {
       log.info('Email proof requested');   // sin el correo
-      this.setState({ proofSent: true, proofExpired: false, proofErr: '' });
+      this.setState({ proofSent: true, proofExpired: false, proofErr: '', proofOpen: true });
     })
       .catch(e => {
         const d = e.detail || {};
@@ -619,7 +619,7 @@ export class App extends Component {
     post('/api/mine/proofs/peek', { token }).then(r => {
       if (!r.email) {
         log.info('Email proof link no longer valid');
-        this.setState({ proofExpired: true, proofToken: '', proofAs: '' }); dropParams('proof'); return;
+        this.setState({ proofExpired: true, proofOpen: true, proofToken: '', proofAs: '' }); dropParams('proof'); return;
       }
       this.setState({ proofToken: token, proofAs: r.email, proofExpired: false });
     }).catch(e => { if (e.status === 401) toLogin(); else this.fail(e); });
@@ -635,7 +635,7 @@ export class App extends Component {
       this.mineChanged();
       this.setState({ proofToken: '', proofAs: '', proofSent: false, proofExpired: false, mine: null });
     }).catch(e => {
-      if (e.status === 400) { this.setState({ proofExpired: true, proofToken: '', proofAs: '' }); dropParams('proof'); } else this.fail(e);
+      if (e.status === 400) { this.setState({ proofExpired: true, proofOpen: true, proofToken: '', proofAs: '' }); dropParams('proof'); } else this.fail(e);
     }).then(() => { this.proofBusy = false; });
   }
 
@@ -743,33 +743,39 @@ export class App extends Component {
   // The focus goes in and back with syncModal(): the cursor in its field (not on a touch screen), and back
   // on the button that opened it when it closes.
   openFree(id) {
-    this.setState({ freeFor: id, freeSent: false, freeNews: false, freeErr: '' });
+    this.setState({ freeFor: id, freeSent: false, freeInMine: false, freeNews: false, freeErr: '' });
   }
 
   closeFree() {
-    this.setState({ freeFor: '', freeSent: false, freeNews: false, freeErr: '' });
+    this.setState({ freeFor: '', freeSent: false, freeInMine: false, freeNews: false, freeErr: '' });
   }
 
   // What is wrong with the address shows under the field (the core's texts): empty, or not an address.
   // The server checks it again; its refusal of the address goes under the field too, any other one
-  // (too many today, not free…) is a toast.
+  // (too many today, not free…) is a toast. While it waits, the button says so (freeBusy: the spinner,
+  // aria-busy, like «Pagar»; EF-8, the necio test of 2026-12-22) and a second click sends nothing.
   sendFree() {
     const s = this.state, email = s.freeEmail.trim();
     if (this.freeBusy) return;
     const err = !email ? 'errEmailRequired' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'errEmailInvalid' : '';
     if (err) { this.setState({ freeErr: err }); return; }
     this.freeBusy = true;
+    this.setState({ freeBusy: true });
+    // signed in and sent to the account's own address (or one it proved), it is in My strategies at once
+    // (mine.links_of, own=): «Hecho» says so with «Ir a Mis estrategias» (EF-5, the necio test of 2026-12-22)
+    const me = s.me && s.me.email ? s.me.email.trim().toLowerCase() : '', to = email.toLowerCase();
+    const inMine = !!me && (to === me || ((s.mine && s.mine.emails) || []).includes(to));
     post('/api/free', { id: s.freeFor, email, news: s.freeNews })
       .then(() => {
         log.info('Free strategy requested', { strategy: s.freeFor });   // sin el correo
-        this.mineChanged(); this.setState({ freeSent: true, freeErr: '', mine: null });
+        this.mineChanged(); this.setState({ freeSent: true, freeInMine: inMine, freeErr: '', mine: null });
       })
       .catch(e => {
         const d = e.detail || {};
         if (e.status === 400 && d.field === 'email' && e.key && this.state.dict && this.state.dict[e.key]) this.setState({ freeErr: e.key });
         else this.fail(e);
       })
-      .then(() => { this.freeBusy = false; });
+      .then(() => { this.freeBusy = false; this.setState({ freeBusy: false }); });
   }
 
   // ---- navigation and preferences --------------------------------------------------------------
@@ -854,12 +860,28 @@ export class App extends Component {
   }
 
 
-  // There is no TradingView API to connect to: the chip opens TradingView and remembers the choice.
-  toggleTv() {
-    const on = !this.state.tv;
-    if (on) window.open('https://www.tradingview.com/', '_blank', 'noopener');
-    write('edgefolio-tv', on ? '1' : null);
-    this.setState({ tv: on });
+  // One strategy (or the bundles that held it) just left the cart by its toggle: the core's toast says which, and
+  // «Deshacer» puts back only that, not the whole cart of then (EF-7). One toast at a time.
+  leftCart(id, out) {
+    const s = this.state, t = translator(s.dict || {}, {}, s.lang), r = this.row(id);
+    const name = r ? [r.name, r.ticker].filter(Boolean).join(' · ') : id;
+    if (!window.zt || !zt.toast) return;
+    if (this.cartToast) this.cartToast.close();
+    this.cartToast = zt.toast(t('cartRemoved', { name }), 'info', { action: { label: t('toastUndo') || zt.t('toastUndo'), run: () => {
+      this.setState(st => out.bundles
+        ? { bundles: [...st.bundles, ...out.bundles.filter(b => !st.bundles.includes(b))] }
+        : { cart: st.cart.includes(id) ? st.cart : [...st.cart, id] });
+      log.info('Cart: removal undone', { strategy: id });
+    } } });
+  }
+
+  // There is no TradingView API to connect to: the bar's chip said «Conectar TradingView» and then «Conectado»,
+  // which connected nothing (EF-3, the necio test of 2026-12-22). It opens the 5-step tutorial instead, with
+  // the strategy on screen if there is one; the old 'edgefolio-tv' choice is forgotten.
+  openInstall() {
+    const s = this.state;
+    write('edgefolio-tv', null);
+    this.setState({ instFor: s.page === 'detail' ? s.detail : s.instFor, instStep: 0 });
   }
 
   closeTour() {

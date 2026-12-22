@@ -21,10 +21,10 @@ export default function Mine(v) {
       ${v.proofOffer ? html`
         <div style="background:#fff;border:1px solid #e2e9f0;border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;max-width:460px">
           <div aria-live="polite" style="display:flex;flex-direction:column;gap:14px">
-            <h2 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px">${v.tx?.proofTitle}</h2>
-            ${v.proofSent ? html`<div style="display:flex;gap:10px;align-items:flex-start;background:#e8f7ef;color:#15603c;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600"><i class="fa-solid fa-circle-check" style="margin-top:2px"></i>${T(v.tx?.proofSent)}</div>` : null}
+            <h2 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px"><button type="button" onClick=${v.toggleProof} aria-expanded=${v.proofExpanded} style="font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;width:100%;text-align:start;display:flex;align-items:center;gap:10px;cursor:pointer">${v.tx?.proofTitle}<i class=${v.proofChevron} aria-hidden="true" style="margin-inline-start:auto;font-size:13px;color:#5a6b80"></i></button></h2>
+            ${v.proofUnfolded && v.proofSent ? html`<div style="display:flex;gap:10px;align-items:flex-start;background:#e8f7ef;color:#15603c;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600"><i class="fa-solid fa-circle-check" style="margin-top:2px"></i>${T(v.tx?.proofSent)}</div>` : null}
             </div>
-          ${v.proofNotSent ? html`
+          ${v.proofUnfolded && v.proofNotSent ? html`
             ${v.proofExpired ? html`<div role="note" style="display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;background:#fff7ec;border:1px solid #f6d9ae;font-size:13.5px"><i class="fa-solid fa-triangle-exclamation" style="color:#f79009;margin-top:2px"></i>${T(v.tx?.errProofExpired)}</div>` : null}
             <p style="margin:0;color:#5a6b80;font-size:14px">${v.tx?.proofText}</p>
             <label style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;font-weight:600;color:#5a6b80">${v.tx?.email}</span><input type="email" value=${v.proofEmail ?? ''} onInput=${v.onProofEmail} onKeyDown=${v.proofKey} aria-invalid=${v.proofErrOn} placeholder="ana@example.com" style="font-family:inherit;font-size:14px;color:#16263a;border:1px solid ${s(v.proofBd)};border-radius:10px;padding:10px 12px" />${v.proofErrOn ? html`<span role="alert" style="font-size:12px;font-weight:600;color:#c0392b">${v.proofErr}</span>` : null}</label>

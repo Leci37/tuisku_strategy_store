@@ -317,6 +317,7 @@ def main():
         # el servidor no manda otro enlace; la oferta sigue, por el correo de la propia cuenta
         if offer.count() and not pine.count():
             asked = time.time() - 1
+            page.get_by_role("button", name="Bought without an account?").click()   # folded until asked for (EF-11)
             page.locator("input[type=email]").fill(BUYER)
             button(page, "Send me the link").click()
             page.get_by_text("Check that inbox", exact=False).wait_for()

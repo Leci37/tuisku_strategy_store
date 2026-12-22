@@ -298,6 +298,7 @@ def test_done_is_announced(real_app, chromium):
             # la región ya está antes de pedir el enlace (lo que se añade a una que ya estaba es lo que se anuncia)
             page.evaluate("() => { window.__live = document.querySelector('section [aria-live=polite]'); }")
             assert live_region.locator("h2").inner_text() == say("proofTitle")
+            live_region.locator("h2 button").click()          # folded until asked for (EF-11)
             page.get_by_role("button", name=say("sendLink"), exact=True).click()
             page.get_by_text(say("proofSent")).wait_for()
             assert page.evaluate("t => window.__live.isConnected && window.__live.innerText.includes(t)", say("proofSent"))
@@ -336,3 +337,84 @@ def test_the_phone_bar_search_lands_just_under_the_fixed_bar(real_app, chromium)
                 assert tab.problems() == []
             finally:
                 tab.close()
+
+
+# the free dialog's «Enviarme el enlace» as the page shows it: aria-disabled (it keeps the focus), aria-busy and its icon
+SEND_STATE = """t => { const b = [...document.querySelectorAll('[role=dialog] button')].find(x => x.textContent.trim() === t);
+  return b ? { disabled: b.getAttribute('aria-disabled'), busy: b.getAttribute('aria-busy'), spin: !!b.querySelector('i.fa-spin') } : null; }"""
+
+
+def test_send_me_the_link_shows_it_is_sending(real_app, chromium):
+    """EF-8 (the necio test of 2026-12-22, design 05, B3-7): «Enviarme el enlace» changed nothing while it waited, and
+    a second click said nothing either. Now, like «Pagar», it is disabled and busy with a spinner until the server
+    answers (``aria-disabled``, not ``disabled``: the focus stays on it); a second click or Enter sends nothing more;
+    and «Hecho» comes when the answer does."""
+    held = []
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            page.route("**/api/free", lambda route: held.append(route))      # the server's answer, held back
+            tab.goto("/")
+            page.locator("#app button", has_text=re.compile(r"^\s*" + say("download") + r"\s*$")).first.click()
+            dialog = page.locator("[role=dialog]")
+            dialog.locator("input[type=email]").fill("ana@example.com")
+            assert page.evaluate(SEND_STATE, say("sendLink")) == {"disabled": None, "busy": None, "spin": False}
+            dialog.get_by_role("button", name=say("sendLink")).click()
+            page.wait_for_function(f"t => {{ const s = ({SEND_STATE})(t); return !!s && s.busy === 'true'; }}", arg=say("sendLink"))
+            assert page.evaluate(SEND_STATE, say("sendLink")) == {"disabled": "true", "busy": "true", "spin": True}
+            assert page.evaluate("t => document.activeElement.textContent.trim() === t", say("sendLink")), "the focus left it"
+            # a second click, and Enter in the field, while it waits: nothing more is sent
+            page.evaluate("t => [...document.querySelectorAll('[role=dialog] button')].find(x => x.textContent.trim() === t).click()",
+                          say("sendLink"))
+            dialog.locator("input[type=email]").press("Enter")
+            page.wait_for_timeout(300)
+            assert len(held) == 1, f"{len(held)} requests"
+            held[0].fulfill(status=200, content_type="application/json", body=json.dumps({"sent": True}))
+            page.get_by_text(say("freeSent", "es").split(":")[0]).wait_for()
+            assert tab.problems() == []
+        finally:
+            tab.close()
+
+
+def test_done_points_to_my_strategies_when_it_is_already_there(real_app, chromium):
+    """EF-5 (the necio test of 2026-12-22, design 05, B1.8): signed in and sent to the account's own address, the free
+    strategy is in My strategies at once, but «Hecho» only said «Mira tu correo». Now it also offers «Ir a Mis
+    estrategias», which goes there; sent to another address (not in the account until it is proven), it does not."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            client = mobile.sign_in(tab)
+            page.route("**/api/free", lambda route: route.fulfill(status=200, content_type="application/json",
+                                                                 body=json.dumps({"sent": True})))
+            tab.goto("/")
+            page.wait_for_function("() => document.querySelector('#app [data-ef-toast]') === null")
+            free = page.locator("#app button", has_text=re.compile(r"^\s*" + say("download") + r"\s*$")).first
+            dialog = page.locator("[role=dialog]")
+            done = say("freeSent").split(":")[0]
+            # to another address: «Hecho» and «Volver a la tienda», nothing more
+            free.click()
+            dialog.locator("input[type=email]").fill("someone.else@example.com")
+            dialog.get_by_role("button", name=say("sendLink")).click()
+            dialog.get_by_text(done).wait_for()
+            assert dialog.get_by_role("button", name=say("goMine")).count() == 0
+            dialog.get_by_role("button", name=say("backShop")).click()
+            dialog.wait_for(state="detached")
+            # to the account's own address (as typed, in capitals): «Ir a Mis estrategias» takes there
+            free.click()
+            dialog.locator("input[type=email]").fill(client.email.upper())
+            dialog.get_by_role("button", name=say("sendLink")).click()
+            dialog.get_by_text(done).wait_for()
+            go = dialog.get_by_role("button", name=say("goMine"))
+            assert go.count() == 1
+            # «Hecho» keeps the focus where it was (the regression of B6): on «Volver a la tienda»
+            page.wait_for_function("t => document.activeElement.textContent.trim() === t", arg=say("backShop"))
+            go.click()
+            page.wait_for_url("**/mine")
+            dialog.wait_for(state="detached")
+            assert tab.problems() == []
+        finally:
+            tab.close()

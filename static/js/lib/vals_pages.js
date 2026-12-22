@@ -296,6 +296,9 @@ function freeVals(c) {
     // key, not the text, so it follows a change of language
     freeErrOn: !!s.freeErr, freeErr: s.freeErr ? t(s.freeErr) : '', freeBd: s.freeErr ? '#c0392b' : '#e2e9f0',
     freeSentNow: s.freeSent, freeNotSent: !s.freeSent, newsOn: String(s.freeNews),
+    // while the server answers: «Enviarme el enlace» busy, like «Pagar» (aria-disabled keeps the focus on it)
+    freeBusy: s.freeBusy || null, sendBg: s.freeBusy ? '#9aa7b8' : 'linear-gradient(135deg,#0950e3,#0e7c98)',
+    sendCursor: s.freeBusy ? 'default' : 'pointer', sendShadow: s.freeBusy ? 'none' : '0 8px 20px rgba(9,80,227,.22)',
     newsBg: s.freeNews ? '#0950e3' : '#ffffff', newsBorder: s.freeNews ? '#0950e3' : '#cfd6e6', newsCheck: s.freeNews ? '✓' : '',
     toggleNews: () => app.setState(st => ({ freeNews: !st.freeNews })),
     // Enter sends; not while an input method is composing (zh, hi), where Enter picks the characters

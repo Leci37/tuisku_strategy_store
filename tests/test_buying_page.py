@@ -336,3 +336,42 @@ def test_the_phone_bar_search_lands_just_under_the_fixed_bar(real_app, chromium)
                 assert tab.problems() == []
             finally:
                 tab.close()
+
+
+# the free dialog's «Enviarme el enlace» as the page shows it: aria-disabled (it keeps the focus), aria-busy and its icon
+SEND_STATE = """t => { const b = [...document.querySelectorAll('[role=dialog] button')].find(x => x.textContent.trim() === t);
+  return b ? { disabled: b.getAttribute('aria-disabled'), busy: b.getAttribute('aria-busy'), spin: !!b.querySelector('i.fa-spin') } : null; }"""
+
+
+def test_send_me_the_link_shows_it_is_sending(real_app, chromium):
+    """EF-8 (the necio test of 2026-12-22, design 05, B3-7): «Enviarme el enlace» changed nothing while it waited, and
+    a second click said nothing either. Now, like «Pagar», it is disabled and busy with a spinner until the server
+    answers (``aria-disabled``, not ``disabled``: the focus stays on it); a second click or Enter sends nothing more;
+    and «Hecho» comes when the answer does."""
+    held = []
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            page.route("**/api/free", lambda route: held.append(route))      # the server's answer, held back
+            tab.goto("/")
+            page.locator("#app button", has_text=re.compile(r"^\s*" + say("download") + r"\s*$")).first.click()
+            dialog = page.locator("[role=dialog]")
+            dialog.locator("input[type=email]").fill("ana@example.com")
+            assert page.evaluate(SEND_STATE, say("sendLink")) == {"disabled": None, "busy": None, "spin": False}
+            dialog.get_by_role("button", name=say("sendLink")).click()
+            page.wait_for_function(f"t => {{ const s = ({SEND_STATE})(t); return !!s && s.busy === 'true'; }}", arg=say("sendLink"))
+            assert page.evaluate(SEND_STATE, say("sendLink")) == {"disabled": "true", "busy": "true", "spin": True}
+            assert page.evaluate("t => document.activeElement.textContent.trim() === t", say("sendLink")), "the focus left it"
+            # a second click, and Enter in the field, while it waits: nothing more is sent
+            page.evaluate("t => [...document.querySelectorAll('[role=dialog] button')].find(x => x.textContent.trim() === t).click()",
+                          say("sendLink"))
+            dialog.locator("input[type=email]").press("Enter")
+            page.wait_for_timeout(300)
+            assert len(held) == 1, f"{len(held)} requests"
+            held[0].fulfill(status=200, content_type="application/json", body=json.dumps({"sent": True}))
+            page.get_by_text(say("freeSent", "es").split(":")[0]).wait_for()
+            assert tab.problems() == []
+        finally:
+            tab.close()

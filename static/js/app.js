@@ -69,7 +69,7 @@ export class App extends Component {
       code: savedCode(cart.code), applied: savedCode(cart.applied), codeState: '', codeOpen: !!savedCode(cart.applied), quote: null,
       favs: list(favs.favs), alerts: favs.alerts && typeof favs.alerts === 'object' ? favs.alerts : {},
       compare: [], cmpOpen: false, packOpen: false, packQ: '', packFound: [],
-      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeErr: '', dockH: 0, toastH: 0,
+      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeErr: '', freeBusy: false, dockH: 0, toastH: 0,
       // proofEmail: lo escrito en el campo; null hasta que se escribe algo (sale el de la cuenta), '' si se vació
       me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false,
       proofToken: '', proofAs: '',
@@ -752,13 +752,15 @@ export class App extends Component {
 
   // What is wrong with the address shows under the field (the core's texts): empty, or not an address.
   // The server checks it again; its refusal of the address goes under the field too, any other one
-  // (too many today, not free…) is a toast.
+  // (too many today, not free…) is a toast. While it waits, the button says so (freeBusy: the spinner,
+  // aria-busy, like «Pagar»; EF-8, the necio test of 2026-12-22) and a second click sends nothing.
   sendFree() {
     const s = this.state, email = s.freeEmail.trim();
     if (this.freeBusy) return;
     const err = !email ? 'errEmailRequired' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'errEmailInvalid' : '';
     if (err) { this.setState({ freeErr: err }); return; }
     this.freeBusy = true;
+    this.setState({ freeBusy: true });
     post('/api/free', { id: s.freeFor, email, news: s.freeNews })
       .then(() => {
         log.info('Free strategy requested', { strategy: s.freeFor });   // sin el correo
@@ -769,7 +771,7 @@ export class App extends Component {
         if (e.status === 400 && d.field === 'email' && e.key && this.state.dict && this.state.dict[e.key]) this.setState({ freeErr: e.key });
         else this.fail(e);
       })
-      .then(() => { this.freeBusy = false; });
+      .then(() => { this.freeBusy = false; this.setState({ freeBusy: false }); });
   }
 
   // ---- navigation and preferences --------------------------------------------------------------

@@ -347,3 +347,38 @@ def test_on_arrival_dictionary_favourites_and_thanks(real_app, chromium):
                 assert tab.problems() == []
             finally:
                 tab.close()
+
+
+def test_the_tradingview_chip_explains_how_to_add_it_and_connects_nothing(real_app, chromium):
+    """EF-3 (the necio test of 2026-12-22, design 05, B4): «Conectar TradingView» opened tradingview.com and turned into
+    «TradingView ● Conectado», which connects nothing (TradingView has no API for it): a buyer expected the strategy
+    to show up in TradingView by itself. Now the chip says «Cómo instalarla en TradingView» and opens the 5-step
+    tutorial, on the shop and on a strategy's page (with that strategy); no new tab, and a browser that had it
+    «connected» before no longer says so."""
+    row = real_app.test_client().get("/api/strategies?paid=1&size=1").json["rows"][0]
+    sid = row["id"]
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN + "try { localStorage.setItem('edgefolio-tv', '1'); } catch (e) {}")
+            dialog = page.locator("[role=dialog]")
+            for where in ("/", f"/s/{sid}"):
+                tab.goto(where)
+                bar = page.locator("[data-ef-bar=end]")
+                chip = bar.get_by_role("button", name=UI["instTourTitle"]["es"])
+                chip.wait_for()
+                said = bar.inner_text()
+                assert UI["tvConnected"]["es"] not in said and UI["tvConnect"]["es"] not in said, said
+                chip.click()
+                dialog.wait_for()
+                assert dialog.get_attribute("aria-label") == UI["instTourTitle"]["es"]
+                assert "1" in dialog.inner_text() and "5" in dialog.inner_text()
+                if where != "/":
+                    assert row["ticker"] in dialog.inner_text()
+                page.keyboard.press("Escape")
+                dialog.wait_for(state="detached")
+            assert len(page.context.pages) == 1, "it opened another tab"
+            assert tab.problems() == []
+        finally:
+            tab.close()

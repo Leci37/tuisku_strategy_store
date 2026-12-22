@@ -60,7 +60,7 @@ export class App extends Component {
       lang: pageLang(), dir: pageDir(), mode: read('tuisku-sf-mode') === 'pro' ? 'pro' : 'lite',
       pview: ['table', 'rows', 'cards'].includes(pview) ? pview : 'rows',
       ...route, vw: window.innerWidth,
-      addOpen: false, openPill: '', tv: read('edgefolio-tv') === '1', cur: 'local',
+      addOpen: false, openPill: '', cur: 'local',
       q: '', liteTab: 'hot', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
       freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
@@ -860,12 +860,13 @@ export class App extends Component {
   }
 
 
-  // There is no TradingView API to connect to: the chip opens TradingView and remembers the choice.
-  toggleTv() {
-    const on = !this.state.tv;
-    if (on) window.open('https://www.tradingview.com/', '_blank', 'noopener');
-    write('edgefolio-tv', on ? '1' : null);
-    this.setState({ tv: on });
+  // There is no TradingView API to connect to: the bar's chip said «Conectar TradingView» and then «Conectado»,
+  // which connected nothing (EF-3, the necio test of 2026-12-22). It opens the 5-step tutorial instead, with
+  // the strategy on screen if there is one; the old 'edgefolio-tv' choice is forgotten.
+  openInstall() {
+    const s = this.state;
+    write('edgefolio-tv', null);
+    this.setState({ instFor: s.page === 'detail' ? s.detail : s.instFor, instStep: 0 });
   }
 
   closeTour() {

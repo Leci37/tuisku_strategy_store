@@ -2,7 +2,7 @@
 """Mis estrategias en un Chromium de verdad (el kit del núcleo, ``testing.mobile``) sobre el catálogo de verdad
 (``real_app``).
 
-- «¿Compraste sin cuenta?»: un correo vacío o mal escrito no se manda y lo dice bajo el campo (los textos del
+- «¿Compraste sin cuenta?», plegado hasta que se pide (EF-11, 2026-12-22): un correo vacío o mal escrito no se manda y lo dice bajo el campo (los textos del
   núcleo, el borde rojo, ``aria-invalid``), como la gratis; también el rechazo del servidor a la dirección. El
   campo se puede vaciar (antes volvía el correo de la cuenta), e Intro no manda mientras se compone (zh, hi).
 - Mandado, «Hecho» se queda, también cuando el bloque salió por un enlace usado; y pedir un correo que la
@@ -54,6 +54,7 @@ def test_the_proof_field_says_what_is_wrong_and_done_stays(real_app, chromium):
             client = mobile.sign_in(tab)
             tab.goto("/mine")
             field, send = page.locator(FIELD), page.get_by_role("button", name=UI["sendLink"]["es"], exact=True)
+            page.locator("section h2 button", has_text=UI["proofTitle"]["es"]).click()   # folded until asked for (EF-11)
             field.wait_for()
             assert field.input_value() == client.email and field.get_attribute("aria-invalid") == "false"
             empty, invalid = page.evaluate("() => [zt.t('errEmailRequired'), zt.t('errEmailInvalid')]")
@@ -218,5 +219,37 @@ def test_an_answer_cut_halfway_is_a_network_failure_not_a_script_error(real_app,
                 tab.goto("/mine")
             page.wait_for_timeout(300)
             assert toast.count() == 0 and tab.problems() == [], tab.problems()
+        finally:
+            tab.close()
+
+
+def test_bought_without_an_account_is_folded_until_asked_for(real_app, chromium):
+    """EF-11 (the necio test of 2026-12-22, design 05, B1.9): «¿Compraste sin cuenta?» showed open on every visit to My
+    strategies of an account whose email the shop has not proven, with its field and «Enviarme el enlace», also to
+    someone who never bought without one. Now it is folded: its title is a button (``aria-expanded``) that opens the
+    same block as before (the field with the account's email). Reached by a used or expired link, it comes open."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            client = mobile.sign_in(tab)
+            tab.goto("/mine")
+            title = page.locator("section h2 button", has_text=UI["proofTitle"]["es"])
+            title.wait_for()
+            assert title.get_attribute("aria-expanded") == "false"
+            assert page.locator(FIELD).count() == 0 and page.get_by_text(UI["proofText"]["es"]).count() == 0
+            title.click()
+            page.locator(FIELD).wait_for()
+            assert title.get_attribute("aria-expanded") == "true"
+            assert page.locator(FIELD).input_value() == client.email
+            page.get_by_text(UI["proofText"]["es"]).wait_for()
+            title.click()                                     # and folds again
+            page.locator(FIELD).wait_for(state="detached")
+            # a used link: the block comes open, with what happened
+            tab.goto("/mine?proof=" + "x" * 32)
+            page.get_by_text(UI["errProofExpired"]["es"]).wait_for()
+            assert page.locator(FIELD).count() == 1 and title.get_attribute("aria-expanded") == "true"
+            assert asked(live) and all(r[1] == "/api/mine/proofs/peek" for r in asked(live))
         finally:
             tab.close()

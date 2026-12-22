@@ -220,6 +220,10 @@ function mineVals(c) {
     // del servidor): la clave, no el texto, para que siga al idioma
     proofErrOn: !!s.proofErr, proofErr: s.proofErr ? t(s.proofErr) : '', proofBd: s.proofErr ? '#c0392b' : '#e2e9f0',
     proofSent: s.proofSent, proofNotSent: !s.proofSent, proofExpired: s.proofExpired && !s.proofSent,
+    // folded until asked for (EF-11, the necio test of 2026-12-22: it showed open to every account whose email the
+    // shop had not proven, also to one that never bought without it); a link that arrives, or «Hecho», opens it
+    proofUnfolded: !!s.proofOpen, proofExpanded: String(!!s.proofOpen), toggleProof: () => app.setState(st => ({ proofOpen: !st.proofOpen })),
+    proofChevron: s.proofOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down',
     signOut: () => app.signOut(),
     // algo de la cuenta (API #15): la lista y «Añádela a TradingView». Sin nada, el tutorial no tenía qué enseñar
     // («strategy.pine», «el intervalo ,», TradingView sin símbolo) o enseñaba la primera de Lite, que no es suya

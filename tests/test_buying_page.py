@@ -298,6 +298,7 @@ def test_done_is_announced(real_app, chromium):
             # la región ya está antes de pedir el enlace (lo que se añade a una que ya estaba es lo que se anuncia)
             page.evaluate("() => { window.__live = document.querySelector('section [aria-live=polite]'); }")
             assert live_region.locator("h2").inner_text() == say("proofTitle")
+            live_region.locator("h2 button").click()          # folded until asked for (EF-11)
             page.get_by_role("button", name=say("sendLink"), exact=True).click()
             page.get_by_text(say("proofSent")).wait_for()
             assert page.evaluate("t => window.__live.isConnected && window.__live.innerText.includes(t)", say("proofSent"))

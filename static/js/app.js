@@ -71,7 +71,7 @@ export class App extends Component {
       compare: [], cmpOpen: false, packOpen: false, packQ: '', packFound: [],
       freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeInMine: false, freeErr: '', freeBusy: false, dockH: 0, toastH: 0,
       // proofEmail: lo escrito en el campo; null hasta que se escribe algo (sale el de la cuenta), '' si se vació
-      me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false,
+      me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false, proofOpen: false,
       proofToken: '', proofAs: '',
       receipt: null, instStep: -1, instFor: '',
       tourStep: route.page === 'shop' && !read('edgefolio-tour-v1') ? 0 : -1,
@@ -603,7 +603,7 @@ export class App extends Component {
     this.proofBusy = true;
     post('/api/mine/proofs', { email }).then(() => {
       log.info('Email proof requested');   // sin el correo
-      this.setState({ proofSent: true, proofExpired: false, proofErr: '' });
+      this.setState({ proofSent: true, proofExpired: false, proofErr: '', proofOpen: true });
     })
       .catch(e => {
         const d = e.detail || {};
@@ -619,7 +619,7 @@ export class App extends Component {
     post('/api/mine/proofs/peek', { token }).then(r => {
       if (!r.email) {
         log.info('Email proof link no longer valid');
-        this.setState({ proofExpired: true, proofToken: '', proofAs: '' }); dropParams('proof'); return;
+        this.setState({ proofExpired: true, proofOpen: true, proofToken: '', proofAs: '' }); dropParams('proof'); return;
       }
       this.setState({ proofToken: token, proofAs: r.email, proofExpired: false });
     }).catch(e => { if (e.status === 401) toLogin(); else this.fail(e); });
@@ -635,7 +635,7 @@ export class App extends Component {
       this.mineChanged();
       this.setState({ proofToken: '', proofAs: '', proofSent: false, proofExpired: false, mine: null });
     }).catch(e => {
-      if (e.status === 400) { this.setState({ proofExpired: true, proofToken: '', proofAs: '' }); dropParams('proof'); } else this.fail(e);
+      if (e.status === 400) { this.setState({ proofExpired: true, proofOpen: true, proofToken: '', proofAs: '' }); dropParams('proof'); } else this.fail(e);
     }).then(() => { this.proofBusy = false; });
   }
 

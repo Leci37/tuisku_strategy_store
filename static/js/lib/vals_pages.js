@@ -303,6 +303,7 @@ function freeVals(c) {
     toggleNews: () => app.setState(st => ({ freeNews: !st.freeNews })),
     // Enter sends; not while an input method is composing (zh, hi), where Enter picks the characters
     sendFree: () => app.sendFree(), freeKey: e => { if (e.key === 'Enter' && !e.isComposing) app.sendFree(); },
-    closeFree: () => app.closeFree()
+    closeFree: () => app.closeFree(),
+    freeInMine: s.freeSent && s.freeInMine, freeGoMine: () => { app.closeFree(); app.goMine(); }
   };
 }

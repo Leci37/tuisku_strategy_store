@@ -19,6 +19,7 @@ export default function Dialogs(v) {
           ` : null}
         ${v.freeSentNow ? html`
           <div style="display:flex;gap:10px;align-items:flex-start;background:#e8f7ef;color:#15603c;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600"><i class="fa-solid fa-circle-check" style="margin-top:2px"></i>${T(v.tx?.freeSent)}</div>
+          ${v.freeInMine ? html`<button onClick=${v.freeGoMine} style="font-family:inherit;background:linear-gradient(135deg,#0950e3,#0e7c98);border:none;color:#fff;font-weight:700;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>${v.tx?.goMine}</button>` : null}
           <button data-ef-focus onClick=${v.closeFree} style="font-family:inherit;background:#fff;border:1px solid #e2e9f0;color:#16263a;font-weight:600;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer">${v.tx?.backShop}</button>
           ` : null}
         </div>

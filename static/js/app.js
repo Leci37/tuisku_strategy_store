@@ -69,7 +69,7 @@ export class App extends Component {
       code: savedCode(cart.code), applied: savedCode(cart.applied), codeState: '', codeOpen: !!savedCode(cart.applied), quote: null,
       favs: list(favs.favs), alerts: favs.alerts && typeof favs.alerts === 'object' ? favs.alerts : {},
       compare: [], cmpOpen: false, packOpen: false, packQ: '', packFound: [],
-      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeErr: '', freeBusy: false, dockH: 0, toastH: 0,
+      freeFor: '', freeEmail: '', freeNews: false, freeSent: false, freeInMine: false, freeErr: '', freeBusy: false, dockH: 0, toastH: 0,
       // proofEmail: lo escrito en el campo; null hasta que se escribe algo (sale el de la cuenta), '' si se vació
       me: props.signedIn ? null : { email: null }, mine: null, proofEmail: null, proofErr: '', proofSent: false, proofExpired: false,
       proofToken: '', proofAs: '',
@@ -743,11 +743,11 @@ export class App extends Component {
   // The focus goes in and back with syncModal(): the cursor in its field (not on a touch screen), and back
   // on the button that opened it when it closes.
   openFree(id) {
-    this.setState({ freeFor: id, freeSent: false, freeNews: false, freeErr: '' });
+    this.setState({ freeFor: id, freeSent: false, freeInMine: false, freeNews: false, freeErr: '' });
   }
 
   closeFree() {
-    this.setState({ freeFor: '', freeSent: false, freeNews: false, freeErr: '' });
+    this.setState({ freeFor: '', freeSent: false, freeInMine: false, freeNews: false, freeErr: '' });
   }
 
   // What is wrong with the address shows under the field (the core's texts): empty, or not an address.
@@ -761,10 +761,14 @@ export class App extends Component {
     if (err) { this.setState({ freeErr: err }); return; }
     this.freeBusy = true;
     this.setState({ freeBusy: true });
+    // signed in and sent to the account's own address (or one it proved), it is in My strategies at once
+    // (mine.links_of, own=): «Hecho» says so with «Ir a Mis estrategias» (EF-5, the necio test of 2026-12-22)
+    const me = s.me && s.me.email ? s.me.email.trim().toLowerCase() : '', to = email.toLowerCase();
+    const inMine = !!me && (to === me || ((s.mine && s.mine.emails) || []).includes(to));
     post('/api/free', { id: s.freeFor, email, news: s.freeNews })
       .then(() => {
         log.info('Free strategy requested', { strategy: s.freeFor });   // sin el correo
-        this.mineChanged(); this.setState({ freeSent: true, freeErr: '', mine: null });
+        this.mineChanged(); this.setState({ freeSent: true, freeInMine: inMine, freeErr: '', mine: null });
       })
       .catch(e => {
         const d = e.detail || {};

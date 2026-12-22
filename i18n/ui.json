@@ -407,6 +407,16 @@
     "ar": "في السلة",
     "hi": "कार्ट में है"
   },
+  "cartRemoved": {
+    "es": "Quitada del carrito: {name}",
+    "en": "Removed from the cart: {name}",
+    "pt": "Retirada do carrinho: {name}",
+    "fr": "Retirée du panier : {name}",
+    "de": "Aus dem Warenkorb entfernt: {name}",
+    "zh": "已从购物车移除：{name}",
+    "ar": "أُزيلت من السلة: {name}",
+    "hi": "कार्ट से हटाई गई: {name}"
+  },
   "ownedYours": {
     "es": "Ya es tuya",
     "en": "Already yours",

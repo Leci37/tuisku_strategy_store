@@ -652,3 +652,13 @@ is the usual refusal (`errRequest`, field `col`), with its line. Its test is in 
 |---|---|---|---|
 | Client | 37 | 38 | ≥ 30 |
 | Endpoint | 30 (shop) | 31 (shop) | ≥ 30 |
+
+## The necio test's fixes, 2026-12-22
+
+«Comprar» is a toggle; taking a strategy out of the cart now shows the core's toast with «Deshacer» (EF-7). Undoing
+it brings one client line, INFO `Cart: removal undone | strategy=` (`static/js/app.js`, `leftCart`), by the
+strategy's id. Taking it out writes nothing: it is the page's state, like putting it in.
+
+| Layer | Before | After | Target |
+|---|---|---|---|
+| Client | 38 | 39 | ≥ 30 |

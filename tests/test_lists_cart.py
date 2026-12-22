@@ -382,3 +382,38 @@ def test_the_tradingview_chip_explains_how_to_add_it_and_connects_nothing(real_a
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+CART_IDS = "() => { try { return JSON.parse(localStorage.getItem('edgefolio-cart-v1')).cart; } catch (e) { return null; } }"
+
+
+def test_a_double_click_on_buy_says_it_left_the_cart_and_can_be_undone(real_app, chromium):
+    """EF-7 (the necio test of 2026-12-22, design 05, B3-2): «Comprar» is a toggle, so a double click put the strategy
+    in the cart and took it out again without a word («le di y no está»). Taking one out of the cart now says so in
+    the core's toast, with its name and «Deshacer», which puts it back; putting one in says nothing."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto("/")
+            buy = page.locator("#app button", has_text=re.compile(r"^\s*Comprar\s*$")).first
+            buy.wait_for()
+            card = buy.element_handle()
+            card.click()
+            page.wait_for_function(f"() => ({CART_IDS})().length === 1")
+            sid = page.evaluate(CART_IDS)[0]
+            assert page.locator(".zt-toast").count() == 0, "putting one in says nothing"
+            card.click()                                  # the second click of the double click
+            toast = page.locator(".zt-toast", has_text="Quitada del carrito")
+            toast.wait_for()
+            row = real_app.test_client().get(f"/api/strategies/{sid}").json
+            assert page.evaluate(CART_IDS) == []
+            assert row["ticker"] in toast.inner_text()
+            undo = toast.locator(".zt-toast-action")
+            assert undo.inner_text().strip() == "Deshacer"
+            undo.click()
+            page.wait_for_function(f"id => JSON.stringify(({CART_IDS})()) === JSON.stringify([id])", arg=sid)
+            assert tab.problems() == []
+        finally:
+            tab.close()

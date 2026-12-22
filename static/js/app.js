@@ -860,6 +860,21 @@ export class App extends Component {
   }
 
 
+  // One strategy (or the bundles that held it) just left the cart by its toggle: the core's toast says which, and
+  // «Deshacer» puts back only that, not the whole cart of then (EF-7). One toast at a time.
+  leftCart(id, out) {
+    const s = this.state, t = translator(s.dict || {}, {}, s.lang), r = this.row(id);
+    const name = r ? [r.name, r.ticker].filter(Boolean).join(' · ') : id;
+    if (!window.zt || !zt.toast) return;
+    if (this.cartToast) this.cartToast.close();
+    this.cartToast = zt.toast(t('cartRemoved', { name }), 'info', { action: { label: t('toastUndo') || zt.t('toastUndo'), run: () => {
+      this.setState(st => out.bundles
+        ? { bundles: [...st.bundles, ...out.bundles.filter(b => !st.bundles.includes(b))] }
+        : { cart: st.cart.includes(id) ? st.cart : [...st.cart, id] });
+      log.info('Cart: removal undone', { strategy: id });
+    } } });
+  }
+
   // There is no TradingView API to connect to: the bar's chip said «Conectar TradingView» and then «Conectado»,
   // which connected nothing (EF-3, the necio test of 2026-12-22). It opens the 5-step tutorial instead, with
   // the strategy on screen if there is one; the old 'edgefolio-tv' choice is forgotten.

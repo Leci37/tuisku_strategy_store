@@ -806,7 +806,8 @@ export class App extends Component {
 
   setMode(mode) {
     write('tuisku-sf-mode', mode);
-    this.setState({ mode });
+    // Pro's switch for a buyer's collection has no sign in Lite: it stays on only for whoever the collection is of (EF-28)
+    this.setState(st => ({ mode, ...(mode !== 'pro' && st.col && st.col !== (st.me && st.me.collection) ? { col: '' } : {}) }));
     if (this.state.page !== 'shop') this.go({ page: 'shop' });
   }
 

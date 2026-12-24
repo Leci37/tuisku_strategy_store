@@ -147,7 +147,7 @@ function proVals(c, seg) {
     }),
     // la × de cada filtro dice cuál quita
     activeChips: chips.map(ch => ({ ...ch, clearLabel: t('removeName', { name: ch.label }) })), hasActive: chips.length > 0,
-    resetAll: () => app.setState({ sel: {}, rg: {}, draft: {}, freeOnly: false, q: '', openSel: '', moreOpen: '' }),
+    resetAll: () => app.setState({ sel: {}, rg: {}, draft: {}, freeOnly: false, col: '', q: '', openSel: '', moreOpen: '' }),
     toggleFree: () => app.setState(st => ({ freeOnly: !st.freeOnly })), freeOn: String(s.freeOnly),
     // A buyer's collection (the catalogue's "collection" column, /api/config collections): hidden unless ticked
     colShown: !!(s.cfg && s.cfg.collections && s.cfg.collections.length), colOn: String(!!s.col),

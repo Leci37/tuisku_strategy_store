@@ -878,10 +878,31 @@ export class App extends Component {
   // There is no TradingView API to connect to: the bar's chip said «Conectar TradingView» and then «Conectado»,
   // which connected nothing (EF-3, the necio test of 2026-12-22). It opens the 5-step tutorial instead, with
   // the strategy on screen if there is one; the old 'edgefolio-tv' choice is forgotten.
+  // The tutorial shows a strategy (its symbol, interval and chart: step 3): on a strategy's page, that one; else what
+  // is on screen or any row the page has seen; with none (an empty My strategies, a legal page, Lite before its list
+  // arrives), it asks the server for one before opening (EF-3b, 2026-12-24: in Pro, step 3 said «Busca  y elige el
+  // intervalo ,», with a blank chart and «Abrir  en TradingView»).
   openInstall() {
     const s = this.state;
     write('edgefolio-tv', null);
-    this.setState({ instFor: s.page === 'detail' ? s.detail : s.instFor, instStep: 0 });
+    const shown = s.page === 'detail' ? s.detail : (this.instExample() || {}).id;
+    if (shown) { this.setState({ instFor: shown, instStep: 0 }); return; }
+    if (this.instAsking) return;
+    this.instAsking = true;
+    api(this.inLang('/api/strategies?sort=hot&size=1')).then(d => {
+      const r = (d && d.rows && d.rows[0]) || null;
+      if (!r) { log.warn('Install tutorial not opened: the catalogue gave no strategy to show'); return; }
+      this.keep([r]);
+      this.setState({ instFor: r.id, instStep: 0 });
+    }).catch(e => this.fail(e)).then(() => { this.instAsking = false; });
+  }
+
+  // The strategy the install tutorial shows: the one it was opened for, the receipt's, the account's, the first of
+  // Lite's or Pro's list, or any the page has seen; null if there is none yet.
+  instExample() {
+    const s = this.state, first = list => (list && list[0]) || null;
+    return this.row(s.instFor) || first(s.receipt && s.receipt.downloads) || first(((s.mine && s.mine.items) || []).map(x => x.row))
+      || first(s.lite) || first(s.pro) || this.rows.values().next().value || null;
   }
 
   closeTour() {

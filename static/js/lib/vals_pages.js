@@ -266,8 +266,7 @@ function thanksVals(c) {
 function installVals(c) {
   const { app, s, t, f } = c;
   const IS = s.instStep;
-  const firstOf = list => (list && list[0]) || null;
-  const r0 = app.row(s.instFor) || firstOf(s.receipt && s.receipt.downloads) || firstOf(((s.mine && s.mine.items) || []).map(x => x.row)) || firstOf(s.lite) || {};
+  const r0 = app.instExample() || {};   // never {} once open from the bar's chip (app.openInstall, EF-3b)
   const iv = tvInterval(r0.interval || '');
   const go = n => app.setState({ instStep: n });
   const closeInst = () => app.closeInst();

@@ -662,3 +662,7 @@ strategy's id. Taking it out writes nothing: it is the page's state, like puttin
 | Layer | Before | After | Target |
 |---|---|---|---|
 | Client | 38 | 39 | ≥ 30 |
+
+On 2026-12-24 (EF-3b), the bar's «Cómo instalarla en TradingView» asks the server for an example strategy when the page
+has none: if the catalogue gives none, WARNING `Install tutorial not opened: the catalogue gave no strategy to show`
+(`static/js/app.js`, `openInstall`); a failed request is `App.fail`'s, with its line. Client: 39 → 40.

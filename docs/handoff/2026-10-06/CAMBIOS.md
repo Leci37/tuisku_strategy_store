@@ -120,7 +120,13 @@ Se queda como está; el diseño no lo enseña o lo simula:
   del núcleo sólo sale con sesión; ver «Para el núcleo»).
 - **`dir="auto"`** en los nombres latinos, para el árabe; los deslizadores del árbol se quedan de izquierda
   a derecha.
-- **El carrito** se guarda en este navegador (`edgefolio-cart-v1`).
+- **El carrito** se guarda en este navegador (`edgefolio-cart-v1`). Mientras llega su primer presupuesto dice «…», no 0.
+- **Lo del test necio del 24-12-2026** (`docs/ESTADO.md`, EF-18 a EF-24): con algo escrito en el buscador de Lite,
+  los resultados (o «Ninguna estrategia coincide», en `#5a6b80`) van antes que los lotes, y Intro lleva a ellos; los
+  enlaces pequeños de las fichas y de la página de una estrategia miden 24 px de alto como poco; el verde azulado
+  sobre fondo pálido es `#0b6f88` (el del diseño, `#0e7c98`, se quedaba en 4,26:1); los dos gráficos de la estrategia
+  se abren en grande; en los pasos 4 y 5 del tutorial de instalación, «Save» y «Add to chart» se apartan de la ×; y en
+  «Cómo decide», los valores que salen del mismo indicador se mueven juntos (`TIED`, en `tree.js`).
 - **Esc** no cierra el menú de idioma desde la tienda: es del núcleo, y lo cierra él.
 - **La escalera** dice «Añade 53,01 US$» donde el diseño dice 53,00: un tramo cuenta por encima de su
   importe (la regla del propio diseño), así que falta un céntimo más. El ejemplo del diseño se queda corto.

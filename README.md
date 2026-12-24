@@ -178,7 +178,7 @@ orders). The paid-script tests (`test_formats.py`, `test_cli.py`) take the scrip
 that parses the script of every catalogue strategy is skipped with the history ones too: those belong to the old
 catalogue (it is the one skip of every run), and it only runs with `STRATEGIES_DIR` on the real scripts. The browser
 tests (`test_phone_bar.py`, `test_keyboard.py`, `test_listing_page.py`, `test_buying_page.py`, `test_mine_page.py`,
-`test_page_inputs.py`, `test_walkthrough.py` and `test_scales.py`, and part of `test_lists_cart.py`,
+`test_page_inputs.py`, `test_walkthrough.py`, `test_flow.py`, `test_necio.py` and `test_scales.py`, and part of `test_lists_cart.py`,
 `test_strategy_page.py`, `test_tree.py`, `test_texts.py` and `test_logs.py`) use a Chromium (the core's kit,
 `testing.mobile`); without it they are skipped and test nothing.
 
@@ -216,6 +216,8 @@ launching Chromium costs 1–2 s each time, and CI minutes are paid for (in Sola
 | `test_listing_page.py` | in a Chromium, what the shop says about its catalogue: out of how many tried in the overfitting notice, the grade cutoffs, and «Desde su publicación» only with figures |
 | `test_buying_page.py` | in a Chromium, «Ya es tuya» in Lite, Pro and the strategy page (no price) and the cart that loses it with its notice; the Thanks screen, which does not refuse what was just paid; the update only until expiry; the free strategy on a phone in landscape; «Hecho» announced; the Pro search box under the bar |
 | `test_walkthrough.py` | in a Chromium, the purchase path end to end, click by click: «Comprar» in Lite, the search box, the strategy page and «Añadir al carrito», «Pagar» with the fake PayPal, Thanks with what was paid; then, with an account, «¿Compraste sin cuenta?», the email's link, «Sí, … es mío» and My strategies with the purchase (half a minute) |
+| `test_flow.py` | in a Chromium, the main road of `docs/FLUJO_USUARIO.md` by clicks, without paying: search (with a typo), the strategy page and its charts, «Cómo decide» and Back, a free one, its .pine from Mis estrategias, and again another day |
+| `test_necio.py` | in a Chromium, one test per finding of the necio test of 2026-12-24 (EF-18 to EF-24 of `docs/ESTADO.md`): the answer of a search first, the tree's values that agree, no «0 €» while the price arrives, 24 px and contrast, the tutorial's ×, the double click on Favoritas, the charts at full size |
 | `test_strategy_page.py`, `test_scales.py` | in a Chromium, the strategy page: TradingView's time frame, the indicator's explanation in the page's language, a free strategy, «Ya es tuya», the tab title, «Cómo decide» asked for again and following the cart; Pro's scales and the strategy page's bars, from the catalogue |
 | `test_tree.py`, `test_mine_page.py` | «Cómo decide»: every pattern and value of the published previews with its name, in the 8 languages; in a Chromium, the tab as a visitor (with the published levels or, without them, with each result's score; the scale and signs in Arabic; the sentence saying how many trees the forest has) and as the owner, and on a phone. My strategies in a Chromium: the email proof, favourites, the tutorial and a cut-off answer |
 | `test_logs.py` | the logs (rule 25, `docs/tecnico/LOGS.md`): each state change, refusal, task and outside failure leaves its line, with ids and counts, never an email, what was typed, a discount code or a link token; in a Chromium, the page's views and failures |

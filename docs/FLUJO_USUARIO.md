@@ -157,7 +157,7 @@
 | Zone | What happens | Call |
 |---|---|---|
 | **Ticker strip** | 12 paid strategies in `hot` order: each ticker's best %, in turns (today starting with SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU). Not clickable. It doesn't move by itself: it scrolls sideways | API #2 `paid=1&sort=hot&size=12` |
-| **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts | API #2 `q=…` (100 at most), 150 ms after the last key |
+| **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts. While something is typed, the answer goes right under the notice and the bundles after it (EF-18). **Enter** (the phone keyboard's «Search») leaves the box and, if the answer is not in the upper half of the screen, brings it just under the bar | API #2 `q=…` (100 at most), 150 ms after the last key |
 | **Tabs** | In this order: Destacadas (`hot`, free ones included), Tasa de acierto (`win`, highest first), Acciones, Cripto, **Novedades · N** (published in the last `NEW_DAYS`, 30 days, counted by UTC day; N = `counts.new`, over the whole catalogue) and Gratis. All in `hot` order except Tasa de acierto. Novedades is hidden while N is 0, unless it is the selected tab: since the whole catalogue was published on 13 Oct 2026, from 13 Nov 2026 on (today). Clicking the selected tab fetches its first page again, with the current search | API #2 `tab=…` |
 | **List** | 24 cards. «Mostrando N de M», with the server's total | API #2 `size=24&page=1` |
 | **Ver más** | Adds the next 24. Only while more remain | API #2 `page=2…` |
@@ -208,7 +208,7 @@ Only the newest response counts: an old search arriving late doesn't overwrite t
 | **Grade** A–D | [Server] How much evidence backs the backtest, by closed trades: A from 100, B from 50, C from 25, D below (`GRADE_CUTOFFS`, sent by API #1). On hover, the explanation with the cut-offs: «Muestra: 37 operaciones cerradas. Menos operaciones, más riesgo de sobreajuste. A desde 100 operaciones, B desde 50, C desde 25; D, menos de 25.» (`gradeTip`, `gradeCuts`); 📱 without a mouse it can't be seen. Today 8 are B, 22 C and 64 D: none has more than 63 trades |
 | «Novedades» | Shows if `is_new` [Server, `NEW_DAYS`]. Today on none (see the Novedades tab) |
 | «Desde su publicación» | The server's `live`. Hidden while no strategy has a figure (`since_release` of API #1 is 0: today there is no `catalogue/since_release.csv`). It comes back by itself with the first figure: its own or, on those without one, «—» |
-| ♡ | Signed out, saved in the browser [`edgefolio-favs-v1`]. Signed in, API #21 / #22; if the server doesn't save it, it reverts, with a notice |
+| ♡ | Signed out, saved in the browser [`edgefolio-favs-v1`]. Signed in, API #21 / #22; if the server doesn't save it, it reverts, with a notice. The second click of a double click doesn't count (EF-23) |
 | Comparar | Up to 3 strategies; a fourth is ignored, no notice. Not saved: lost on reload. The **Comparar · N** pill appears bottom left or, with something in the cart, above the floating cart; without reload it follows to the strategy page, Cómo decide, Thanks and Mis estrategias, and opens Compare over them. The dialog: screen 2 |
 | **Ficha técnica** / **Cómo decide** | Screens 3 and 4 |
 | **Comprar** / «✓ En el carrito» | Into or out of the cart [Browser `edgefolio-cart-v1`]. If it is in a bundle, removes the bundle. Each change asks for a quote (API #7), except the one that empties the cart. Taking it out shows the core's toast «Quitada del carrito: <name · ticker>» with **Deshacer**, which puts back only that (since 2026-12-22, EF-7: a double click took it out without a word) |
@@ -229,7 +229,7 @@ Card images are WebP thumbnails (API #6).
 **The floating cart** is in screen 5.
 
 **States:**
-- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and below «Mostrando 0 de 0», no **Ver más**. The tabs, notice and bundles stay.
+- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and below «Mostrando 0 de 0», no **Ver más**. The tabs and notice stay, and the bundles come after the message when something is typed (EF-18).
 - **Loading:** the first time the list is empty, no indicator; the bundles wait for API #4. When the search or tab changes, the previous list shows until the new one arrives.
 - **Error:** a notice with the reason («El servicio no respondió…»; with no network, or a response cut halfway, «No hay conexión con la tienda…»). The previous list stays, though the new tab already shows selected. To retry, click the selected tab again. If **Ver más** fails, the button stays to retry.
 - **Done:** the cards and the counter.
@@ -366,7 +366,7 @@ Card images are WebP thumbnails (API #6).
    - the overfitting notice;
    - the backtest box, with the grade (hover: its explanation with cut-offs, as in Lite). While no catalogue strategy has a since-release figure (today), it is called «Backtest» and has one bar, «Beneficio neto %», without «Desde su publicación» or «Aún sin medir…». With the first figure the design's comes back by itself: «Backtest frente a resultado real», with the «Backtest» bar and the «Desde su publicación» one («Medido hasta el …»; on one without a figure, «—», an empty bar and «Aún sin medir: …»). The bars measure against the catalogue's best backtest (`npp_max`, API #1): today PYPL 1Day 1MAC (+0.44 %) fills the bar and SNOW 1Day 1BOL (+0.40 %) reaches 91 %;
    - **Versiones**;
-   - the two charts;
+   - the two charts, each a link to its picture at full size, in another tab (EF-24);
    - the **14 results**, «—» where a value is missing;
    - **Sobre el indicador:** «KEY · name», the explanation and «Ver el indicador en TradingView». Name, explanation and link come from `catalogue/indicators.csv`, the shop's file (the catalogue row's name only if it lacks one). The explanation is in the page language (`Explanation`, the English one, and `Explanation_es` … `Explanation_hi`) and switches with the language without reload (API #3 with `ind_lang=`), as in Pro;
    - the Pine Script **preview**, cut;
@@ -459,7 +459,7 @@ Card images are WebP thumbnails (API #6).
 - click a question or its Sí / No;
 - the results, with their rule (hover; 📱 tap). For a screen reader each result box is named after what it shows («Esperar −0,45», «Puntuación +0,89»), in the page language;
 - drag the tree with the mouse;
-- the indicators' sliders, and **No | Sí** on true/false ones;
+- the indicators' sliders, and **No | Sí** on true/false ones. Values that come from one indicator (MFI − 80, MFI − 20 and the money flow ratio from the MFI; %K − 3 and %D − 3) move together, by hand and in the examples (EF-19);
 - each indicator's «i», with its explanation, value and thresholds. For a screen reader the «i» is «¿Qué es macd__close?» and an explanation's × «Cerrar», in the page language;
 - the buy and sell examples («Puntuación más alta» and «Puntuación más baja» without levels): they set the values that lead to the visible tree's highest or lowest result. With levels, the buy example can end in an Esperar result if no result in the visible part reaches the script's buy level;
 - «Ver todas las reglas en frases (N)» and «Volver a la ficha técnica».
@@ -498,7 +498,7 @@ Card images are WebP thumbnails (API #6).
 
 **Files:** `views/lite.js` (the floating cart), `views/pro.js` (the strip) and `lib/vals_cart.js`.
 
-**The cart** [Browser `edgefolio-cart-v1`] keeps the strategies, bundles, the pack and the code. Each change asks for a quote (API #7) 120 ms later, except the one that empties it (then the quote is dropped); only the newest response counts. «Carrito · N» counts every strategy, those in a bundle included.
+**The cart** [Browser `edgefolio-cart-v1`] keeps the strategies, bundles, the pack and the code. Each change asks for a quote (API #7) 120 ms later, except the one that empties it (then the quote is dropped); only the newest response counts. Until the first one is in, the amounts say «…» (EF-20). «Carrito · N» counts every strategy, those in a bundle included.
 
 ![Pro's strip with a bundle, two strategies and the code demo20: the ladder and what is missing for 20 %](img/edgefolio_es_strip.png)
 

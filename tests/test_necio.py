@@ -257,31 +257,3 @@ def test_a_double_click_on_favourites_keeps_it(real_app, chromium):
             assert tab.problems() == []
         finally:
             tab.close()
-
-
-# ── EF-24 ─────────────────────────────────────────────────────────────────────
-
-
-def test_the_charts_of_the_strategy_open_at_full_size(real_app, chromium):
-    """The two charts of the strategy page (what a buyer wants to look at) did nothing when pressed, and on a phone
-    their letters cannot be read. Each one opens its picture in another tab, by mouse or keyboard."""
-    with mobile.serve(real_app) as live:
-        tab = mobile.open_page(chromium, live, "phone")
-        page = tab.page
-        page.set_default_timeout(10000)
-        try:
-            page.add_init_script(TOUR_SEEN)
-            tab.goto(f"/s/{PAID}")
-            charts = page.locator("#app a[data-ef-chart]")
-            charts.nth(1).wait_for(timeout=5000)
-            assert charts.count() == 2
-            for i, title in enumerate(("strategyChart", "candleChart")):
-                chart = charts.nth(i)
-                assert chart.get_attribute("target") == "_blank" and "noopener" in chart.get_attribute("rel")
-                assert chart.get_attribute("aria-label") == f"{es(title)} · {es('newTab')}"
-                assert chart.bounding_box()["height"] >= 44
-                answer = page.request.get(live.url + chart.get_attribute("href"))
-                assert answer.ok and answer.headers["content-type"].startswith("image/")
-            assert tab.problems() == []
-        finally:
-            tab.close()

@@ -327,3 +327,32 @@ def test_a_reload_keeps_the_search_and_its_tab(real_app, chromium):
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-27 ─────────────────────────────────────────────────────────────────────
+
+
+CODE = "on #0f1b2d"            # the preview of the script: line numbers, and a fade into what is paid
+
+
+@pytest.mark.parametrize("path", [f"/s/{PAID}/tree", f"/s/{PAID}", "/?pro"])
+def test_the_small_grey_print_reads(real_app, chromium, path):
+    """The steps and notes of «Cómo decide», the formats of a strategy and Pro's «cualquiera» were written in a grey at
+    2.6–2.8:1; every text of those pages reads at 4.5:1 at least (3:1 the large ones). Not counted: the icons,
+    and the preview of the code, which fades out on purpose."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            mode = "pro" if path == "/?pro" else "lite"
+            page.add_init_script(TOUR_SEEN + f"try {{ localStorage.setItem('tuisku-sf-mode', '{mode}'); }} catch (e) {{}}")
+            tab.goto(path)
+            ready = {"/?pro": "input[data-search=pro]", f"/s/{PAID}/tree": "input[type=range]"}.get(path, "#app section [role=img]")
+            page.locator(ready).first.wait_for()
+            page.wait_for_timeout(500)
+            pale = [p for p in mobile.contrast_problems(tab, "#app") if "::before" not in p and CODE not in p]
+            assert pale == []
+            assert tab.problems() == []
+        finally:
+            tab.close()

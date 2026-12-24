@@ -48,7 +48,7 @@ export default function Mine(v) {
         </div>` : null}
       <div style="background:#fff;border:1px solid #e2e9f0;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
         <span style="font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#5a6b80"><i class="fa-solid fa-heart" style="color:#c0392b"></i> ${T(v.tx?.favourites)}</span>
-        ${v.favEmpty ? html`<p style="margin:0;color:#8d9cae;font-size:13px">${v.tx?.favEmpty}</p>` : null}
+        ${v.favEmpty ? html`<p style="margin:0;color:#5a6b80;font-size:13px">${v.tx?.favEmpty}</p>` : null}
         ${(v.favRows || []).map((f, $index) => html`
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e2e9f0">
             <span role="img" aria-hidden="true" style="width:28px;height:28px;border-radius:7px;display:inline-block;flex-shrink:0;background-image:url('${s(f?.icon)}');background-size:cover;background-position:center"></span>

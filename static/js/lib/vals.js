@@ -124,7 +124,7 @@ function rowVals(c, r) {
     // cuántas operaciones, con la forma del plural que pide el número (en árabe, «9 صفقات» pero «36 صفقة»)
     grade: r.grade, gradeBg: GRADE_BG[r.grade] || '#5a6b80', gradeTip: t('gradeTip', { n: f.int(r.tr) }, r.tr) + c.gradeCuts,
     // since release is measured by a daily job; until it has run there is nothing to show
-    live: live == null ? '—' : f.pctS(live), liveColor: live == null ? '#8d9cae' : live >= 0 ? '#15803d' : '#c0392b',
+    live: live == null ? '—' : f.pctS(live), liveColor: live == null ? '#5a6b80' : live >= 0 ? '#15803d' : '#c0392b',
     barBt: Math.max(0, Math.min(100, (r.npp || 0) / c.nppTopOf(r) * 100)) + '%',
     barLive: live == null ? '0%' : Math.min(100, Math.abs(live) / c.nppTopOf(r) * 100) + '%',
     releaseLabel: f.fmtDate(r.release),

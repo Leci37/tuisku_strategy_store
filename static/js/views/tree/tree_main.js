@@ -38,7 +38,7 @@ export default function TreeMain(v) {
       <div style="display:flex;flex-wrap:wrap;gap:10px">${(v.steps || []).map((st, $index) => html`<div style="flex:1 1 220px;display:flex;gap:10px;align-items:flex-start;background:#ffffff;border:1px solid #e2e9f0;border-radius:14px;padding:12px 14px"><span style="width:24px;height:24px;border-radius:7px;background:#16263a;color:#ffffff;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0">${st?.n}</span><span style="font-size:13.5px;text-wrap:pretty">${st?.text}</span></div>`)}</div>
       <span style="font-size:12.5px;color:#5a6b80;text-wrap:pretty">${v.L?.forest}</span>
       </div>
-    ${v.loading ? html`<p style="margin:0;color:#8d9cae">${v.L?.loading}</p>` : null}
+    ${v.loading ? html`<p style="margin:0;color:#5a6b80">${v.L?.loading}</p>` : null}
     ${v.hasErr ? html`<p style="margin:0;color:#c0392b">${T(v.L?.loadErr)} ${T(v.err)}</p>` : null}
     ${v.ready ? html`
       <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
@@ -59,14 +59,14 @@ export default function TreeMain(v) {
               <button onClick=${v.buyExample} style="font-family:inherit;border:1px solid ${s(v.exBuyBd)};background:${s(v.exBuyBg)};color:${s(v.exBuyC)};font-weight:700;border-radius:10px;padding:8px 12px;font-size:12.5px;cursor:pointer">${v.L?.buyEx}</button>
               <button onClick=${v.sellExample} style="font-family:inherit;border:1px solid ${s(v.exSellBd)};background:${s(v.exSellBg)};color:${s(v.exSellC)};font-weight:700;border-radius:10px;padding:8px 12px;font-size:12.5px;cursor:pointer">${v.L?.sellEx}</button>
               </div>
-            <span style="font-size:11.5px;color:#8d9cae;margin-top:-4px">${v.L?.exHelp}</span>
+            <span style="font-size:11.5px;color:#5a6b80;margin-top:-4px">${v.L?.exHelp}</span>
             </div>
           <div style="background:#fff;border:1px solid #e2e9f0;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
             <span style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#5a6b80">${v.L?.values}</span>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:-4px">
               <div style="display:flex;gap:10px;align-items:flex-start;background:#f5f8ff;border:1px solid #d6e2fb;border-radius:12px;padding:10px 12px"><i class="fa-solid fa-circle-check" style="color:#0950e3;margin-top:2px"></i><span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:12.5px">${v.L?.optTitle}</strong><span style="font-size:12px;color:#5a6b80;text-wrap:pretty">${v.L?.optText}</span></span></div>
               <div style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:#5a6b80">${v.scored ? null : html`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:8px;border-radius:2px;background:#15803d"></span>${T(v.L?.zBuy)}</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:8px;border-radius:2px;background:#c0392b"></span>${T(v.L?.zSell)}</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:8px;border-radius:2px;background:#9aa7b8"></span>${T(v.L?.zWait)}</span>`}<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:2px;height:12px;border-radius:1px;background:#0950e3"></span>${T(v.L?.zNotch)}</span></div>
-              ${v.scored ? null : html`<span style="font-size:11.5px;color:#8d9cae;text-wrap:pretty">${v.L?.zHelp}</span>`}
+              ${v.scored ? null : html`<span style="font-size:11.5px;color:#5a6b80;text-wrap:pretty">${v.L?.zHelp}</span>`}
               </div>
             ${(v.feats || []).map((f, $index) => html`
               <div style="display:flex;flex-direction:column;gap:3px">
@@ -87,7 +87,7 @@ export default function TreeMain(v) {
                   ` : null}
                 </div>
               `)}
-            ${v.hasUnused ? html`<p style="margin:0;font-size:12px;color:#8d9cae;text-wrap:pretty">${T(v.L?.unused)} ${T(v.unused)}</p>` : null}
+            ${v.hasUnused ? html`<p style="margin:0;font-size:12px;color:#5a6b80;text-wrap:pretty">${T(v.L?.unused)} ${T(v.unused)}</p>` : null}
             </div>
           </aside>
         <section data-tree-sec="1" style="flex:999 1 480px;min-width:0;background:#fff;border:1px solid #e2e9f0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column">
@@ -96,7 +96,7 @@ export default function TreeMain(v) {
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong dir="auto" style="font-size:18px">${v.title}</strong>${v.hasForest ? (v.forestPicks || []).map(fp => html`<button onClick=${fp?.pick} style="font-family:inherit;border:none;cursor:pointer;font-size:11.5px;font-weight:700;color:${s(fp?.color)};background:${s(fp?.bg)};border-radius:999px;padding:2px 9px">${fp?.text}</button>`) : html`<span style="font-size:11.5px;font-weight:700;color:#0950e3;background:#e9f0fd;border-radius:999px;padding:2px 9px">${v.treeBadge}</span>`}</div>
               <span style="font-size:12.5px;color:#5a6b80">${v.summary}</span>
               <span style="font-size:13px;color:#16263a;text-wrap:pretty;margin-top:4px;max-width:640px">${(v.abouts || []).map((a, $index) => html`${$index ? ' ' : null}<span lang=${a?.lang} dir=${a?.dir}>${a?.text}</span>`)}</span>
-              <span style="font-size:11px;color:#8d9cae;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere">${v.params}</span>
+              <span style="font-size:11px;color:#5a6b80;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere">${v.params}</span>
               </div>
             <div role="tablist" style="display:flex;background:#e9eef4;border-radius:10px;padding:3px">
               <button role="tab" aria-selected=${String(!!v.isTree)} onClick=${v.showTree} style="font-family:inherit;border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;background:${s(v.tBg)};color:${s(v.tColor)};box-shadow:${s(v.tShadow)}">${v.L?.treeTab}</button>
@@ -120,16 +120,16 @@ export default function TreeMain(v) {
           ${v.isTree ? html`
             <div ref=${v.treeRef} data-tree-scroll="1" onPointerDown=${v.panDown} onPointerMove=${v.panMove} onPointerUp=${v.panUp} onPointerLeave=${v.panUp} style="cursor:grab;user-select:none;overflow:auto;max-height:72vh;border-top:1px solid #e2e9f0;background:#fbfcfe">
               <div style="position:relative;width:${s(v.cwPx)};height:${s(v.chPx)}">${' '}
-                ${(v.heads || []).map((hd, $index) => html`<span style="position:absolute;left:${s(hd?.x)};top:9px;width:${s(v.nW)};text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#8d9cae">${hd?.text}</span>`)}${' '}
+                ${(v.heads || []).map((hd, $index) => html`<span style="position:absolute;left:${s(hd?.x)};top:9px;width:${s(v.nW)};text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#5a6b80">${hd?.text}</span>`)}${' '}
                 <svg width=${v.cw} height=${v.ch} style="position:absolute;left:0;top:0;overflow:visible">${' '}
                   ${(v.edges || []).map((e, $index) => html`<path d=${e?.d} style="fill:none;stroke:${s(e?.stroke)};stroke-width:${s(e?.sw)};stroke-linejoin:round;stroke-linecap:round" />`)}${' '}
                   </svg>${' '}
                 ${(v.labels || []).map((l, $index) => html`<button onClick=${l?.go} style="position:absolute;left:${s(l?.left)};top:${s(l?.top)};transform:${s(l?.tf)};height:18px;line-height:18px;padding:0 6px;border:none;border-radius:999px;background:${s(l?.bg)};color:${s(l?.color)};font-family:inherit;font-size:10.5px;font-weight:700;white-space:nowrap;cursor:pointer">${l?.text}</button>`)}${' '}
                 ${(v.nodes || []).map((n, $index) => html`
                   <button class="tr-hover0" onClick=${n?.onClick} onMouseEnter=${n?.onEnter} onMouseLeave=${n?.onLeave} onFocus=${n?.onEnter} onBlur=${n?.onLeave} aria-label=${n?.title} style="position:absolute;left:${s(n?.x)};top:${s(n?.y)};width:${s(v.nW)};height:${s(v.nH)};border-radius:10px;border:${s(n?.bd)};background:${s(n?.bg)};box-shadow:${s(n?.shadow)};opacity:${s(n?.op)};cursor:pointer;font-family:inherit;padding:0 9px;display:flex;align-items:center;gap:6px;text-align:start;color:#16263a;transition:box-shadow .15s,transform .15s,opacity .15s">
-                    ${n?.isDec ? html`<span style="flex:1;display:flex;flex-direction:column;min-width:0"><strong style="font-size:12px;line-height:15px;color:${s(n?.nameC)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n?.name}</strong><span style="font-size:11px;line-height:14px;color:#5a6b80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">${n?.q}</span></span>` : null}
+                    ${n?.isDec ? html`<span style="flex:1;display:flex;flex-direction:column;min-width:0"><strong style="font-size:12px;line-height:15px;color:${s(n?.nameC)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n?.name}</strong><span style="font-size:11px;line-height:14px;color:#3c4a5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">${n?.q}</span></span>` : null}
                     ${n?.isLeaf ? html`<span style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0"><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="font-size:12.5px;line-height:15px;color:${s(n?.c)};display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><i class=${n?.ic} style="font-size:10.5px"></i>${T(n?.verb)}</strong><span style="font-size:11.5px;line-height:15px;font-weight:700;color:${s(n?.c)};font-variant-numeric:tabular-nums">${n?.value}</span></span><span style="height:4px;border-radius:2px;background:#e9eef4;overflow:hidden"><span style="display:block;height:100%;width:${s(n?.str)};border-radius:2px;background:${s(n?.c)}"></span></span></span>` : null}
-                    ${n?.isLock ? html`<strong style="font-size:12px;color:#5a6b80;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i class="fa-solid fa-lock" style="font-size:10.5px"></i>${T(v.L?.paid)}</strong>` : null}
+                    ${n?.isLock ? html`<strong style="font-size:12px;color:#3c4a5c;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><i class="fa-solid fa-lock" style="font-size:10.5px"></i>${T(v.L?.paid)}</strong>` : null}
                     </button>
                   `)}${' '}
                 </div>
@@ -137,7 +137,7 @@ export default function TreeMain(v) {
             ` : null}
           ${v.isRules ? html`
             <div data-blk-scroll="1" onPointerDown=${v.panDown} onPointerMove=${v.panMove} onPointerUp=${v.panUp} onPointerLeave=${v.panUp} style="cursor:grab;user-select:none;overflow:auto;max-height:72vh;border-top:1px solid #e2e9f0;background:#fbfcfe;padding:10px 12px">
-              <div style="display:flex;width:${s(v.bwPx)}">${(v.heads || []).map((hd, $index) => html`<span style="width:${s(v.bW)};flex-shrink:0;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#8d9cae;padding-bottom:8px">${hd?.text}</span>`)}</div>
+              <div style="display:flex;width:${s(v.bwPx)}">${(v.heads || []).map((hd, $index) => html`<span style="width:${s(v.bW)};flex-shrink:0;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#5a6b80;padding-bottom:8px">${hd?.text}</span>`)}</div>
               <div style="position:relative;width:${s(v.bwPx)};height:${s(v.bhPx)}">${' '}
                 ${(v.blocks || []).map((b, $index) => html`<div style="position:absolute;left:${s(b?.x)};top:${s(b?.y)};width:${s(b?.w)};height:${s(b?.h)};padding:2px"><button class="tr-hover1" onClick=${b?.onClick} onMouseEnter=${b?.onEnter} onMouseLeave=${b?.onLeave} style="width:100%;height:100%;font-family:inherit;text-align:start;cursor:pointer;border-radius:9px;background:${s(b?.bg)};border:${s(b?.bd)};padding:3px 8px;display:flex;flex-direction:column;justify-content:flex-start;gap:0;overflow:hidden;opacity:${s(b?.op)}"><span style="flex-shrink:0;max-width:100%;font-size:10.5px;line-height:12px;color:${s(b?.subC)};white-space:${s(b?.ws)};overflow:hidden;text-overflow:ellipsis">${b?.inc}</span><strong style="flex-shrink:0;max-width:100%;font-size:12px;line-height:15px;color:${s(b?.c)};display:flex;gap:6px;align-items:flex-start;overflow:hidden"><i class=${b?.ic} style="font-size:10.5px;flex-shrink:0;margin-top:2.5px"></i><span style="white-space:${s(b?.ws)};overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:${s(b?.lc)};-webkit-box-orient:vertical">${b?.main}</span><span style="font-weight:500;font-size:11px">${b?.val}</span></strong></button></div>`)}${' '}
                 </div>
@@ -163,7 +163,7 @@ export default function TreeMain(v) {
           </section>
         </div>
       ` : null}
-    ${v.standalone ? html`<p style="margin:0;max-width:820px;font-size:12.5px;color:#8d9cae;text-wrap:pretty">${v.L?.source}</p>` : null}
+    ${v.standalone ? html`<p style="margin:0;max-width:820px;font-size:12.5px;color:#5a6b80;text-wrap:pretty">${v.L?.source}</p>` : null}
     </section>
 `;
 }

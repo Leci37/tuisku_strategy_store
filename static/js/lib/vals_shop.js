@@ -60,7 +60,7 @@ function proVals(c, seg) {
       return { draft: d, rg: { ...st.rg, [k]: r } };
     });
     return {
-      label: t(dd.key), active: on, valColor: on ? '#0950e3' : '#8d9cae',
+      label: t(dd.key), active: on, valColor: on ? '#0950e3' : '#5a6b80',
       loPct: (a * 100).toFixed(2) + '%', hiPct: (b * 100).toFixed(2) + '%', wPct: ((b - a) * 100).toFixed(2) + '%',
       loLabel: fm(val(dd, a)), hiLabel: fm(val(dd, b)), value: on ? fm(val(dd, a)) + ' – ' + fm(val(dd, b)) : tx.any,
       bars: cnt.map((n, i) => {

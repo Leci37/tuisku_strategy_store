@@ -658,9 +658,9 @@ export class StrategyTree extends Component {
       const on = w.ids.has(n.id), pr = all.find(x => x.le === n || x.gt === n);
       const inc = !pr ? L.start : isBoolN(pr) ? `${fdesc(pr.f)[0]}: ${pr.gt === n ? L.yes : L.no}` : `${fdesc(pr.f)[0]} ${pr.le === n ? '≤' : '>'} ${fmt(pr.t)}`;
       const base = { x: n.depth * BW + 'px', y: n.first * BU + 'px', w: (n.le ? 1 : (maxD + 1 - n.depth)) * BW + 'px', h: n.cnt * BU + 'px', inc, op: on ? 1 : 0.8, ws: n.cnt > 1 ? 'normal' : 'nowrap', lc: n.cnt > 1 ? 2 : 1 };
-      if (n.le) return { ...base, main: fdesc(n.f)[0], val: '', ic: 'fa-solid fa-chart-line', c: on ? '#0950e3' : '#16263a', subC: on ? '#0950e3' : '#8d9cae', bg: on ? '#e9f0fd' : '#f7f9fc', bd: on ? '1.5px solid #0950e3' : '1px solid #e2e9f0', onClick: e => this.clickNode(e, n.id, 'node'), onEnter: e => this.showTip(e, { kind: 'node', id: n.id }), onLeave: () => this.hideTip() };
+      if (n.le) return { ...base, main: fdesc(n.f)[0], val: '', ic: 'fa-solid fa-chart-line', c: on ? '#0950e3' : '#16263a', subC: on ? '#0950e3' : '#3c4a5c', bg: on ? '#e9f0fd' : '#f7f9fc', bd: on ? '1.5px solid #0950e3' : '1px solid #e2e9f0', onClick: e => this.clickNode(e, n.id, 'node'), onEnter: e => this.showTip(e, { kind: 'node', id: n.id }), onLeave: () => this.hideTip() };
       if (n.leaf) { const S = SIG[n.sig]; return { ...base, main: S[0], val: fmtV(n.v), ic: ICO[n.sig], c: S[1], subC: '#5a6b80', bg: S[2], bd: on ? '2px solid #0950e3' : '1px solid ' + S[3], onClick: e => this.clickNode(e, n.id, 'leaf'), onEnter: e => this.showTip(e, { kind: 'leaf', id: n.id }), onLeave: () => this.hideTip() }; }
-      return { ...base, main: L.paid, val: '', ic: 'fa-solid fa-lock', c: '#5a6b80', subC: '#8d9cae', bg: '#f7f9fc', bd: '1px dashed #b8c4d3', onClick: e => this.clickNode(e, n.id, 'lock'), onEnter: e => this.showTip(e, { kind: 'lock' }), onLeave: () => this.hideTip() };
+      return { ...base, main: L.paid, val: '', ic: 'fa-solid fa-lock', c: '#3c4a5c', subC: '#3c4a5c', bg: '#f7f9fc', bd: '1px dashed #b8c4d3', onClick: e => this.clickNode(e, n.id, 'lock'), onEnter: e => this.showTip(e, { kind: 'lock' }), onLeave: () => this.hideTip() };
     });
     const bw = (maxD + 1) * BW, bh = row * BU;
 

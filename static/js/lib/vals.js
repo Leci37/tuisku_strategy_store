@@ -131,7 +131,8 @@ function rowVals(c, r) {
     // released in the last NEW_DAYS days: the server says so (the same rule as the New tab's count)
     isNew: !!r.is_new,
     favIcon: fav ? 'fa-solid fa-heart' : 'fa-regular fa-heart', favColor: fav ? '#c0392b' : '#5a6b80',
-    onFav: e => { stop(e); app.toggleFav(id); },
+    // the second click of a double click does not undo the first (docs/ESTADO.md, EF-23)
+    onFav: e => { stop(e); if (!(e && e.detail > 1)) app.toggleFav(id); },
     cmpBg: cmp ? '#16263a' : '#ffffff', cmpColor: cmp ? '#ffffff' : '#5a6b80',
     onCompare: e => { stop(e); app.toggleCompare(id); },
     isFree: r.price === 0, isPaid: r.price > 0,

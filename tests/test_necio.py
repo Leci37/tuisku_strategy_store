@@ -229,3 +229,31 @@ def test_the_cross_of_the_tutorial_covers_no_button_of_its_pictures(real_app, ch
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-23 ─────────────────────────────────────────────────────────────────────
+
+
+def test_a_double_click_on_favourites_keeps_it(real_app, chromium):
+    """A double click marked the strategy and unmarked it at once, without a word: the second click of a double click
+    does not count. Two separate clicks still mark and unmark."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto(f"/s/{PAID}")
+            fav = page.locator("#app button", has_text=re.compile(r"^\s*" + es("favourites") + r"\s*$")).first
+            fav.wait_for()
+            on = fav.locator("i.fa-solid")
+            assert on.count() == 0
+            fav.dblclick()
+            on.wait_for(timeout=3000)
+            page.wait_for_timeout(300)
+            assert on.count() == 1
+            fav.click()
+            on.wait_for(state="detached", timeout=3000)
+            assert tab.problems() == []
+        finally:
+            tab.close()

@@ -849,6 +849,15 @@ export class App extends Component {
     });
   }
 
+  // Enter in Lite's search (the phone keyboard's «Search»): to its answer, just under the bar, unless it is already in
+  // the upper half of the screen. On a phone the header, the floating cart and the keyboard leave none of it in sight.
+  showResults(input) {
+    const results = document.querySelector('[data-ef-results]');
+    if (!results) return;
+    input.blur();
+    if (results.getBoundingClientRect().top > window.innerHeight / 2) this.scrollUnderHeader(results);
+  }
+
   // Cart: Pro's cart strip, just under the bar. In Lite nothing moves: the floating cart is already on
   // screen above the phone bar (from another page, go() opens the shop at the top), as in the design.
   showCart() {

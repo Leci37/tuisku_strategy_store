@@ -2,28 +2,8 @@
 import { html } from '../lib/html.js';
 import { s, T } from '../lib/tpl.js';
 
-export default function Lite(v) {
-  return html`
-  ${v.isLite ? html`
-    <div style="background:#fff;border-bottom:1px solid #e2e9f0;overflow:hidden">
-      <div style="max-width:1320px;margin:0 auto;padding:8px 28px;display:flex;gap:24px;white-space:nowrap;font-size:12.5px;overflow-x:auto;scrollbar-width:none">
-        ${(v.tape || []).map((tp, $index) => html`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:16px;height:16px;border-radius:4px;background-image:url('${s(tp?.icon)}');background-size:cover;flex-shrink:0"></span><strong>${tp?.ticker}</strong><span style="color:#15803d;font-weight:600;font-variant-numeric:tabular-nums">${tp?.pct}</span></span>`)}
-        </div>
-      </div>
-    <section style="position:relative;overflow:hidden;background:#fff;border-bottom:1px solid #e2e9f0">${' '}
-      <img src="/static/img/hero_candle.png" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;mask-image:linear-gradient(${s(v.g90)},transparent 15%,#000 75%)" />${' '}
-      <div style="position:relative;max-width:1320px;margin:0 auto;padding:44px 28px 28px;display:flex;flex-direction:column;gap:14px">
-        <h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.6px;line-height:1.1;max-width:640px;text-wrap:balance">${v.tx?.liteTitle}</h1>
-        <p style="margin:0;font-size:16px;color:#5a6b80;max-width:540px;text-wrap:pretty">${v.tx?.liteSub}</p>
-        <label style="margin-top:8px;max-width:640px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e9f0;border-radius:14px;padding:12px 16px;box-shadow:0 12px 32px rgba(22,38,58,.08)"><i class="fa-solid fa-magnifying-glass" style="color:#8d9cae"></i><input data-search="lite" maxlength="100" value=${v.q ?? ''} onInput=${v.onQ} placeholder=${v.tx?.searchPh} style="flex:1;min-width:0;border:none;outline:none;font-family:inherit;font-size:15px;color:#16263a;background:transparent" /></label>
-        </div>
-      </section>
-    <section style="width:100%;max-width:1320px;margin:0 auto;padding:12px 28px 0;display:flex;flex-direction:column;gap:16px">
-      <div role="tablist" style="display:flex;gap:26px;border-bottom:1px solid #e2e9f0;overflow-x:auto;overflow-y:hidden">
-        ${(v.liteTabs || []).map((lt, $index) => html`<button role="tab" aria-selected=${lt?.sel} onClick=${lt?.go} style="font-family:inherit;border:none;background:none;padding:12px 0 10px;margin-bottom:-1px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;color:${s(lt?.color)};border-bottom:2px solid ${s(lt?.line)}">${lt?.label}</button>`)}
-        </div>
-      <div role="note" style="display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;background:#fff7ec;border:1px solid #f6d9ae"><i class="fa-solid fa-triangle-exclamation" style="color:#f79009;font-size:18px;margin-top:1px"></i><div style="display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:#16263a"><strong style="font-size:14.5px">${v.tx?.riskTitle}</strong><span style="text-wrap:pretty">${v.tx?.riskText}${v.riskTried}</span></div></div>
-      ${v.packReady ? html`<div style="display:flex;flex-direction:column;gap:10px">
+// The bundles go first, as in the design; while someone searches, after the answer (docs/ESTADO.md, EF-18).
+const bundles = v => (v.packReady ? html`<div style="display:flex;flex-direction:column;gap:10px">
         <span style="font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#5a6b80">${v.tx?.bundles}</span>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
           ${(v.bundles || []).map((bd, $index) => html`
@@ -42,8 +22,31 @@ export default function Lite(v) {
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;font-size:13px;color:#5a6b80">${v.packHint}</span><button onClick=${v.addPack} style="font-family:inherit;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;background:${s(v.packBtnBg)};color:#fff;white-space:nowrap">${v.packBtnLabel}</button></div>
             </div>
           </div>
-        </div>` : null}
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
+        </div>` : null);
+
+export default function Lite(v) {
+  return html`
+  ${v.isLite ? html`
+    <div style="background:#fff;border-bottom:1px solid #e2e9f0;overflow:hidden">
+      <div style="max-width:1320px;margin:0 auto;padding:8px 28px;display:flex;gap:24px;white-space:nowrap;font-size:12.5px;overflow-x:auto;scrollbar-width:none">
+        ${(v.tape || []).map((tp, $index) => html`<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:16px;height:16px;border-radius:4px;background-image:url('${s(tp?.icon)}');background-size:cover;flex-shrink:0"></span><strong>${tp?.ticker}</strong><span style="color:#15803d;font-weight:600;font-variant-numeric:tabular-nums">${tp?.pct}</span></span>`)}
+        </div>
+      </div>
+    <section style="position:relative;overflow:hidden;background:#fff;border-bottom:1px solid #e2e9f0">${' '}
+      <img src="/static/img/hero_candle.png" alt="" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.2;mask-image:linear-gradient(${s(v.g90)},transparent 15%,#000 75%)" />${' '}
+      <div style="position:relative;max-width:1320px;margin:0 auto;padding:44px 28px 28px;display:flex;flex-direction:column;gap:14px">
+        <h1 style="margin:0;font-size:40px;font-weight:700;letter-spacing:-.6px;line-height:1.1;max-width:640px;text-wrap:balance">${v.tx?.liteTitle}</h1>
+        <p style="margin:0;font-size:16px;color:#5a6b80;max-width:540px;text-wrap:pretty">${v.tx?.liteSub}</p>
+        <label style="margin-top:8px;max-width:640px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e9f0;border-radius:14px;padding:12px 16px;box-shadow:0 12px 32px rgba(22,38,58,.08)"><i class="fa-solid fa-magnifying-glass" style="color:#8d9cae"></i><input data-search="lite" maxlength="100" enterkeyhint="search" value=${v.q ?? ''} onInput=${v.onQ} onKeyDown=${v.searchKey} placeholder=${v.tx?.searchPh} style="flex:1;min-width:0;border:none;outline:none;font-family:inherit;font-size:15px;color:#16263a;background:transparent" /></label>
+        </div>
+      </section>
+    <section style="width:100%;max-width:1320px;margin:0 auto;padding:12px 28px 0;display:flex;flex-direction:column;gap:16px">
+      <div role="tablist" style="display:flex;gap:26px;border-bottom:1px solid #e2e9f0;overflow-x:auto;overflow-y:hidden">
+        ${(v.liteTabs || []).map((lt, $index) => html`<button role="tab" aria-selected=${lt?.sel} onClick=${lt?.go} style="font-family:inherit;border:none;background:none;padding:12px 0 10px;margin-bottom:-1px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;color:${s(lt?.color)};border-bottom:2px solid ${s(lt?.line)}">${lt?.label}</button>`)}
+        </div>
+      <div role="note" style="display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;background:#fff7ec;border:1px solid #f6d9ae"><i class="fa-solid fa-triangle-exclamation" style="color:#f79009;font-size:18px;margin-top:1px"></i><div style="display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:#16263a"><strong style="font-size:14.5px">${v.tx?.riskTitle}</strong><span style="text-wrap:pretty">${v.tx?.riskText}${v.riskTried}</span></div></div>
+      ${v.searching ? null : bundles(v)}
+      <div data-ef-results style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
         ${(v.liteRows || []).map((r, $index) => html`
           <div class="sf-hover2" style="position:relative;background:#fff;border:1px solid #e2e9f0;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;align-items:center;gap:10px">
@@ -72,8 +75,9 @@ export default function Lite(v) {
             </div>
           `)}
         </div>
-      ${v.liteEmpty ? html`<p style="margin:0;padding:32px 0;text-align:center;color:#8d9cae">${v.tx?.noMatch}</p>` : null}
+      ${v.liteEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}</p>` : null}
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0"><span style="font-size:12.5px;color:#5a6b80">${v.liteShowing}</span>${v.liteMore ? html`<button onClick=${v.loadMoreLite} style="font-family:inherit;background:#fff;border:1px solid #e2e9f0;color:#16263a;font-weight:600;border-radius:12px;padding:10px 20px;font-size:13.5px;cursor:pointer">${v.tx?.loadMore}</button>` : null}</div>
+      ${v.searching ? bundles(v) : null}
       </section>
     ${v.cartHas ? html`
       <div data-sf-cart style="position:sticky;bottom:${s(v.dockBottom)};z-index:10;width:calc(100% - 32px);max-width:780px;margin:24px auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px">

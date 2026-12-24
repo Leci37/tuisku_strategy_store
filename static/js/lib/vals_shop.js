@@ -15,7 +15,8 @@ export function shopVals(c) {
   const counts = s.counts || {};
   return {
     isPro: s.page === 'shop' && s.mode === 'pro', isLite: s.page === 'shop' && s.mode !== 'pro',
-    q: s.q, onQ: e => app.setState({ q: e.target.value }),
+    searching: !!s.q.trim(), q: s.q, onQ: e => app.setState({ q: e.target.value }),
+    searchKey: e => { if (e.key === 'Enter' && !e.isComposing) app.showResults(e.target); },
     tape: s.tape.map(r => ({ icon: r.icon, ticker: r.ticker + ' · ' + r.key, pct: f.pctS(r.npp) })),
     // la pestaña marcada pide otra vez su primera página (la de la búsqueda de ahora): después de un fallo,
     // o para refrescar; sin esto, su lista no cambiaba y no se mandaba nada

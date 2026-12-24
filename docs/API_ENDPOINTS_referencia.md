@@ -174,7 +174,7 @@ A strategy with no value in a column (SPOT 1Day 1FIB has no profit factor) never
 ```
 
 - `ROW` is a strategy row (described below).
-- `hist`, `ranges` and `options` come only with `facets=1`, with one entry for every range and dropdown key.
+- `hist`, `ranges` and `options` come only with `facets=1`, with one entry for every range and dropdown key. They speak of the strategies on show: the catalogue's own or, with `col=`, that collection's (since 2026-12-24, EF-17); a ticked dropdown value is always listed.
 - Each histogram and option count applies every filter except its own. The panel therefore shows what the user would get by changing that filter.
 
 **Errors:** `400 errRequest`, with `field` naming the bad parameter: `q`, `tab`, `sort`, `page`, `size`, a flag, a `_min` or `_max` that isn't a finite number, or a dropdown value longer than 200 characters.

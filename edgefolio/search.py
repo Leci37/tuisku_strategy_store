@@ -101,12 +101,6 @@ class Index:
         self.n = len(rows)
         self.everything = (1 << self.n) - 1
         self.values = {k: [r[field] for r in rows] for k, (field, *_) in RANGES.items()}
-        self.tracks, self.bins = {}, {}
-        for k, (field, lo, hi, log, nbins) in RANGES.items():
-            lo, hi, log = self.tracks[k] = track(self.values[k], lo, hi, log)
-            which = masks_by([None if v is None else min(nbins - 1, int(fraction(v, lo, hi, log) * nbins))
-                              for v in self.values[k]])
-            self.bins[k] = [which.get(i, 0) for i in range(nbins)]
         self.options = {}
         for k, field in SELECTS.items():
             self.options[k] = masks_by([r[field] for r in rows])
@@ -117,11 +111,26 @@ class Index:
         # a buyer's collection: its strategies are listed only when it is asked for (col=), and then only them
         self.collections = masks_by([r["collection"] or None for r in rows])
         self.catalogue_own = self.everything & ~to_mask(bool(r["collection"]) for r in rows)
+        # the bars of the ranges, for the catalogue's own ("") and for each collection: with a hidden collection's
+        # values in them, the catalogue's strategies were squeezed into a corner (EF-17, 2026-12-24)
+        self.scales = {name: self._scales([r["collection"] == name for r in rows]) for name in ["", *self.collections]}
         self.order = {k: sorted(range(self.n), key=lambda i, f=field: (rows[i][f] is None, -(rows[i][f] or 0)))
                       for k, field in SORTS.items()}
         self.tickers = [r["ticker"] for r in rows]
         self.releases = [s.release_date for s in self.strategies]
         self._new = (None, 0)
+
+    def _scales(self, shown: list) -> tuple:
+        """The bar of each range (its min, max and whether it is logarithmic) and its histogram's masks, from the
+        strategies on show."""
+        tracks, bins = {}, {}
+        for k, (_, lo, hi, log, nbins) in RANGES.items():
+            values = [v if on else None for v, on in zip(self.values[k], shown)]
+            lo, hi, log = tracks[k] = track(values, lo, hi, log)
+            which = masks_by([None if v is None else min(nbins - 1, int(fraction(v, lo, hi, log) * nbins))
+                              for v in values])
+            bins[k] = [which.get(i, 0) for i in range(nbins)]
+        return tracks, bins
 
     def _labels(self, rows) -> dict:
         names, icons, inds = {}, {}, {}
@@ -157,8 +166,11 @@ class Index:
     def text_mask(self, q: str) -> int:
         return to_mask(q in t for t in self.text)
 
-    def option_list(self, key: str, within: int) -> list:
-        values = list(self.options[key])
+    def option_list(self, key: str, within: int, shown: int, ticked) -> list:
+        """The values of a dropdown: those of the strategies on show (the catalogue's or, with col=, the collection's),
+        each with its count (0 if the other filters leave none), and any ticked one, so that it can be unticked. A
+        hidden collection's used to be listed too, with 0 (EF-17, 2026-12-24)."""
+        values = [v for v, mask in self.options[key].items() if mask & shown or v in ticked]
         if key == "tf":
             values.sort(key=lambda v: (INTERVALS.index(v) if v in INTERVALS else len(INTERVALS), v))
         else:
@@ -306,10 +318,11 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
             i = positions.get(name)
             return passing if i is None else prefix[i] & suffix[i + 1]
 
-        body["hist"] = {k: [(others(k) & b).bit_count() for b in ix.bins[k]] for k in RANGES}
-        body["ranges"] = {k: {"min": lo, "max": hi, "log": log, "bins": len(ix.bins[k])}
-                          for k, (lo, hi, log) in ix.tracks.items()}
-        body["options"] = {k: ix.option_list(k, others(k)) for k in SELECTS}
+        tracks, bins = ix.scales[col]
+        body["hist"] = {k: [(others(k) & b).bit_count() for b in bins[k]] for k in RANGES}
+        body["ranges"] = {k: {"min": lo, "max": hi, "log": log, "bins": len(bins[k])}
+                          for k, (lo, hi, log) in tracks.items()}
+        body["options"] = {k: ix.option_list(k, others(k), shown, params.getlist(k)) for k in SELECTS}
     return body
 
 

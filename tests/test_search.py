@@ -29,7 +29,7 @@ def rows():
 
 @pytest.fixture(scope="module")
 def every_row():
-    """Every row, the collections' too: the grades and the ranges cover them all."""
+    """Every row, the collections' too: the grades cover them all."""
     return [s.as_row() for s in Catalogue(ROOT / "catalogue" / "catalogue.csv")]
 
 
@@ -225,7 +225,7 @@ def test_histograms_count_every_other_filter(real_client, rows):
     assert body["ranges"]["tree"]["bins"] == len(body["hist"]["tree"]) == 10
 
 
-def test_each_track_is_the_catalogues_own(real_client, rows, every_row):
+def test_each_track_is_the_catalogues_own(real_client, rows):
     """Cada barra va del mínimo al máximo del catálogo, redondeados hacia fuera: las estrategias la llenan.
     Con las del diseño (las del catálogo de 2024), las 94 de 2026-10 caían en un rincón: 5–63 operaciones en
     la primera de 32 barras de 0–2000, y 23 por debajo del mínimo de «Beneficio neto (%)»."""
@@ -237,7 +237,7 @@ def test_each_track_is_the_catalogues_own(real_client, rows, every_row):
         if not values:
             continue
         lo, hi = served["min"], served["max"]
-        values = [r[field] for r in every_row if r[field] is not None]  # the ranges are the whole catalogue's
+        values = [r[field] for r in rows if r[field] is not None]
         assert lo <= min(values) and max(values) <= hi, key
         if served["log"]:
             assert math.log10(max(values) / min(values)) / math.log10(hi / lo) > 0.5, key
@@ -285,19 +285,46 @@ def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_c
     assert client.get("/api/config").json["npp_max"] is None, "sin backtests, la página se queda con su 100 %"
 
 
-def test_options(real_client, rows, every_row):
+def test_options(real_client, rows):
     # (con NVDA de 1Hour, hasta que las horarias de acciones salieron del catálogo: ahora son de cripto)
     body = get(real_client, "facets=1&sym=XRPUSDT&tf=1Hour")
     sym = {o["v"]: o for o in body["options"]["sym"]}
-    assert len(sym) == len({r["ticker"] for r in every_row}), "every value is listed, even with a count of 0"
+    assert len(sym) == len({r["ticker"] for r in rows}), "every value is listed, even with a count of 0"
     assert sym["NVDA"]["label"].endswith("(NVDA)") and sym["NVDA"]["icon"] == "/static/assets/icons/NVDA_big.svg"
     assert sym["SOLUSDT"]["count"] == sum(r["ticker"] == "SOLUSDT" and r["interval"] == "1Hour" for r in rows) > 0
     tf = {o["v"]: o["count"] for o in body["options"]["tf"]}
     assert tf["1Day"] == sum(r["ticker"] == "XRPUSDT" and r["interval"] == "1Day" for r in rows) > 0
     ind = {o["v"]: o["label"] for o in body["options"]["ind"]}
     assert ind["1C00"] == "1C00 – Chaikin Money Flow (CMF)"
-    assert [o["v"] for o in body["options"]["idx"]] == ["CRYPTO", "ICMARKETS", "NASDAQ", "NYSE"]  # ICMARKETS: Guille's EUR/USD
-    assert body["options"]["rel"][0]["v"] == max(r["release"] for r in every_row)
+    assert [o["v"] for o in body["options"]["idx"]] == ["CRYPTO", "NASDAQ", "NYSE"]
+    assert body["options"]["rel"][0]["v"] == max(r["release"] for r in rows)
+
+
+def test_the_ranges_are_those_of_the_list_on_screen(real_client, rows, every_row):
+    """With a buyer's hidden EUR/USD strategies (up to 200 trades and 2.18 %), Pro's bars went to 200 trades and 3 %,
+    and the catalogue's 94 were squeezed into a corner (EF-17, 2026-12-24)."""
+    def bars(query):
+        return {k: (r["min"], r["max"]) for k, r in get(real_client, "facets=1" + query)["ranges"].items()}
+    public, own = bars(""), bars("&col=guille")
+    assert public["npp"] == (0, 0.5) and public["trades"] == (0, 70) and public["mlp"] == (0, 0.5)
+    guille = [r for r in every_row if r["collection"]]
+    assert own["npp"][1] >= max(r["npp"] for r in guille) and own["npp"][0] <= min(r["npp"] for r in guille)
+    assert public["npp"][1] >= max(r["npp"] for r in rows)
+
+
+def test_the_options_are_those_of_the_list_on_screen(real_client, rows, every_row):
+    """A buyer's hidden collection put its own in the filters of whoever does not see it («Euro / US dollar (EURUSD)»,
+    ICMARKETS and its date, with 0), and the catalogue's 36 symbols in those of its list (EF-17, 2026-12-24). A value
+    already ticked stays, with its 0, so that it can be unticked."""
+    def values(query):
+        return {k: {o["v"] for o in v} for k, v in get(real_client, "facets=1" + query)["options"].items()}
+    own = [r for r in every_row if r["collection"]]
+    fields = {"sym": "ticker", "tf": "interval", "idx": "index", "ind": "key", "rel": "release"}
+    assert values("") == {k: {r[f] for r in rows} for k, f in fields.items()}
+    assert values("&col=guille") == {k: {r[f] for r in own} for k, f in fields.items()}
+    assert values("&sym=EURUSD&sym=NVDA")["sym"] == {r["ticker"] for r in rows} | {"EURUSD"}
+    assert values("&col=guille&sym=NVDA")["sym"] == {"EURUSD", "NVDA"}
+    assert "nope" not in values("&sym=nope")["sym"]
 
 
 def test_facets_are_fast(real_client):

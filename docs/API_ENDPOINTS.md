@@ -76,7 +76,7 @@ Only the newest answer counts. On `400 errRequest` (with `field`), a toast, and 
 
 | When | Call | Sends | Receives |
 |---|---|---|---|
-| Each change of filter, sort or search (150 ms after the last) | #2 `GET /api/strategies` | The active filters, `size=25&page=1`, `facets=1` and `ind_lang=` | `rows` and `total`, plus `hist` (one histogram per range), `ranges` (`{min, max, log, bins}` per range, from the catalogue) and `options` (per dropdown: `[{v, label, count, icon}]`) |
+| Each change of filter, sort or search (150 ms after the last) | #2 `GET /api/strategies` | The active filters, `size=25&page=1`, `facets=1` and `ind_lang=` | `rows` and `total`, plus `hist` (one histogram per range), `ranges` (`{min, max, log, bins}` per range) and `options` (per dropdown: `[{v, label, count, icon}]`), all three from the strategies on show: the catalogue's own or, with `col=`, the collection's |
 | A Table page | #2 | The same, with `page=n`, without `facets` | The page, which replaces the previous one |
 | **Ver más** (Rows and Cards) | #2 | `page=n`, without `facets` | Added to the list |
 | On changing language | #2 | The same without `facets`, one call per page shown, with the new `ind_lang=` | The same rows, with the indicator explanation in the new language |

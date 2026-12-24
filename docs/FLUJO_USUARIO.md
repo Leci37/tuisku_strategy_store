@@ -6,7 +6,7 @@
   - `docs/API_ENDPOINTS.md`: what each screen sends and receives;
   - the admin's side (the core's panel): `docs/FLUJO_ADMINISTRADOR.md` (2026-11-25).
 - **Server calls:** each step names its call. The number (API #7) is the one in `docs/API_ENDPOINTS_referencia.md` and `docs/API_ENDPOINTS.md`.
-- **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.36.0 (since 2026-12-06).
+- **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.37.0 (since 2026-12-06). Its main road is walked by `tests/test_flow.py` (find a strategy, its backtest, a free one home) and `tests/test_walkthrough.py` (buying) on every run; compared with the screen again on 2026-12-24.
 - **Catalogue:** the 2026-10 one, 94 strategies (84 paid, 10 free) on 36 tickers, all published on 13 Oct 2026: 88 on 1Day and 6 crypto on 1Hour. The 49 intraday stock strategies left on 26 Oct 2026 (`catalogue/release.json` says which and why).
 - **From the core, since 0.23:** sign-in with an email link (0.26) and with a passkey (0.31), the account menu, the bottom bar's room measured by the core (0.28) and «Mis datos» (0.30).
 - **Replaces** the repository's former `docs/FLUJO_USUARIO.md`, the design's flow (export of 6 Oct; now `docs/design/FLUJO_USUARIO.md`).
@@ -101,7 +101,7 @@
   - signed in on the desktop, the bar shows the full email and fits one row only up to about 136 px of it in Spanish (about 23 characters; «cuenta@example.com» fits) and 145 px in English. A longer one wraps to two rows (88 px instead of 59) at 1366, 1440 and 1600 px, with «Lite | Pro» on the second. Asked of the core in `CAMBIOS.md` («Para el núcleo» 6);
   - the language shows its code («ES Español»), not a flag.
 - 📱 As in the design, at 390 px the bar takes four rows (165 px; five in Portuguese), fixed at the top; signed in, still four (only the initial shows).
-- The TradingView chip starts off (the mock-up shows it on, as an example); the currency chip changes nothing in English or without the day's rates (in the design it always does).
+- The TradingView chip opens the install tutorial and has no on or off (the mock-up shows it on, as an example); the currency chip changes nothing in English or without the day's rates (in the design it always does).
 - In Arabic, USD amounts read «US$ 172.25» and Lite's discount chip «−15%»; the design draws «$US 172.25» and «35%−».
 - The floating notices.
 
@@ -261,6 +261,7 @@ Card images are WebP thumbnails (API #6).
 **Filter panel** (📱 above the list). Each filter, sort or search change fetches the list again (API #2) 150 ms after the last change, with `facets=1` (histograms and counts); paging and «Ver más», without `facets`.
 - The count («94», with «estrategias mostradas» below; with one, «1 estrategia mostrada») and **Restablecer filtros**, the same as **Borrar filtros**: clears the ranges, dropdowns, «Solo GRATIS» and the search, and folds what is open. Sort and view stay.
 - **Solo GRATIS** → `free=1`.
+- **A buyer's collection** (`collectionGuille`, since 2026-12-06) → `col=<name>`: a switch with a padlock, shown while the catalogue has a collection. On, the list, its count and the panel are those of that collection alone; off, the catalogue's, and nothing of the collection counts in the ranges, the dropdowns or the bars of the strategy page (since 2026-12-24, EF-16 and EF-17). Whether everyone should see the switch is the owner's to decide (EF-4, [ESTADO.md](ESTADO.md)).
 - **16 ranges** → `<key>_min` / `<key>_max`. Keys: `np`, `price`, `npp`, `trades`, `win`, `pf`, `months`, `mlu`, `mlp`, `avg`, `avgp`, `bars`, `act`, `candles`, `prec` and `tree`.
   - Histograms and each bar's scale come from the server, from the catalogue: each bar runs from its strategies' minimum to maximum, rounded outward. With the 2026-10 catalogue: Operaciones cerradas 0–70, Beneficio neto ($) 0–5000 US$, Beneficio neto (%) 0–0,5 % and Actividad por vela 0–0,3.
   - Only the ranges the design makes logarithmic (Beneficio neto in $ and %, Factor de beneficio and Beneficio medio in $) can be, and only if their values span more than two orders of magnitude: today only Factor de beneficio (1–200).
@@ -586,7 +587,7 @@ On the ladder: a tier counts only above its amount. Hence 53,01 US$ where the de
 
 **States:**
 - **Empty:** the form.
-- **Loading:** the button doesn't send again while waiting (its look doesn't change).
+- **Loading:** the button turns grey with a spinner and doesn't send again while waiting.
 - **Error:** under the field, or as a notice.
 - **Done:** the green message.
 

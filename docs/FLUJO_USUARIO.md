@@ -157,7 +157,7 @@
 | Zone | What happens | Call |
 |---|---|---|
 | **Ticker strip** | 12 paid strategies in `hot` order: each ticker's best %, in turns (today starting with SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU). Not clickable. It doesn't move by itself: it scrolls sideways | API #2 `paid=1&sort=hot&size=12` |
-| **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts. While something is typed, the answer goes right under the notice and the bundles after it (EF-18). **Enter** (the phone keyboard's «Search») leaves the box and, if the answer is not in the upper half of the screen, brings it just under the bar | API #2 `q=…` (100 at most), 150 ms after the last key |
+| **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts. While something is typed, the answer goes right under the notice and the bundles after it (EF-18). **Enter** (the phone keyboard's «Search») leaves the box and, if the answer is not in the upper half of the screen, brings it just under the bar. A search that finds nothing offers the nearest word, if the catalogue has one that finds something: «¿Querías decir NVIDIA?» for «nvida» (EF-25). A reload keeps the text and the tab, and so does Back after one; a new visit starts clean (EF-26) | API #2 `q=…` (100 at most), 150 ms after the last key; `near` in the answer. [Browser: that entry of its history] |
 | **Tabs** | In this order: Destacadas (`hot`, free ones included), Tasa de acierto (`win`, highest first), Acciones, Cripto, **Novedades · N** (published in the last `NEW_DAYS`, 30 days, counted by UTC day; N = `counts.new`, over the whole catalogue) and Gratis. All in `hot` order except Tasa de acierto. Novedades is hidden while N is 0, unless it is the selected tab: since the whole catalogue was published on 13 Oct 2026, from 13 Nov 2026 on (today). Clicking the selected tab fetches its first page again, with the current search | API #2 `tab=…` |
 | **List** | 24 cards. «Mostrando N de M», with the server's total | API #2 `size=24&page=1` |
 | **Ver más** | Adds the next 24. Only while more remain | API #2 `page=2…` |
@@ -229,7 +229,7 @@ Card images are WebP thumbnails (API #6).
 **The floating cart** is in screen 5.
 
 **States:**
-- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and below «Mostrando 0 de 0», no **Ver más**. The tabs and notice stay, and the bundles come after the message when something is typed (EF-18).
+- **Empty:** «Ninguna estrategia coincide» (`noMatch`) and below «Mostrando 0 de 0», no **Ver más**. The tabs and notice stay, and the bundles come after the message when something is typed (EF-18). With a likely typo, «¿Querías decir …?» under it (EF-25).
 - **Loading:** the first time the list is empty, no indicator; the bundles wait for API #4. When the search or tab changes, the previous list shows until the new one arrives.
 - **Error:** a notice with the reason («El servicio no respondió…»; with no network, or a response cut halfway, «No hay conexión con la tienda…»). The previous list stays, though the new tab already shows selected. To retry, click the selected tab again. If **Ver más** fails, the button stays to retry.
 - **Done:** the cards and the counter.
@@ -259,9 +259,9 @@ Card images are WebP thumbnails (API #6).
 ![Pro: the filter panel, the list in rows and the cart strip](img/edgefolio_pro.png)
 
 **Filter panel** (📱 above the list). Each filter, sort or search change fetches the list again (API #2) 150 ms after the last change, with `facets=1` (histograms and counts); paging and «Ver más», without `facets`.
-- The count («94», with «estrategias mostradas» below; with one, «1 estrategia mostrada») and **Restablecer filtros**, the same as **Borrar filtros**: clears the ranges, dropdowns, «Solo GRATIS» and the search, and folds what is open. Sort and view stay.
+- The count («94», with «estrategias mostradas» below; with one, «1 estrategia mostrada») and **Restablecer filtros**, the same as **Borrar filtros**: clears the ranges, dropdowns, «Solo GRATIS», the buyer's collection (EF-28) and the search, and folds what is open. Sort and view stay.
 - **Solo GRATIS** → `free=1`.
-- **A buyer's collection** (`collectionGuille`, since 2026-12-06) → `col=<name>`: a switch with a padlock, shown while the catalogue has a collection. On, the list, its count and the panel are those of that collection alone; off, the catalogue's, and nothing of the collection counts in the ranges, the dropdowns or the bars of the strategy page (since 2026-12-24, EF-16 and EF-17). Whether everyone should see the switch is the owner's to decide (EF-4, [ESTADO.md](ESTADO.md)).
+- **A buyer's collection** (`collectionGuille`, since 2026-12-06) → `col=<name>`: a switch with a padlock, shown while the catalogue has a collection. On, the list, its count and the panel are those of that collection alone; off, the catalogue's, and nothing of the collection counts in the ranges, the dropdowns or the bars of the strategy page (since 2026-12-24, EF-16 and EF-17). Going to Lite turns it off, except for the account the collection is of: Lite shows no sign of it (EF-28). Whether everyone should see the switch is the owner's to decide (EF-4, [ESTADO.md](ESTADO.md)).
 - **16 ranges** → `<key>_min` / `<key>_max`. Keys: `np`, `price`, `npp`, `trades`, `win`, `pf`, `months`, `mlu`, `mlp`, `avg`, `avgp`, `bars`, `act`, `candles`, `prec` and `tree`.
   - Histograms and each bar's scale come from the server, from the catalogue: each bar runs from its strategies' minimum to maximum, rounded outward. With the 2026-10 catalogue: Operaciones cerradas 0–70, Beneficio neto ($) 0–5000 US$, Beneficio neto (%) 0–0,5 % and Actividad por vela 0–0,3.
   - Only the ranges the design makes logarithmic (Beneficio neto in $ and %, Factor de beneficio and Beneficio medio in $) can be, and only if their values span more than two orders of magnitude: today only Factor de beneficio (1–200).
@@ -290,7 +290,7 @@ Card images are WebP thumbnails (API #6).
 - **Filas / Tarjetas / Tabla** [Browser `tuisku-sf-pview5`].
 - One tag per active filter, with its × («Quitar» plus the filter): also «Solo GRATIS» and the search («“texto”»); a dropdown with nothing ticked shows «Símbolo: —». **Borrar filtros** clears everything, search included (like **Restablecer filtros**).
 - The overfitting notice, in blue, ending with `riskTried`, as in Lite.
-- Filters, sort, search and the Compare list aren't saved: they survive opening a strategy page and coming back with Back, or a trip through Lite, but are lost on reload. The view is remembered.
+- Filters, sort and the Compare list aren't saved: they survive opening a strategy page and coming back with Back, or a trip through Lite, but are lost on reload. The search survives a reload too (EF-26), and the view is remembered.
 
 **Views:**
 - **Filas** and **Tarjetas:** 25 per page; «Ver más» adds the next page («1–50 de 94»).
@@ -366,7 +366,7 @@ Card images are WebP thumbnails (API #6).
    - the overfitting notice;
    - the backtest box, with the grade (hover: its explanation with cut-offs, as in Lite). While no catalogue strategy has a since-release figure (today), it is called «Backtest» and has one bar, «Beneficio neto %», without «Desde su publicación» or «Aún sin medir…». With the first figure the design's comes back by itself: «Backtest frente a resultado real», with the «Backtest» bar and the «Desde su publicación» one («Medido hasta el …»; on one without a figure, «—», an empty bar and «Aún sin medir: …»). The bars measure against the catalogue's best backtest (`npp_max`, API #1): today PYPL 1Day 1MAC (+0.44 %) fills the bar and SNOW 1Day 1BOL (+0.40 %) reaches 91 %;
    - **Versiones**;
-   - the two charts, each a link to its picture at full size, in another tab (EF-24);
+   - the two charts;
    - the **14 results**, «—» where a value is missing;
    - **Sobre el indicador:** «KEY · name», the explanation and «Ver el indicador en TradingView». Name, explanation and link come from `catalogue/indicators.csv`, the shop's file (the catalogue row's name only if it lacks one). The explanation is in the page language (`Explanation`, the English one, and `Explanation_es` … `Explanation_hi`) and switches with the language without reload (API #3 with `ind_lang=`), as in Pro;
    - the Pine Script **preview**, cut;
@@ -458,7 +458,7 @@ Card images are WebP thumbnails (API #6).
 - **Visitante | Propietario** (`aria-pressed`). If the strategy isn't yours, Propietario explains how to get it: signed out, with **Entrar** (goes to `/mine`, not back to the tree); signed in, that it isn't among your purchases. Both with **Comprar para desbloquear** (**Conseguirla gratis** on a free one);
 - click a question or its Sí / No;
 - the results, with their rule (hover; 📱 tap). For a screen reader each result box is named after what it shows («Esperar −0,45», «Puntuación +0,89»), in the page language;
-- drag the tree with the mouse;
+- drag the tree with the mouse. It opens on its first question, and what is pressed takes the view to the end of its path (EF-31);
 - the indicators' sliders, and **No | Sí** on true/false ones. Values that come from one indicator (MFI − 80, MFI − 20 and the money flow ratio from the MFI; %K − 3 and %D − 3) move together, by hand and in the examples (EF-19);
 - each indicator's «i», with its explanation, value and thresholds. For a screen reader the «i» is «¿Qué es macd__close?» and an explanation's × «Cerrar», in the page language;
 - the buy and sell examples («Puntuación más alta» and «Puntuación más baja» without levels): they set the values that lead to the visible tree's highest or lowest result. With levels, the buy example can end in an Esperar result if no result in the visible part reaches the script's buy level;
@@ -511,7 +511,7 @@ Card images are WebP thumbnails (API #6).
 | Ladder (Pro) | Tiers come from API #1. «Añade X más para llegar al Y %» uses `next_tier.missing` (see below the table). No tier yet: «Aún sin descuento por volumen» (with a code, «Aún sin descuento por volumen + 20 % con el código»); past the last one, «Descuento máximo alcanzado»; when the cap already leaves the next tier nothing to add, no «Añade …». With a flat-price code there is no ladder: «Aún sin descuento por volumen», no «Añade …», and the subtotal crossed out if the price goes down |
 | Totals | The subtotal crossed out only with a discount, and the total. In local currency, «≈ …» («≈» sticks to the amount: never alone at a line end) and «Pagas X US$ con PayPal» |
 | Trust row | «PayPal: nunca vemos tu tarjeta»; «Enlaces: 7 días, 10 descargas», with API #1's figures, plural-aware («1 día»; in Arabic, «الروابط لمدة يومين وحتى 11 تنزيلًا»); «Recibo por correo» (it said «Factura por correo» until 2026-11-25: it is a receipt, without tax details); the contact email (`CONTACT_EMAIL`, sales@tuisku.ai) |
-| **Vaciar carrito** (Pro) | Removes strategies, bundles and the pack from the cart. The «Arma tu pack» picks stay on its card, and the code stays, with its message |
+| **Vaciar carrito** (Pro) | Removes strategies, bundles and the pack from the cart, with the toast «Carrito vaciado» and its «Deshacer» (EF-30). The «Arma tu pack» picks stay on its card, and the code stays, with its message |
 
 On the ladder: a tier counts only above its amount. Hence 53,01 US$ where the design says 53,00 (with the same 237 US$ cart), and 160,01 US$ with an empty cart.
 
@@ -525,7 +525,7 @@ On the ladder: a tier counts only above its amount. Hence 53,01 US$ where the de
 - A flat-price code sets that price on each loose strategy, and then no tier applies; bundles and the pack keep their price. Since 2026-11-15 no loose strategy goes below the cap, and if the cart would cost less without the code, it is charged as without it.
 
 **Pay:**
-1. With an empty cart it does nothing (Pro shows **Pagar** even empty, like the design).
+1. With an empty cart there is nothing to press: Pro shows **Pagar** like the design, but grey and off (EF-30).
 2. API #8 creates the PayPal order for the server's total. **Pagar** goes busy (grey, with a spinner), so a double click doesn't create two orders. With something the account owns in the cart (`errAlreadyOwned`, below), no order: **Pagar** is pressed again once the page has removed it.
 3. The browser goes to PayPal (`approve_url`).
 4. Approved, PayPal returns to `/thanks?token=<order>` (screen 7).

@@ -657,7 +657,8 @@ is the usual refusal (`errRequest`, field `col`), with its line. Its test is in 
 
 «Comprar» is a toggle; taking a strategy out of the cart now shows the core's toast with «Deshacer» (EF-7). Undoing
 it brings one client line, INFO `Cart: removal undone | strategy=` (`static/js/app.js`, `leftCart`), by the
-strategy's id. Taking it out writes nothing: it is the page's state, like putting it in.
+strategy's id (`strategy=all` after «Vaciar carrito», since 2026-12-24, EF-30). Taking it out writes nothing: it is the
+page's state, like putting it in.
 
 | Layer | Before | After | Target |
 |---|---|---|---|

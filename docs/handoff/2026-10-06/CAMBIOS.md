@@ -121,11 +121,13 @@ Se queda como está; el diseño no lo enseña o lo simula:
 - **`dir="auto"`** en los nombres latinos, para el árabe; los deslizadores del árbol se quedan de izquierda
   a derecha.
 - **El carrito** se guarda en este navegador (`edgefolio-cart-v1`). Mientras llega su primer presupuesto dice «…», no 0.
-- **Lo del test necio del 24-12-2026** (`docs/ESTADO.md`, EF-18 a EF-24): con algo escrito en el buscador de Lite,
+- **Lo del test necio del 24-12-2026** (`docs/ESTADO.md`, EF-18 a EF-32): con algo escrito en el buscador de Lite,
   los resultados (o «Ninguna estrategia coincide», en `#5a6b80`) van antes que los lotes, y Intro lleva a ellos; los
   enlaces pequeños de las fichas y de la página de una estrategia miden 24 px de alto como poco; el verde azulado
-  sobre fondo pálido es `#0b6f88` (el del diseño, `#0e7c98`, se quedaba en 4,26:1); los dos gráficos de la estrategia
-  se abren en grande; en los pasos 4 y 5 del tutorial de instalación, «Save» y «Add to chart» se apartan de la ×; y en
+  sobre fondo pálido es `#0b6f88` (el del diseño, `#0e7c98`, se quedaba en 4,26:1); el gris `#8d9cae` de los textos
+  pequeños es `#5a6b80`, y `#3c4a5c` en las cajas atenuadas del árbol; una búsqueda sin resultados propone la palabra
+  más parecida («¿Querías decir NVIDIA?»); «Vaciar carrito» se puede deshacer y, con el carrito vacío, «Pagar» está
+  apagado; el árbol se abre por su primera pregunta; en los pasos 4 y 5 del tutorial de instalación, «Save» y «Add to chart» se apartan de la ×; y en
   «Cómo decide», los valores que salen del mismo indicador se mueven juntos (`TIED`, en `tree.js`).
 - **Esc** no cierra el menú de idioma desde la tienda: es del núcleo, y lo cierra él.
 - **La escalera** dice «Añade 53,01 US$» donde el diseño dice 53,00: un tramo cuenta por encima de su

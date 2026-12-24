@@ -6,6 +6,40 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### The flow and the necio test, on a local copy (2026-12-24, `_ztool_dev`, not deployed)
+
+The owner asked for both tests again. **The flow:** every step of [FLUJO_USUARIO.md](FLUJO_USUARIO.md) compared with the
+screen, the document brought up to it, and its main road walked by a test, `tests/test_flow.py`. **The necio:** a
+clumsy first-time visitor, blind, on a local copy with false payments; then, with the first fixes in, another one
+(`pruebas/2026-12-24_edgefolio_necio-local` and `…_2` in the `tuisku` workspace). Both got a free script and got it
+again from «Mis estrategias»; neither got stuck. One failing test, the fix and one commit each; `tests/test_necio.py`
+unless it says otherwise:
+
+- **EF-16** the «Backtest» bar measured against 100 % and always looked empty: against the shop's own best
+  (`tests/test_scales.py`, `tests/test_search.py`). **EF-17** Pro's filters counted the buyer's collection, which was
+  not on show (`tests/test_search.py`).
+- **EF-18** the answer of a search was under the bundles, so «Gratis» with «nvidia» looked empty: the answer first, and
+  Enter goes to it.
+- **EF-19** «Cómo decide» showed values that cannot be together (MFI 33 with «MFI menos 80» −65.93), in 859 of its 1,498
+  results: those of one indicator move together.
+- **EF-20** the cart said «≈ 0 €» until its price arrived: «…».
+- **EF-21** and **EF-29** links, buttons and sliders of 13–23 px: 24 at least. **EF-27** the small grey print, at
+  2.7–2.8:1: 4.5:1 at least.
+- **EF-22** the tutorial's × covered «Save» and «Add to chart» of its pictures.
+- **EF-23** a double click on «Favoritas» left it out.
+- **EF-24** the charts could not be enlarged. A link to the picture alone was tried and taken back the same day: the
+  pictures are 751 px wide, so it enlarges nothing (EF-37, below).
+- **EF-25** «nvida» found nothing and said no more: «¿Querías decir NVIDIA?».
+- **EF-26** a reload lost the search and the tab.
+- **EF-28** «Borrar filtros» left Pro's switch for the buyer's collection on, and it went on in Lite, where nothing
+  shows it: the shop was left with 6 strategies until a reload.
+- **EF-30** «Vaciar carrito» could not be undone, and «Pagar» stayed lit with nothing to pay.
+- **EF-31** the tree opened scrolled to its result, with step 1 cut off.
+- **EF-32** the search box had no name for a screen reader.
+
+Both visitors also met again EF-4, EF-6, EF-9 and EF-10, which are the owner's, and saw EF-8's fix work (a double click
+on «Enviarme el enlace» sent one email). What they found that only the owner can decide is below, EF-33 to EF-39.
+
 ### The necio test's findings, fixed (2026-12-22, `_ztool_dev`)
 
 The «usuario necio» test was designed on 2026-12-22 (`pruebas/2026-12-22_diseno_tests_necio_por_herramienta/05_edgefolio.md`
@@ -218,6 +252,31 @@ changed in the shop, the server or its settings.
   Página en español con reglas en inglés; al abrir un fichero, se descarga. Propuesta: botón «Ver» (inline) aparte de
   «Descargar» y marcar o traducir las reglas. Dónde: `market/`, `templates/edgefolio/bag/`. Seen in the code: the bag's
   files are sent as attachments.
+From the necio tests of 2026-12-24 (two blind visitors on a local copy); nothing of these was changed:
+
+- **EF-33** (confuso, los dos). El script caduca y la tienda no lo dice. Los 94 del catálogo dejan de abrir operaciones
+  después del 13/06/2027 (los 6 de la colección, del 06/08/2027), y solo lo cuenta un comentario en inglés dentro del
+  código. Propuesta: «Funciona hasta el 13 de junio de 2027» junto al precio, y decir si la versión siguiente se paga
+  otra vez. Dónde: `views/detail.js`, `i18n/ui.json`; la fecha, en cada `.pine`.
+- **EF-34** (confuso, los dos). El resultado no dice con cuánto dinero ni entre qué fechas: «2551,11 US$» y «+0,26 %»
+  solo cuadran con un millón de dólares, que se lee a medias en la imagen. La imagen va de 1999 a 2026 y el código
+  empieza el 30/10/2024. Los 6 de la colección salen de otra base (unos 100.000 US$), así que sus porcentajes no se
+  pueden comparar. Propuesta: una línea «Con 1.000.000 US$, del … al …». Dónde: `catalogue/`, `views/detail.js`.
+- **EF-35** (confuso, los dos). El carrito no enseña qué lleva: dice «Carrito · 1» sin nombres, «En el carrito» la quita
+  en vez de llevar a él, y en el ordenador la página de una estrategia no enseña el carrito. Es el diseño. Propuesta:
+  una lista con nombre, precio y una × antes de «Pagar». Dónde: `views/lite.js`, `views/pro.js`, `views/detail.js`.
+- **EF-36** (confuso, los dos). No se sabe qué pasa después de los 7 días del enlace, ni si se puede devolver. Las
+  condiciones no hablan de devoluciones, caducidad ni versiones nuevas. Propuesta: una línea antes de pagar y su punto
+  en las condiciones. Dónde: `i18n/ui.json`, páginas legales.
+- **EF-37** (detalle, los dos). Los gráficos no se leen en el móvil ni se pueden ampliar: son imágenes de 751 × 145 px.
+  Además enseñan «Tuisku_AMD…» donde el fichero se llama «Edgefolio_AMD…». Propuesta: generarlos de nuevo, más grandes
+  y con el nombre de la tienda. Dónde: `static/assets/charts/`.
+- **EF-38** (detalle). Textos que se contradicen o prometen de más: «un solo árbol» y «todos los árboles de su bosque»;
+  «qué valores llevan a comprar o vender», cuando un visitante solo ve puntuaciones; «Top 5 por beneficio» cuenta solo
+  las de pago. Dos tarjetas de NVDA se ven iguales porque no dicen su indicador. Dónde: `i18n/ui.json`,
+  `static/trees/ui.json`, `views/lite.js`.
+- **EF-39** (detalle). Los descuentos por cantidad (del 15 al 70 %) solo se ven en Pro. Propuesta: decirlos también en
+  el carrito de Lite. En el móvil, la cabecera fija ocupa 172 de los 812 px. Dónde: `views/lite.js`, `views/header.js`.
 - **Question: is quant still alive?** `tuisku_servidor/edgefolio/cuenta-guille.sh` (2026-12-06) says «quant.tuisku.ai
   goes»; the core's `SERVIDOR.md` still lists it. EF-14 and EF-15 wait for that answer.
 

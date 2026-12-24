@@ -59,7 +59,7 @@ Lists, the strategy page, receipts and My strategies send each strategy with the
 
 | When | Call | Sends | Receives |
 |---|---|---|---|
-| On open, on typing (150 ms after the last key), on changing tab and on pressing the tab already marked | #2 `GET /api/strategies` | `tab=<tab>&q=<text>&size=24&page=1&ind_lang=<language>`; the tab is `hot`, `win`, `stocks`, `crypto`, `new` or `free`; `q` up to 100 characters | `rows` (24), `total` («Mostrando N de M») and `counts.new` (the «Novedades · N» tab, hidden at 0: today 0, since all 94 were released on 13 Oct 2026 and `NEW_DAYS` is 30) |
+| On open, on typing (150 ms after the last key), on changing tab and on pressing the tab already marked | #2 `GET /api/strategies` | `tab=<tab>&q=<text>&size=24&page=1&ind_lang=<language>`; the tab is `hot`, `win`, `stocks`, `crypto`, `new` or `free`; `q` up to 100 characters | `rows` (24), `total` («Mostrando N de M»), `near` when the search finds nothing but looks like a word that does («¿Querías decir NVIDIA?») and `counts.new` (the «Novedades · N» tab, hidden at 0: today 0, since all 94 were released on 13 Oct 2026 and `NEW_DAYS` is 30) |
 | **Ver más** | #2 | The same, with `page=2, 3…` | The next 24 |
 | On painting each card | #6 `GET /thumbs/<stem>.webp` | — | The thumbnail (640 px WebP), or a `307` to the PNG |
 | The first time the pack picker opens, and on searching in it (150 ms after the last key) | #2 | `paid=1&sort=hot&size=40&q=<text>` (no `q` on opening; up to 100 characters), with `ind_lang=`. Reopened with the same search, no call | The paid strategies |

@@ -229,10 +229,11 @@ export class StrategyTree extends Component {
 
   load() {
     const row = this.props.strategy, owned = !!this.props.owned, tok = this._tok = {};
+    this._opening = true;
     this.setState({ trees: null, full: null, fullLv: null, fullFail: false, sel: 0, err: '', vals: {}, tip: null, owner: owned });
     if (!row || !row.preview) { this.setState({ err: String((row && row.id) || '') }); return; }
     sharedData()
-      .then(([fx, ui]) => text(row.preview).then(src => { if (tok !== this._tok) return; this._fx = fx; this._ui = ui; this.setState({ trees: this.forest(src, row).slice(0, 1), sel: 0 }, () => this.example('buy')); }))
+      .then(([fx, ui]) => text(row.preview).then(src => { if (tok !== this._tok) return; this._fx = fx; this._ui = ui; this.setState({ trees: this.forest(src, row).slice(0, 1), sel: 0 }, () => this.example('buy', true)); }))
       .catch(e => {
         if (tok !== this._tok) return;
         log.error('Tree not mounted', { strategy: row.id, reason: (e && e.name) || 'error' });
@@ -246,7 +247,7 @@ export class StrategyTree extends Component {
         if (tok !== this._tok) return;
         const full = this.forest(src, row), fullLv = levelsOf(src);
         if (!full.length) throw new Error('no tree');
-        this.setState(st => (st.owner ? { full, fullLv, sel: 0, vals: {}, tip: null } : { full, fullLv }), () => { if (this.state.owner) this.example('buy'); });
+        this.setState(st => (st.owner ? { full, fullLv, sel: 0, vals: {}, tip: null } : { full, fullLv }), () => { if (this.state.owner) this.example('buy', true); });
       })
       .catch(() => {
         if (tok !== this._tok) return;
@@ -259,7 +260,7 @@ export class StrategyTree extends Component {
   setOwner(on) {
     if (on === this.state.owner) return;
     const same = this.list() === this.list({ ...this.state, owner: on });
-    this.setState(same ? { owner: on } : { owner: on, sel: 0, vals: {}, tip: null }, () => { if (!same) this.example('buy'); });
+    this.setState(same ? { owner: on } : { owner: on, sel: 0, vals: {}, tip: null }, () => { if (!same) this.example('buy', true); });
   }
 
   // Every decision_tree_N function of the script, with what the page shows about the strategy. Qué hace el script
@@ -356,9 +357,11 @@ export class StrategyTree extends Component {
     return { ids, used, leaf: n };
   }
 
-  jump(id) {
+  jump(id, opening = false) {
     const tr = this.list()[this.state.sel], path = this.pathTo(tr.root, id);
     if (!path) return;
+    this._opening = opening;
+    if (!opening) this._fk = '';          // what is pressed takes the view along, even if the path was already there
     const feats = this.featInfo(tr);
     // The middle of what the path leaves to each value; those of one indicator, from the middle of what it leaves to
     // the indicator. If that does not get to the box (a script that made them otherwise), each one on its own.
@@ -381,13 +384,13 @@ export class StrategyTree extends Component {
     this.setState({ vals: this.walk(tr.root, vals).ids.has(id) ? vals : aim(false) });
   }
 
-  example(kind) {
+  example(kind, opening = false) {
     const tr = this.list()[this.state.sel];
     const leaves = this.nodesOf(tr.root).filter(n => n.leaf);
     // A preview cut before its first result has nothing to reach.
     if (!leaves.length) return;
     const pick = leaves.reduce((a, b) => (kind === 'buy' ? b.v > a.v : b.v < a.v) ? b : a);
-    this.jump(pick.id);
+    this.jump(pick.id, opening);
   }
 
   showTip(e, data, pin) {
@@ -409,8 +412,10 @@ export class StrategyTree extends Component {
   panMove(e) { const p = this._pan; if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (!p.moved && Math.abs(dx) + Math.abs(dy) < 6) return; p.moved = true; p.el.scrollLeft = p.l - dx; p.el.scrollTop = p.t - dy; }
   panUp() { if (this._pan && this._pan.moved) this._suppress = Date.now(); this._pan = null; }
 
+  // The frame goes to the end of the path. A tree just opened shows its first question instead: it used to open on
+  // step 2, with step 1 cut off (EF-31).
   follow() {
-    const el = (this.treeRef && this.treeRef.current) || document.querySelector('[data-tree-scroll]'), p = this._leafPos;
+    const el = (this.treeRef && this.treeRef.current) || document.querySelector('[data-tree-scroll]'), p = this._opening ? this._rootPos : this._leafPos;
     if (!el || !p) return;
     // In Arabic the frame scrolls from its right edge (scrollLeft runs from 0 down to minus the overflow),
     // while the boxes are placed from the left: count from the left so the path stays in view there too.
@@ -524,7 +529,7 @@ export class StrategyTree extends Component {
       score: [L.score, '#16263a', '#f4f8fb', '#cfd8e3', 'rgba(22,38,58,.16)']
     };
 
-    const pickOf = i => () => { if (i !== s.sel) this.setState({ sel: i, vals: {}, tip: null }, () => this.example('buy')); };
+    const pickOf = i => () => { if (i !== s.sel) { this._opening = true; this.setState({ sel: i, vals: {}, tip: null }, () => this.example('buy', true)); } };
     const picks = trees.map((t, i) => {
       const on = i === s.sel;
       return {
@@ -599,7 +604,8 @@ export class StrategyTree extends Component {
       }
       return { ...o, ic: 'fa-solid fa-lock', icBg: '#e2e9f0', icC: '#5a6b80', title: L.paid, bg: '#f7f9fc', bd: end ? '2px dashed #5a6b80' : '1px dashed #b8c4d3', shadow: 'none', onEnter: e => this.showTip(e, { kind: 'lock' }), onLeave: () => this.hideTip(), onClick: e => this.clickNode(e, n.id, 'lock') };
     });
-    const lp = pos[w.leaf.id];
+    const lp = pos[w.leaf.id], rp0 = pos[tr.root.id];
+    this._rootPos = { x: rp0.x, y: rp0.y, w: W, h: H };
     this._leafPos = { id: w.leaf.id, x: lp.x, y: lp.y, w: W, h: H, dir };
     const fk = [s.sel, w.leaf.id, dir, s.view, trees === s.full].join(':');
     if (fk !== this._fk) { this._fk = fk; setTimeout(() => this.follow(), 40); }
@@ -619,7 +625,7 @@ export class StrategyTree extends Component {
       w.used.filter(c => sourceOf(c.f) === sourceOf(F.f)).forEach(c => { const t = asOther(c.f, F.f, c.t); if (c.dir === 'le') hi = Math.min(hi, t); else lo = Math.max(lo, t); });
       const fr = x => Math.max(0, Math.min(1, (x - F.min) / (F.max - F.min)));
       const at = x => `calc(8px + (100% - 16px) * ${fr(x).toFixed(4)})`;
-      const put = x => this.setState(st => ({ vals: withValue(st.vals, F.f, x) })), set = x => () => put(x);
+      const put = x => { this._opening = false; this.setState(st => ({ vals: withValue(st.vals, F.f, x) })); }, set = x => () => put(x);
       const yes = v > 0.5;
       return {
         name: nice(F.f), full: F.f, infoLabel: rpl(L.whatIs, { f: F.f }), isBool: F.isBool, isNum: !F.isBool, label: fdesc(F.f)[0],

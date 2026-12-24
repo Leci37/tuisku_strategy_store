@@ -676,10 +676,10 @@ def test_on_a_phone_a_tapped_question_keeps_its_explanation_while_the_page_moves
             tab.goto(f"/s/{crafted.id}/tree")
             wait_tree(tab)
             frame = tab.page.locator("[data-tree-scroll]")
-            # el árbol sigue el camino de la compra más fuerte, cuatro pasos a la derecha; se vuelve al principio
-            tab.page.wait_for_function("() => document.querySelector('[data-tree-scroll]').scrollLeft > 0")
+            # el árbol se abre por su primera pregunta (EF-31), con el camino de la compra más fuerte cuatro pasos a la
+            # derecha
             frame.scroll_into_view_if_needed()
-            frame.evaluate("el => { el.scrollLeft = 0; }")
+            assert frame.evaluate("el => el.scrollLeft") == 0
             tab.page.wait_for_timeout(250)
             # un toque (sin que Playwright mueva nada antes) en la pregunta de la otra rama: los deslizadores de
             # encima cambian (el navegador sube la página para dejar la caja donde estaba) y el camino acaba fuera

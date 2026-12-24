@@ -442,3 +442,28 @@ def test_emptying_the_cart_can_be_undone_and_an_empty_one_has_nothing_to_pay(rea
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-31 ─────────────────────────────────────────────────────────────────────
+
+
+def test_the_tree_opens_on_its_first_question(real_app, chromium):
+    """It opened scrolled to its result, with «Paso 1» cut off on the left. What is pressed still takes the view along."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto(f"/s/{PAID}/tree")
+            page.locator("input[type=range]").first.wait_for()
+            page.wait_for_timeout(700)                      # what the frame takes to follow the path
+            frame = page.locator("[data-tree-scroll]")
+            wide = frame.evaluate("e => [e.scrollLeft, e.scrollWidth - e.clientWidth]")
+            assert wide[1] > 50, "this tree fits: it proves nothing"
+            assert wide[0] == 0
+            page.get_by_role("button", name="Puntuación más alta", exact=True).click()
+            page.wait_for_function("() => document.querySelector('[data-tree-scroll]').scrollLeft > 0")
+            assert tab.problems() == []
+        finally:
+            tab.close()

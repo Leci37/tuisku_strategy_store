@@ -127,7 +127,7 @@ function detailVals(c) {
     detOwned: det.isOwned, ownedLabel: det.ownedLabel, ownedHref: det.ownedHref, ownedGo: det.ownedGo,
     showOverview: () => app.go({ detTab: 'overview' }, { scroll: false }), showHowTab: () => app.showHow(),
     ovBg: !tree ? '#0950e3' : '#e9f0fd', ovColor: !tree ? '#ffffff' : '#0950e3', ovLine: '#0950e3',
-    hwBg: tree ? '#0e7c98' : '#e3f4f8', hwColor: tree ? '#ffffff' : '#0e7c98', hwLine: '#0e7c98',
+    hwBg: tree ? '#0e7c98' : '#e3f4f8', hwColor: tree ? '#ffffff' : '#0b6f88', hwLine: '#0e7c98',
     backToSheet: () => app.go({ detTab: 'overview' }),
     detMaxW: tree ? '1320px' : '1120px', treeLang: c.lang,
     Tree: s.Tree, treeRow: r, treeOwned: !!owned, treeSignedIn: !!(s.me && s.me.email), treeDownload: (owned && owned.url) || null, treeBuy: () => { if (r.price === 0) app.openFree(r.id); else if (!c.inCart(r.id)) c.toggleCart(r.id); },

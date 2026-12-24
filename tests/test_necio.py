@@ -169,3 +169,28 @@ def test_the_cart_does_not_say_zero_while_its_price_arrives(real_app, chromium):
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-21 ─────────────────────────────────────────────────────────────────────
+
+
+def test_what_is_pressed_is_24_px_and_reads_well(real_app, chromium):
+    """The links of a card and of the strategy page measured 13–20 px high («Favoritas» 14, right under «Abrir en otra
+    pestaña»): 24 px at least, WCAG 2.2's minimum. «Cómo decide» read at 4.26:1; at least 4.5:1."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN + with_cart(PAID))
+            for path in ("/", f"/s/{PAID}"):
+                tab.goto(path)
+                decides = page.locator("#app button", has_text=es("howItDecides"))
+                decides.first.wait_for()
+                small = mobile.target_problems(tab, "#app", 24)
+                assert [x for x in small if "(input)" not in x] == [], path    # the search box is its whole label
+                decides.evaluate_all("els => els.forEach(e => e.setAttribute('data-decides', ''))")
+                assert mobile.contrast_problems(tab, "[data-decides]") == [], path
+            assert tab.problems() == []
+        finally:
+            tab.close()

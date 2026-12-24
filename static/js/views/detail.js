@@ -6,7 +6,7 @@ export default function Detail(v) {
   return html`
   ${v.isDetail ? html`
     <section style="flex:1 0 auto;width:100%;max-width:${s(v.detMaxW)};margin:0 auto;padding:22px 28px 0;display:flex;flex-direction:column;gap:16px">
-      <button onClick=${v.goShop} style="align-self:flex-start;font-family:inherit;border:none;background:none;padding:0;color:#0950e3;font-weight:600;font-size:13.5px;cursor:pointer">${v.tx?.backShop}</button>
+      <button onClick=${v.goShop} style="min-height:24px;align-self:flex-start;font-family:inherit;border:none;background:none;padding:0;color:#0950e3;font-weight:600;font-size:13.5px;cursor:pointer">${v.tx?.backShop}</button>
       <section style="position:relative;overflow:hidden;background:#fff;border:1px solid #e2e9f0;border-radius:18px">${' '}
         ${v.det?.candle ? html`<span role="img" aria-label="" style="position:absolute;inset:0;width:100%;height:100%;opacity:.2;mask-image:linear-gradient(${s(v.g90)},transparent 20%,#000 80%);background-image:url('${s(v.det?.candle)}');background-size:cover;background-repeat:no-repeat;background-position:center;display:block"></span>` : null}${' '}
         <div style="position:relative;padding:22px 24px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center">
@@ -14,7 +14,7 @@ export default function Detail(v) {
           <div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px">
             <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15">${T(v.det?.name)} · ${T(v.det?.ticker)}</h1>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px">
-              <a href=${v.det?.tvUrl} target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-weight:600"><img src="/static/assets/icons/TW_ICO.svg" alt="" style="width:14px;height:14px" />${T(v.tx?.openTv)}</a>
+              <a href=${v.det?.tvUrl} target="_blank" rel="noopener" style="min-height:24px;display:inline-flex;align-items:center;gap:6px;font-weight:600"><img src="/static/assets/icons/TW_ICO.svg" alt="" style="width:14px;height:14px" />${T(v.tx?.openTv)}</a>
               <span style="border:1px solid #e2e9f0;border-radius:999px;padding:2px 9px;font-weight:600;color:#5a6b80;background:#fff">${v.det?.interval}</span>
               <span style="border:1px solid #e2e9f0;border-radius:999px;padding:2px 9px;font-weight:600;color:#5a6b80;background:#fff">${v.det?.index}</span>
               <span style="border:1px solid #e2e9f0;border-radius:999px;padding:2px 9px;font-weight:600;color:#5a6b80;background:#fff">${v.det?.key}</span>
@@ -23,10 +23,10 @@ export default function Detail(v) {
           <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:200px">
             ${v.detOwned ? null : html`<span style="font-size:28px;font-weight:700;letter-spacing:-.4px;text-align:end">${v.det?.priceLabel}</span>`}
             ${v.det?.isPaid && !v.detOwned ? html`<button onClick=${v.det?.onCart} style="font-family:inherit;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid ${s(v.det?.cartBorder)};background:${s(v.det?.cartBg)};color:${s(v.det?.cartColor)}"><i class=${v.det?.cartIcon}></i>${T(v.det?.cartLabel)}</button>` : null}
-            ${v.det?.isFree && !v.detOwned ? html`<button onClick=${v.det?.onFree} style="font-family:inherit;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid #bfe0e8;background:#eef8fa;color:#0e7c98"><i class="fa-solid fa-file-arrow-down"></i>${T(v.tx?.download)}</button>` : null}
+            ${v.det?.isFree && !v.detOwned ? html`<button onClick=${v.det?.onFree} style="font-family:inherit;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid #bfe0e8;background:#eef8fa;color:#0b6f88"><i class="fa-solid fa-file-arrow-down"></i>${T(v.tx?.download)}</button>` : null}
             ${v.detOwned ? html`<a href=${v.ownedHref} onClick=${v.ownedGo} data-ef-owned style="font-family:inherit;line-height:normal;text-decoration:none;border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid #b7e4c7;background:#e8f7ef;color:#15803d"><i class="fa-solid fa-circle-check"></i>${T(v.ownedLabel)}</a>` : null}
-            <a href=${v.det?.tabHref} target="_blank" rel="noopener" style="font-size:12px;font-weight:600;text-align:end;display:inline-flex;gap:6px;align-items:center;justify-content:flex-end"><i class="fa-solid fa-up-right-from-square" style="font-size:10px"></i>${T(v.tx?.newTab)}</a>
-            <button onClick=${v.det?.onFav} style="font-family:inherit;border:none;background:none;padding:0;cursor:pointer;font-size:12.5px;font-weight:600;color:${s(v.det?.favColor)};display:inline-flex;gap:6px;align-items:center;justify-content:flex-end"><i class=${v.det?.favIcon}></i>${T(v.tx?.favourites)}</button>
+            <a href=${v.det?.tabHref} target="_blank" rel="noopener" style="min-height:24px;font-size:12px;font-weight:600;text-align:end;display:inline-flex;gap:6px;align-items:center;justify-content:flex-end"><i class="fa-solid fa-up-right-from-square" style="font-size:10px"></i>${T(v.tx?.newTab)}</a>
+            <button onClick=${v.det?.onFav} style="min-height:24px;font-family:inherit;border:none;background:none;padding:0;cursor:pointer;font-size:12.5px;font-weight:600;color:${s(v.det?.favColor)};display:inline-flex;gap:6px;align-items:center;justify-content:flex-end"><i class=${v.det?.favIcon}></i>${T(v.tx?.favourites)}</button>
             </div>
           </div>
         </section>
@@ -66,7 +66,7 @@ export default function Detail(v) {
           <span style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#5a6b80">${v.tx?.aboutInd}</span>
           <strong dir="auto" style="font-size:15px">${T(v.det?.key)} · ${T(v.det?.ind)}</strong>
           <p dir=${v.det?.exDir} lang=${v.det?.exLang} style="margin:0;color:#5a6b80;font-size:13.5px;text-wrap:pretty">${v.det?.ex}</p>
-          <a href=${v.det?.indUrl} target="_blank" rel="noopener" style="font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center"><img src="/static/assets/icons/TW_ICO.svg" alt="" style="width:14px;height:14px" />${T(v.tx?.seeInd)}</a>
+          <a href=${v.det?.indUrl} target="_blank" rel="noopener" style="min-height:24px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center"><img src="/static/assets/icons/TW_ICO.svg" alt="" style="width:14px;height:14px" />${T(v.tx?.seeInd)}</a>
           </div>
         <div style="border-radius:18px;overflow:hidden;border:1px solid #16263a;box-shadow:0 14px 36px rgba(15,27,45,.18)">
           <div style="padding:11px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#16263a">

@@ -417,3 +417,62 @@ def test_a_double_click_on_buy_says_it_left_the_cart_and_can_be_undone(real_app,
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# step 3 of the install tutorial as it shows: its text, its «Abrir … en TradingView» link and the chart behind it
+STEP3 = """() => { const d = document.querySelector('[role=dialog]'), a = d.querySelector('a[target=_blank]');
+  const img = [...d.querySelectorAll('div')].map(x => x.style.backgroundImage).find(b => /^url\\(".+"\\)$/.test(b)) || '';
+  return { text: d.querySelector('p').textContent, link: a ? a.textContent.trim() : '', href: a ? a.getAttribute('href') : '', img }; }"""
+
+
+def test_the_tutorial_from_the_chip_always_has_a_strategy_to_show(real_app, chromium):
+    """EF-3b (2026-12-24, after EF-3 was deployed): the chip opens the tutorial from anywhere, but its example strategy
+    came only from the page's own (a receipt, My strategies, Lite's list). In Pro, on an empty My strategies or in Lite
+    before its list arrived, step 3 said «Busca  y elige el intervalo ,», with a blank chart and «Abrir  en
+    TradingView» with no symbol. Now it takes one from what is on screen (Pro too) or any row the page has seen, and
+    with none it asks the server for one before opening: step 3 always names a symbol and an interval."""
+    held = []
+
+    def step3(page):
+        page.locator("[data-ef-bar=end] button", has_text=UI["instTourTitle"]["es"]).click()
+        page.locator("[role=dialog]").wait_for()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        page.get_by_text(UI["i3T"]["es"], exact=True).wait_for()
+        seen = page.evaluate(STEP3)
+        page.keyboard.press("Escape")
+        page.locator("[role=dialog]").wait_for(state="detached")
+        return seen
+
+    def full(seen, where):
+        assert not re.search(r"\s,|\s{2}|Busca y", seen["text"]), (where, seen)
+        assert re.match(r"^Abrir \S.* en TradingView$", seen["link"]), (where, seen)
+        assert re.search(r"[?&]symbol=[^&]+", seen["href"]), (where, seen)
+        assert seen["img"], (where, seen)
+
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        try:
+            # Pro: its list is s.pro, never Lite's
+            page.add_init_script(TOUR_SEEN + "try { if (!sessionStorage.getItem('lite')) localStorage.setItem('tuisku-sf-mode', 'pro'); } catch (e) {}")
+            tab.goto("/")
+            page.wait_for_selector("#app [data-search=pro]")
+            page.wait_for_function("() => document.querySelectorAll('#app img').length > 4")
+            full(step3(page), "pro")
+            # Lite before its list arrives (held back), in a fresh page: nothing on screen yet
+            page.evaluate("() => { sessionStorage.setItem('lite', '1'); localStorage.setItem('tuisku-sf-mode', 'lite'); }")
+            page.route(re.compile(r".*/api/strategies\?.*size=(24|12)\b.*"), lambda route: held.append(route))
+            tab.goto("/")
+            page.locator("[data-ef-bar=end] button", has_text=UI["instTourTitle"]["es"]).wait_for()
+            assert page.evaluate("() => document.querySelectorAll('#app img[src*=thumb], #app [data-ef-owned]').length") == 0
+            full(step3(page), "lite, its list held back")
+            assert held, "Lite's list was not held back: the test tests nothing"
+            page.unroute(re.compile(r".*/api/strategies\?.*size=(24|12)\b.*"))     # lets the held ones go on
+            # My strategies of an account with nothing yet
+            mobile.sign_in(tab)
+            tab.goto("/mine")
+            page.get_by_text(UI["favEmpty"]["es"]).wait_for()
+            full(step3(page), "an empty My strategies")
+        finally:
+            tab.close()

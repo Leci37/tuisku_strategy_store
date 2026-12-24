@@ -14,7 +14,10 @@ primero» was checked on the code and in a Chromium; all of them reproduced. As 
 §9 asks, one failing test, the fix and one commit each, with the core the README pins (v0.37.0):
 
 - **EF-3** «Conectar TradingView» turned into «Conectado» and connected nothing: the chip now says «Cómo instalarla en
-  TradingView» and opens the 5-step tutorial (`tests/test_lists_cart.py`).
+  TradingView» and opens the 5-step tutorial (`tests/test_lists_cart.py`). **EF-3b** (2026-12-24, seen live after
+  deploying it): in Pro, on an empty My strategies or in Lite before its list, step 3 had no strategy («Busca  y elige
+  el intervalo ,», a blank chart, «Abrir  en TradingView»); now the tutorial takes one on screen, any the page has
+  seen, or one asked of the server before opening.
 - **EF-5** «Hecho. Mira tu correo» did not say the free strategy was already in My strategies: signed in and sent to
   the account's email, «Hecho» also offers «Ir a Mis estrategias» (`tests/test_buying_page.py`).
 - **EF-7** «Comprar» is a toggle and a double click took the strategy out without a word: taking one out shows the

@@ -804,6 +804,16 @@
     "ar": "لا توجد استراتيجيات مطابقة",
     "hi": "कोई रणनीति मेल नहीं खाती"
   },
+  "didYouMean": {
+    "es": "¿Querías decir {q}?",
+    "en": "Did you mean {q}?",
+    "pt": "Querias dizer {q}?",
+    "fr": "Vouliez-vous dire {q} ?",
+    "de": "Meintest du {q}?",
+    "zh": "你是想找 {q} 吗？",
+    "ar": "هل تقصد {q}؟",
+    "hi": "क्या आप {q} खोज रहे थे?"
+  },
   "tabHot": {
     "es": "Destacadas",
     "en": "Hot",

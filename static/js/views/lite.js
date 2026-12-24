@@ -75,7 +75,7 @@ export default function Lite(v) {
             </div>
           `)}
         </div>
-      ${v.liteEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}</p>` : null}
+      ${v.liteEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}${v.near ? html`<button dir="auto" onClick=${v.takeNear} style="display:block;margin:10px auto 0;min-height:32px;font-family:inherit;background:#fff;border:1px solid #c5d6f8;color:#0950e3;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer">${v.near}</button>` : null}</p>` : null}
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0"><span style="font-size:12.5px;color:#5a6b80">${v.liteShowing}</span>${v.liteMore ? html`<button onClick=${v.loadMoreLite} style="font-family:inherit;background:#fff;border:1px solid #e2e9f0;color:#16263a;font-weight:600;border-radius:12px;padding:10px 20px;font-size:13.5px;cursor:pointer">${v.tx?.loadMore}</button>` : null}</div>
       ${v.searching ? bundles(v) : null}
       </section>

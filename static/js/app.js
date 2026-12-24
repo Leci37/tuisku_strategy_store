@@ -61,7 +61,7 @@ export class App extends Component {
       pview: ['table', 'rows', 'cards'].includes(pview) ? pview : 'rows',
       ...route, vw: window.innerWidth,
       addOpen: false, openPill: '', cur: 'local',
-      q: '', liteTab: 'hot', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
+      q: '', liteTab: 'hot', liteNear: '', proNear: '', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
       freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
       expanded: '', tip: '',
@@ -447,7 +447,7 @@ export class App extends Component {
     api(this.inLang('/api/strategies?' + this.liteKey + '&size=' + LITE_SIZE + '&page=' + page)).then(d => {
       if (!fresh()) return;
       this.keep(d.rows);
-      this.setState(st => ({ lite: page === 1 ? d.rows : [...(st.lite || []), ...d.rows], liteTotal: d.total, litePage: page, counts: d.counts || st.counts }));
+      this.setState(st => ({ lite: page === 1 ? d.rows : [...(st.lite || []), ...d.rows], liteTotal: d.total, litePage: page, liteNear: d.near || '', counts: d.counts || st.counts }));
     }).catch(e => this.fail(e));
   }
 
@@ -457,7 +457,7 @@ export class App extends Component {
     api(this.inLang('/api/strategies?' + key + '&size=' + PRO_SIZE + '&page=' + page + (facets ? '&facets=1' : ''))).then(d => {
       if (!fresh()) return;
       this.keep(d.rows);
-      const patch = { pro: append ? [...this.state.pro, ...d.rows] : d.rows, proTotal: d.total, proPage: page, proLoaded: true, counts: d.counts || this.state.counts };
+      const patch = { pro: append ? [...this.state.pro, ...d.rows] : d.rows, proTotal: d.total, proPage: page, proNear: d.near || '', proLoaded: true, counts: d.counts || this.state.counts };
       if (!append) patch.proFirst = page;
       if (d.hist) {
         this.facetsKey = key;

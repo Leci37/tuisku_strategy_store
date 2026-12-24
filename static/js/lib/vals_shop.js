@@ -2,6 +2,12 @@
 // rows / cards / table, pager). Lists, counts, histograms and options come from /api/strategies.
 import { RANGES, TOP_RANGES, MORE_RANGES, SELECTS, track, val, snap, fracOf, isOn, isOpenLo, isOpenHi, parseNum } from './filters.js';
 
+// «¿Querías decir NVIDIA?» under a search that found nothing: the server's nearest word (EF-25).
+function nearVals({ app, s, t }) {
+  const near = s.mode === 'pro' ? s.proNear : s.liteNear;
+  return { near: near ? t('didYouMean', { q: near }) : '', takeNear: () => app.setState({ q: near }) };
+}
+
 export const PRO_SIZE = 25;
 
 export function shopVals(c) {
@@ -25,7 +31,7 @@ export function shopVals(c) {
       .filter(([k]) => k !== 'new' || (counts.new || 0) > 0 || tab === 'new').map(([k, label]) => ({
       label, sel: String(tab === k), color: tab === k ? '#16263a' : '#5a6b80', line: tab === k ? '#0950e3' : 'transparent',
       go: () => (tab === k ? app.loadLite(1) : app.setState({ liteTab: k })) })),
-    liteRows: lite.map(c.mk), liteEmpty: !!s.lite && lite.length === 0,
+    liteRows: lite.map(c.mk), liteEmpty: !!s.lite && lite.length === 0, ...nearVals(c),
     liteShowing: s.lite ? t('showingN', { n: f.int(lite.length), total: f.int(s.liteTotal) }) : '',
     liteMore: lite.length < s.liteTotal, loadMoreLite: () => app.loadLite(s.litePage + 1),
     ...proVals(c, seg)

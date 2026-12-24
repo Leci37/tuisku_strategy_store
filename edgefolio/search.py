@@ -8,6 +8,7 @@ popcount, nunca una vuelta por las filas.
 """
 from __future__ import annotations
 
+import difflib
 import logging
 import math
 import time
@@ -106,6 +107,12 @@ class Index:
             self.options[k] = masks_by([r[field] for r in rows])
         self.labels = self._labels(rows)
         self.text = [" ".join((r["name"], r["ticker"], r["ind"], r["key"])).lower() for r in rows]
+        # what a search with a typo may have meant: names, their words, tickers and indicators, as they are written
+        self.words = {}
+        for r in rows:
+            for text in (r["ticker"], r["name"], r["ind"], *r["name"].split(), *r["ind"].split()):
+                if len(text) >= 3:
+                    self.words.setdefault(text.lower(), text)
         self.free = to_mask(r["price"] == 0 for r in rows)
         self.crypto = to_mask(r["market"] == "crypto" for r in rows)
         # a buyer's collection: its strategies are listed only when it is asked for (col=), and then only them
@@ -165,6 +172,16 @@ class Index:
 
     def text_mask(self, q: str) -> int:
         return to_mask(q in t for t in self.text)
+
+    def near(self, query: str, within: int) -> Optional[str]:
+        """The word of the catalogue most like a search that found nothing («nvida» → «NVIDIA»), if it finds something
+        among the strategies the other filters leave (EF-25, 2026-12-24); None if there is none. The first letter is
+        rarely the wrong one: without asking for it, «etherum» gave «TetherUS»."""
+        alike = [word for word in self.words if word[0] == query[0]]
+        for word in difflib.get_close_matches(query, alike, n=5, cutoff=0.75):
+            if word != query and self.text_mask(word) & within:
+                return self.words[word]
+        return None
 
     def option_list(self, key: str, within: int, shown: int, ticked) -> list:
         """The values of a dropdown: those of the strategies on show (the catalogue's or, with col=, the collection's),
@@ -310,6 +327,11 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
     body = {"total": len(hits), "page": page, "size": size,
             "rows": [catalogue.row(ix.strategies[i], lang) for i in hits[start:start + size]],
             "counts": {"all": shown.bit_count(), "new": (shown & ix.new_mask(settings.new_days)).bit_count()}}
+
+    if query and not hits:
+        near = ix.near(query, suffix[1])       # the search is the first filter: without it, what the others leave
+        if near:
+            body["near"] = near
 
     if facets:
         positions = {name: i for i, (name, _) in enumerate(filters)}

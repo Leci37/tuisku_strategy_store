@@ -96,7 +96,7 @@ export default function Pro(v) {
           <i class="fa-solid fa-triangle-exclamation" style="color:#f79009;font-size:16px;margin-top:2px"></i>
           <div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><strong style="font-size:13.5px">${v.tx?.riskTitle}</strong><span style="text-wrap:pretty">${v.tx?.riskText}${v.riskTried}</span></div>
           </div>
-        ${v.proEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}</p>` : null}
+        ${v.proEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}${v.near ? html`<button dir="auto" onClick=${v.takeNear} style="display:block;margin:10px auto 0;min-height:32px;font-family:inherit;background:#fff;border:1px solid #c5d6f8;color:#0950e3;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer">${v.near}</button>` : null}</p>` : null}
         ${v.isTable ? html`
           <div style="background:#fff;border:1px solid #e2e9f0;border-radius:14px;overflow:hidden">
             <div style="overflow-x:auto;container-type:inline-size">

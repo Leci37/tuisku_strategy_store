@@ -116,6 +116,19 @@ def test_search_text(real_client, rows):
     assert get(real_client, "q=1c00")["total"] == sum(r["key"] == "1C00" for r in rows)
 
 
+def test_a_search_with_a_typo_names_the_nearest_word(real_client):
+    # EF-25 (2026-12-24): only when it finds nothing, and only a word that finds something within the other filters
+    for typed, word in (("nvida", "NVIDIA"), ("bitcon", "Bitcoin"), ("ADOVE", "Adobe")):
+        body = get(real_client, f"q={typed}")
+        assert body["total"] == 0 and body["near"] == word, (typed, body.get("near"))
+        assert get(real_client, f"q={word}")["total"] > 0
+    assert "near" not in get(real_client, "q=nvidia")
+    assert "near" not in get(real_client, "q=zzzzzz")
+    assert "near" not in get(real_client, "q=etherum"), "none on sale, and TetherUS is not what they meant"
+    assert "near" not in get(real_client, "tab=free&q=nvidia"), "well written: nothing free, and no other word"
+    assert get(real_client, "tab=stocks&q=bitcon").get("near") != "Bitcoin", "Bitcoin is no stock"
+
+
 def test_range_filter(real_client, rows):
     body = get(real_client, "np_min=1000&np_max=50000&win_min=60")
     assert body["total"] == sum(1000 <= r["np"] <= 50000 and r["w"] >= 60 for r in rows)

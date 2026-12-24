@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """What the necio test of 2026-12-24 found in the shop: a clumsy first-time visitor, blind, on a local copy
 (``pruebas/2026-12-24_edgefolio_necio-local`` of the workspace). One test per finding, each in a real Chromium (the
-core's kit) over the real catalogue. The rows are EF-18 to EF-24 of docs/ESTADO.md."""
+core's kit) over the real catalogue. The rows are EF-18 to EF-32 of docs/ESTADO.md; EF-25 and
+those after it were seen, or seen again, by a second visitor the same day (``…necio-local_2``)."""
 import json
 import re
 
@@ -254,6 +255,39 @@ def test_a_double_click_on_favourites_keeps_it(real_app, chromium):
             assert on.count() == 1
             fav.click()
             on.wait_for(state="detached", timeout=3000)
+            assert tab.problems() == []
+        finally:
+            tab.close()
+
+
+# ── EF-25 ─────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("mode", ["lite", "pro"])
+def test_a_search_with_a_typo_offers_the_nearest_word(real_app, chromium, mode):
+    """«nvida» said «Ninguna estrategia coincide» and nothing else: now it asks «¿Querías decir NVIDIA?», and that
+    button searches for it. A word that is well written and finds nothing here («nvidia» in Gratis) offers nothing."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN + f"try {{ localStorage.setItem('tuisku-sf-mode', '{mode}'); }} catch (e) {{}}")
+            tab.goto("/")
+            search = page.locator(f"input[data-search={mode}]")
+            search.fill("nvida")
+            offer = page.locator("[data-ef-empty] button")
+            offer.wait_for()
+            assert offer.inner_text() == es("didYouMean").replace("{q}", "NVIDIA")
+            assert mobile.contrast_problems(tab, "[data-ef-empty]") == []
+            offer.click()
+            page.locator("[data-ef-empty]").wait_for(state="detached")
+            assert search.input_value() == "NVIDIA"
+            assert "NVDA" in page.locator("#app").inner_text()
+            if mode == "lite":
+                page.get_by_role("tab", name="Gratis", exact=True).click()
+                page.locator("[data-ef-empty]").wait_for()
+                assert offer.count() == 0
             assert tab.problems() == []
         finally:
             tab.close()

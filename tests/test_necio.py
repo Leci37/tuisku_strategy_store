@@ -467,3 +467,24 @@ def test_the_tree_opens_on_its_first_question(real_app, chromium):
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-32 ─────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("mode", ["lite", "pro"])
+def test_the_search_box_has_a_name(real_app, chromium, mode):
+    """A screen reader found a box without a name: only its grey example said what it was for."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN + f"try {{ localStorage.setItem('tuisku-sf-mode', '{mode}'); }} catch (e) {{}}")
+            tab.goto("/")
+            box = page.locator(f"input[data-search={mode}]")
+            box.wait_for()
+            assert box.get_attribute("aria-label") == box.get_attribute("placeholder")
+            assert tab.problems() == []
+        finally:
+            tab.close()

@@ -52,8 +52,11 @@ def boxes(tab, label: str) -> list:
 
 def test_the_pro_ranges_and_the_strategy_bars_follow_the_catalogue(real_app, real_client, chromium):
     catalogue = of(real_app).catalogue
-    by_npp = sorted((s for s in catalogue if s.numbers["npp"] is not None), key=lambda s: s.numbers["npp"])
+    # what a visitor sees: a buyer's hidden collection has its own scale (EF-16, 2026-12-24)
+    by_npp = sorted((s for s in catalogue if s.numbers["npp"] is not None and not s.summary["collection"]),
+                    key=lambda s: s.numbers["npp"])
     low, best = by_npp[0], by_npp[-1]
+    of_a_buyer = max((s for s in catalogue if s.summary["collection"]), key=lambda s: s.numbers["npp"] or 0)
     top = best.numbers["npp"]
     served = real_client.get("/api/strategies?facets=1").json["ranges"]
     np_track = [str(served["np"]["min"]), str(served["np"]["max"])]
@@ -134,6 +137,9 @@ def test_the_pro_ranges_and_the_strategy_bars_follow_the_catalogue(real_app, rea
             bt, since = tab.page.evaluate(BARS)
             assert abs(bt - max(0, low.numbers["npp"]) / top) < 0.01, (bt, low.numbers["npp"], top)
             assert abs(since - since_at) < 0.01, since
+            # the best of a buyer's collection fills its bar: its scale is its collection's
+            tab.goto(f"/s/{of_a_buyer.id}")
+            tab.page.wait_for_function(f"() => ({BARS})().length === 2 && ({BARS})()[0] > 0.99")
             assert tab.problems() == []
         finally:
             tab.close()

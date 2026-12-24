@@ -393,8 +393,19 @@ class Catalogue:
     @cached_property
     def best_npp(self):
         """El mejor % de beneficio de los backtests del catálogo (None si ninguno lo tiene): la escala de las
-        barras «Backtest» y «Desde su publicación» de la página de la estrategia."""
-        return max((s.numbers["npp"] for s in self if s.numbers["npp"] is not None), default=None)
+        barras «Backtest» y «Desde su publicación» de la página de la estrategia. Sin las colecciones, que no se
+        ven: con ellas, la mejor del catálogo (0,44 %) llenaba una quinta parte (EF-16, 2026-12-24)."""
+        return self._best_npp("")
+
+    @cached_property
+    def best_npp_of(self) -> dict:
+        """The same scale for each buyer's collection, by its name: its strategies' bars go by its own best."""
+        best = {name: self._best_npp(name) for name in self.collections}
+        return {name: npp for name, npp in best.items() if npp is not None}
+
+    def _best_npp(self, collection: str):
+        return max((s.numbers["npp"] for s in self
+                    if s.summary["collection"] == collection and s.numbers["npp"] is not None), default=None)
 
     @cached_property
     def collections(self) -> list:

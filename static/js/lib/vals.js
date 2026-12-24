@@ -44,6 +44,8 @@ export function renderVals(app) {
   // Con la del diseño (100 %, para backtests de 71–86 %), los de 0,03–0,44 % del catálogo de 2026-10 no se veían
   const nppTop = s.cfg && s.cfg.npp_max > 0 ? s.cfg.npp_max : 100;
   const cfg = s.cfg || {};
+  // a buyer's collection goes by its own best, not by the catalogue's (npp_max_of, EF-16)
+  const nppTopOf = r => (r.collection && cfg.npp_max_of && cfg.npp_max_of[r.collection]) || nppTop;
   // «Desde su publicación» sólo cuando alguna estrategia tiene cifra (since_release, API #1): sin ninguna, cada
   // ficha decía «—» y su barra salía vacía. Vuelve sola cuando las hay
   const liveOn = cfg.since_release > 0;
@@ -53,7 +55,7 @@ export function renderVals(app) {
   const gradeCuts = cuts ? ' ' + t('gradeCuts', { a: f.int(cuts[0]), b: f.int(cuts[1]), c: f.int(cuts[2]) }, cuts[0]) : '';
   // lo que ya es de la cuenta (API #15, Mis estrategias; sin sesión, nada), por id
   const mine = new Map(((s.mine && s.mine.items) || []).map(x => [x.id, x]));
-  const c = { app, s, t, tx, f, lang, rtl, contact, nppTop, liveOn, gradeCuts, ownedOf: id => mine.get(id) || null };
+  const c = { app, s, t, tx, f, lang, rtl, contact, nppTopOf, liveOn, gradeCuts, ownedOf: id => mine.get(id) || null };
   c.mk = r => rowVals(c, r);
   const cart = cartVals(c); // also gives c.inCart and c.toggleCart, which every row uses
   const shop = shopVals(c);
@@ -123,8 +125,8 @@ function rowVals(c, r) {
     grade: r.grade, gradeBg: GRADE_BG[r.grade] || '#5a6b80', gradeTip: t('gradeTip', { n: f.int(r.tr) }, r.tr) + c.gradeCuts,
     // since release is measured by a daily job; until it has run there is nothing to show
     live: live == null ? '—' : f.pctS(live), liveColor: live == null ? '#8d9cae' : live >= 0 ? '#15803d' : '#c0392b',
-    barBt: Math.max(0, Math.min(100, (r.npp || 0) / c.nppTop * 100)) + '%',
-    barLive: live == null ? '0%' : Math.min(100, Math.abs(live) / c.nppTop * 100) + '%',
+    barBt: Math.max(0, Math.min(100, (r.npp || 0) / c.nppTopOf(r) * 100)) + '%',
+    barLive: live == null ? '0%' : Math.min(100, Math.abs(live) / c.nppTopOf(r) * 100) + '%',
     releaseLabel: f.fmtDate(r.release),
     // released in the last NEW_DAYS days: the server says so (the same rule as the New tab's count)
     isNew: !!r.is_new,

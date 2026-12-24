@@ -34,7 +34,7 @@ Lists, the strategy page, receipts and My strategies send each strategy with the
 
 | Call | Sends | Receives |
 |---|---|---|
-| #1 `GET /api/config` | — | `mode`, `currency`, `max_discount`, `tiers`, `pack`, `download_days`, `max_downloads`, `new_days`, `contact_email`, `strategies` (94), `npp_max` (0.44: the scale of the strategy page's bars), `tried` (1531: the overfitting notice says it), `since_release` (0: the page then shows «Desde su publicación» nowhere) and `grade_cutoffs` (`[100, 50, 25]`: the grade's explanation) |
+| #1 `GET /api/config` | — | `mode`, `currency`, `max_discount`, `tiers`, `pack`, `download_days`, `max_downloads`, `new_days`, `contact_email`, `strategies` (94), `npp_max` (0.44: the scale of the strategy page's bars, from the catalogue's own strategies), `npp_max_of` (the same for each buyer's collection, by name), `tried` (1531: the overfitting notice says it), `since_release` (0: the page then shows «Desde su publicación» nowhere) and `grade_cutoffs` (`[100, 50, 25]`: the grade's explanation) |
 | #4 `GET /api/bundles` | — | `bundles`: `[{key, name_key, ids, price, was}]`; `pack`: `{size, price, was}` |
 | #5 `GET /api/fx` | — | `base`, `date`, `rates`, `source`. With today's rates (`fx_update`), every ECB currency plus `USD` and `SAR`; with the repository's example rates (`"source": "example"`), only `USD`, `EUR`, `INR`, `CNY` and `SAR`. The page uses `EUR`, `INR`, `CNY` and `SAR`; if the call fails, everything is in USD |
 | #2 `GET /api/strategies` (the ticker strip) | `paid=1&sort=hot&size=12&ind_lang=…` | The 12 of the strip |

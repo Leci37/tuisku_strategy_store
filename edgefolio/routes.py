@@ -192,7 +192,8 @@ def config():
                     "pack": {"size": s.pack_size, "price": str(s.pack_price)},
                     "download_days": s.download_days, "max_downloads": s.max_downloads,
                     "new_days": s.new_days, "contact_email": s.contact_email,
-                    "strategies": sum(not s.summary["collection"] for s in catalogue), "npp_max": catalogue.best_npp, "tried": catalogue.tried,
+                    "strategies": sum(not s.summary["collection"] for s in catalogue), "npp_max": catalogue.best_npp,
+                    "npp_max_of": catalogue.best_npp_of, "tried": catalogue.tried,
                     "since_release": catalogue.since_release, "grade_cutoffs": list(s.grade_cutoffs),
                     "collections": catalogue.collections})
 

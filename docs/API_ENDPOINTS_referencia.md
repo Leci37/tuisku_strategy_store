@@ -104,13 +104,13 @@ Not numbered: `GET /api/news/unsubscribe?t=…` (public), the unsubscribe link i
  "tiers": [{"over": "2500", "rate": "0.70"}, {"over": "1000", "rate": "0.40"}, {"over": "500", "rate": "0.25"},
            {"over": "290", "rate": "0.20"}, {"over": "160", "rate": "0.15"}],
  "pack": {"size": 5, "price": "249"}, "download_days": 7, "max_downloads": 10,
- "new_days": 30, "contact_email": "sales@tuisku.ai", "strategies": 94, "npp_max": 0.44,
+ "new_days": 30, "contact_email": "sales@tuisku.ai", "strategies": 94, "npp_max": 0.44, "npp_max_of": {"guille": 2.18},
  "tried": 1531, "since_release": 0, "grade_cutoffs": [100, 50, 25]}
 ```
 
 - `mode` is `fake`, `sandbox` or `live`.
 - `strategies` is the number of strategies in the catalogue.
-- `npp_max` is the catalogue's best backtest net profit % (`null` if no strategy has one). The strategy page measures its bars («Backtest» and, when shown, «Desde su publicación») against it (capped at 100 %), not against the design's 100 %: the 2026-10 backtests are 0.03–0.44 %. Without it, the page uses 100.
+- `npp_max` is the catalogue's best backtest net profit % (`null` if no strategy has one), without the buyers' collections, which go by their own best (`npp_max_of`, by name; since 2026-12-24, EF-16). The strategy page measures its bars («Backtest» and, when shown, «Desde su publicación») against it (capped at 100 %), not against the design's 100 %: the 2026-10 backtests are 0.03–0.44 %. Without it, the page uses 100.
 - `tried` is how many strategies the catalogue's ones were chosen among, from `catalogue/release.json` (1531 for the generator's run 2d00ddc); `null` when unknown, or when it is less than the strategies there are. Lite's and Pro's overfitting note then says «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`); without it, it doesn't.
 - `since_release` is how many strategies have a figure since release (`catalogue/since_release.csv`): 0 today. With 0, the page shows «Desde su publicación» nowhere (Lite cards, the strategy page's box, Compare); it comes back by itself with the first figure.
 - `grade_cutoffs` are the closed trades from which a strategy is graded A, B and C (`GRADE_CUTOFFS`). The grade's explanation says them.

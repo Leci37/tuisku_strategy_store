@@ -29,7 +29,7 @@ def rows():
 
 @pytest.fixture(scope="module")
 def every_row():
-    """Every row, the collections' too: the grades, the ranges, the filters' options and npp_max cover them all."""
+    """Every row, the collections' too: the grades and the ranges cover them all."""
     return [s.as_row() for s in Catalogue(ROOT / "catalogue" / "catalogue.csv")]
 
 
@@ -276,8 +276,12 @@ def test_activity_is_trades_per_candle(real_client, rows, every_row):
     assert bare.numbers["actv"] is None and bare.numbers["tr"] == 50
 
 
-def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_client, every_row, client):
-    assert real_client.get("/api/config").json["npp_max"] == max(r["npp"] for r in every_row)
+def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_client, rows, every_row, client):
+    """The best of what a visitor sees. Counting a buyer's hidden collection (EUR/USD, up to 2.18 %), the bar of the
+    catalogue's best backtest (0.44 %) filled a fifth (EF-16, 2026-12-24). A collection's own go by its own best."""
+    config = real_client.get("/api/config").json
+    assert config["npp_max"] == max(r["npp"] for r in rows)
+    assert config["npp_max_of"] == {"guille": max(r["npp"] for r in every_row if r["collection"] == "guille")}
     assert client.get("/api/config").json["npp_max"] is None, "sin backtests, la página se queda con su 100 %"
 
 

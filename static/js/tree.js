@@ -574,11 +574,11 @@ export class StrategyTree extends Component {
         if (dir === 'vertical') {
           const x1 = a.x + W / 2, y1 = a.y + H, x2 = b.x + W / 2, y2 = b.y, ym = y1 + (y2 - y1) * 0.45;
           path = curved ? `M${x1} ${y1} C${x1} ${ym} ${x2} ${ym} ${x2} ${y2}` : `M${x1} ${y1} V${ym} H${x2} V${y2}`;
-          lx = x2 - 14; ly = y2 - 26;
+          lx = x2 - 14; ly = y2 - 29;
         } else {
           const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, xm = x1 + (x2 - x1) * 0.3;
           path = curved ? `M${x1} ${y1} C${x1 + GAP * 0.6} ${y1} ${x2 - GAP * 0.8} ${y2} ${x2} ${y2}` : `M${x1} ${y1} H${xm} V${y2} H${x2}`;
-          lx = x2 - 3; ly = y2 - 9;
+          lx = x2 - 3; ly = y2 - 12;
         }
         edges.push({ d: path, stroke: on ? '#0950e3' : '#d5dde7', sw: on ? 3 : 2, on });
         labels.push({ go: () => { if (Date.now() - (this._suppress || 0) < 250) return; this.jump(c.id); }, text: yes ? L.yes : L.no, left: lx + 'px', top: ly + 'px', tf: dir === 'vertical' ? 'none' : 'translateX(-100%)', bg: on ? '#0950e3' : (yes ? '#eef6f1' : '#f6eeee'), color: on ? '#ffffff' : (yes ? '#3c7a55' : '#9a4b44') });

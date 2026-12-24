@@ -387,3 +387,25 @@ def test_clearing_the_filters_and_lite_leave_the_buyers_collection(real_app, chr
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-29 ─────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("screen", ["laptop", "phone"])
+def test_the_controls_of_the_tree_and_the_bar_are_24_px(real_app, chromium, screen):
+    """In «Cómo decide» the «i» was 18 px, the name of each indicator 15 and its slider 16; in the bar, «Mis
+    estrategias» and «EUR» were 23."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, screen)
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto(f"/s/{PAID}/tree")
+            page.locator("input[type=range]").first.wait_for()
+            small = [x for x in mobile.target_problems(tab, "#app", 24) if "(a)" not in x]
+            assert small == []
+            assert tab.problems() == []
+        finally:
+            tab.close()

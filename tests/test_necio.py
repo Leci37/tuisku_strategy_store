@@ -69,3 +69,73 @@ def test_a_search_shows_its_answer_first_and_the_bundles_after(real_app, chromiu
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-19 ─────────────────────────────────────────────────────────────────────
+
+# Every result of every published preview, reached by its example: which boxes are not reached, and which values that
+# come from the same indicator disagree. The tree is the page's own module, without drawing it.
+EVERY_RESULT = """async previews => {
+  const { StrategyTree } = await import('/static/js/tree.js');
+  const bad = []; let results = 0, tied = 0;
+  await Promise.all(previews.map(async url => {
+    const t = new StrategyTree({}); t.setState = p => Object.assign(t.state, p);
+    t.state = { ...t.state, trees: t.forest(await (await fetch(url)).text(), {}).slice(0, 1) };
+    const tr = t.list()[0];
+    for (const n of t.nodesOf(tr.root).filter(n => n.leaf)) {
+      t.state.vals = {}; t.jump(n.id); results++;
+      const v = t.state.vals, has = (...f) => f.every(x => v[x] != null), off = (a, b) => Math.abs(a - b) > 1e-6;
+      if (t.walk(tr.root, v).leaf.id !== n.id) bad.push([url, n.id, 'not reached']);
+      const pairs = [['MFI', 'MFI_High', 80], ['MFI', 'MFI_Low', 20], ['k', 'smoothK_k', 3], ['d', 'smoothD_d', 3]];
+      for (const [a, b, d] of pairs) if (has(a, b)) { tied++; if (off(v[a] - d, v[b])) bad.push([url, a, v[a], b, v[b]]); }
+      if (has('MFI_High', 'MFI_Low')) { tied++; if (off(v.MFI_Low - v.MFI_High, 60)) bad.push([url, 'MFI_Low', v.MFI_Low, 'MFI_High', v.MFI_High]); }
+      if (has('MFI', 'Money_Flow_Ratio')) { tied++; if (off(100 - 100 / (1 + v.Money_Flow_Ratio), v.MFI)) bad.push([url, 'MFI', v.MFI, 'ratio', v.Money_Flow_Ratio]); }
+      if (has('Money_Flow_Ratio') && v.Money_Flow_Ratio < 0) bad.push([url, 'ratio below 0', v.Money_Flow_Ratio]);
+      for (const f of ['MFI', 'k', 'd']) if (has(f) && (v[f] < 0 || v[f] > 100)) bad.push([url, f, v[f]]);
+    }
+  }));
+  return { bad: bad.slice(0, 12), n: bad.length, results, tied };
+}"""
+
+
+def test_the_values_of_the_tree_that_come_from_one_indicator_agree(real_app, chromium):
+    """«Cómo decide» of NVDA showed MFI 33 and «MFI menos 80» −65.93 at once (33 − 80 = −47), and a money flow ratio
+    below 0. The values the script takes from the MFI (or from %K and %D) now move together, in the examples and by
+    hand, and every result is still reached."""
+    previews = sorted("/static/assets/previews/" + p.name for p in (ROOT / "static/assets/previews").glob("*.pine"))
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto(f"/s/{PAID}/tree")
+            page.locator("input[type=range]").first.wait_for()
+            out = page.evaluate(EVERY_RESULT, previews)
+            assert out["results"] > 500 and out["tied"] > 50, out
+            assert out["n"] == 0, out
+
+            slider = lambda name: page.locator(f"input[type=range][aria-label={name}]").filter(visible=True)
+
+            def value(name):
+                row = slider(name).evaluate("e => { let r = e; while (!/\\d/.test(r.innerText)) r = r.parentElement;"
+                                            " return r.innerText; }")
+                return float(re.findall(r"[−-]?[\d.]+(?:,\d+)?(?=\s*(?:\n|$))", row)[0]
+                             .replace("−", "-").replace(".", "").replace(",", "."))
+
+            def agree():
+                mfi = value("MFI")
+                assert value("MFI_High") == pytest.approx(mfi - 80, abs=0.06)
+                assert value("MFI_Low") == pytest.approx(mfi - 20, abs=0.06)
+                assert value("Money_Flow_Ratio") == pytest.approx(mfi / (100 - mfi), abs=0.01)
+                for name in ("MFI", "MFI_High", "MFI_Low"):          # and each knob is where its number says
+                    assert float(slider(name).input_value()) == pytest.approx(value(name), abs=0.06), name
+                return mfi
+
+            before = agree()
+            slider("MFI_High").press("End")               # «MFI menos 80», by hand: the MFI goes with it
+            page.wait_for_function("was => +document.querySelector('input[aria-label=MFI]').value !== was", arg=before)
+            assert agree() > before
+            assert tab.problems() == []
+        finally:
+            tab.close()

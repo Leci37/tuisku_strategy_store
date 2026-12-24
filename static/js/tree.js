@@ -165,6 +165,26 @@ export function levelsOf(src) {
   return { buy: buy == null ? BUY_AT : buy, close: close == null ? CLOSE_AT : close };
 }
 
+// Values the script works out from one indicator and nothing else (trees/features.json says how): one reading of the
+// market gives them all, so they move together. `to` goes from the indicator (0 to 100) to the value and `from` comes
+// back, both growing. Each one on its own, «Cómo decide» showed an MFI of 33 beside «MFI menos 80» −65.93 (EF-19).
+const minus = (of, n) => ({ of, to: x => x - n, from: y => y + n });
+const TIED = {
+  MFI: minus('MFI', 0), MFI_High: minus('MFI', 80), MFI_Low: minus('MFI', 20),
+  Money_Flow_Ratio: { of: 'MFI', to: x => x / Math.max(100 - x, 0.01), from: y => 100 - 100 / (1 + y) },
+  k: minus('k', 0), smoothK_k: minus('k', 3), d: minus('d', 0), smoothD_d: minus('d', 3)
+};
+const sourceOf = f => (TIED[f] ? TIED[f].of : f);
+// A value of f, said as g's (both from the same indicator).
+const asOther = (f, g, x) => (f === g ? x : TIED[g].to(TIED[f].from(x)));
+
+// The values with f at x, and with it the others of its indicator.
+function withValue(vals, f, x) {
+  const out = { ...vals, [f]: x };
+  if (TIED[f]) Object.keys(vals).forEach(g => { if (g !== f && sourceOf(g) === TIED[f].of) out[g] = asOther(f, g, x); });
+  return out;
+}
+
 export class StrategyTree extends Component {
   // Si la estrategia está en el carrito lo dice la página (inCart): con una marca propia, el árbol seguía
   // diciendo «Añadida al carrito» después de quitarla con el botón de la cabecera.
@@ -310,12 +330,22 @@ export class StrategyTree extends Component {
   featInfo(tr) {
     const ts = {}, order = [], q = [tr.root];
     while (q.length) { const n = q.shift(); if (n.f) { if (!ts[n.f]) { ts[n.f] = []; order.push(n.f); } ts[n.f].push(n.t); } if (n.le) q.push(n.le, n.gt); }
+    // what the tree asks of each indicator that gives several values: its lowest and highest
+    const asked = {};
+    order.filter(f => TIED[f]).forEach(f => { const r = asked[TIED[f].of] || (asked[TIED[f].of] = [Infinity, -Infinity]); ts[f].forEach(t => { const x = TIED[f].from(t); r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); }); });
     return order.map(f => {
       const list = [...new Set(ts[f])].sort((a, b) => a - b);
       const isBool = /Int$/.test(f) && list.every(t => t > 0 && t < 1);
       const lo = list[0], hi = list[list.length - 1];
       let span = hi - lo; if (!span) span = Math.max(Math.abs(lo) * 0.5, 1);
-      return { f, ts: list, isBool, min: isBool ? 0 : lo - span * 0.3, max: isBool ? 1 : hi + span * 0.3 };
+      const tie = TIED[f], from = lo - span * 0.3, to = hi + span * 0.3;
+      if (tie) {
+        // the sliders of one indicator run over the same readings of it, never where it cannot be (a money flow ratio
+        // below 0); the ratio, which has no top, up to four times the highest value asked of it
+        const [a, b] = asked[tie.of], room = Math.max((b - a) * 0.3, 5);
+        return { f, ts: list, isBool, min: tie.to(Math.max(0, a - room)), max: Math.min(tie.to(Math.min(100, b + room)), f === 'Money_Flow_Ratio' ? Math.max(hi * 4, 1) : Infinity) };
+      }
+      return { f, ts: list, isBool, min: isBool ? 0 : from, max: isBool ? 1 : to };
     });
   }
 
@@ -329,16 +359,26 @@ export class StrategyTree extends Component {
   jump(id) {
     const tr = this.list()[this.state.sel], path = this.pathTo(tr.root, id);
     if (!path) return;
-    const vals = { ...this.state.vals };
-    this.featInfo(tr).forEach(F => {
-      const cs = path.filter(c => c.f === F.f);
-      if (!cs.length) { if (vals[F.f] == null) vals[F.f] = F.isBool ? 0 : (F.min + F.max) / 2; return; }
-      let lo = -Infinity, hi = Infinity;
-      cs.forEach(c => { if (c.dir === 'le') hi = Math.min(hi, c.t); else lo = Math.max(lo, c.t); });
-      if (F.isBool) { vals[F.f] = hi < Infinity ? 0 : 1; return; }
-      vals[F.f] = ((lo === -Infinity ? F.min : lo) + (hi === Infinity ? F.max : hi)) / 2;
-    });
-    this.setState({ vals });
+    const feats = this.featInfo(tr);
+    // The middle of what the path leaves to each value; those of one indicator, from the middle of what it leaves to
+    // the indicator. If that does not get to the box (a script that made them otherwise), each one on its own.
+    const aim = tied => {
+      const vals = { ...this.state.vals }, src = f => (tied ? sourceOf(f) : f), back = (f, x) => (tied && TIED[f] ? TIED[f].from(x) : x);
+      const ends = {}, asked = {};
+      feats.forEach(F => { const e = ends[src(F.f)] || (ends[src(F.f)] = [Infinity, -Infinity]); e[0] = Math.min(e[0], back(F.f, F.min)); e[1] = Math.max(e[1], back(F.f, F.max)); });
+      path.forEach(c => { const r = asked[src(c.f)] || (asked[src(c.f)] = [-Infinity, Infinity]), t = back(c.f, c.t); if (c.dir === 'le') r[1] = Math.min(r[1], t); else r[0] = Math.max(r[0], t); });
+      feats.forEach(F => {
+        const e = ends[src(F.f)], r = asked[src(F.f)];
+        if (!r && vals[F.f] != null) return;
+        const [lo, hi] = r || [-Infinity, Infinity];
+        if (F.isBool) { vals[F.f] = !r || hi < Infinity ? 0 : 1; return; }
+        const x = ((lo === -Infinity ? e[0] : lo) + (hi === Infinity ? e[1] : hi)) / 2;
+        vals[F.f] = tied && TIED[F.f] ? TIED[F.f].to(x) : x;
+      });
+      return vals;
+    };
+    const vals = aim(true);
+    this.setState({ vals: this.walk(tr.root, vals).ids.has(id) ? vals : aim(false) });
   }
 
   example(kind) {
@@ -568,17 +608,18 @@ export class StrategyTree extends Component {
     // las zonas dicen qué haría la estrategia: sin niveles no se sabe, y no se pintan
     const zonesOf = (F, at, fr) => {
       if (F.isBool || scored) return [];
-      const bnd = [F.min, ...F.ts, F.max], segs = [], cur = vals[F.f];
-      for (let i = 0; i < bnd.length - 1; i++) { const a = bnd[i], b = bnd[i + 1]; if (!(b > a)) continue; const lf = this.walk(tr.root, { ...vals, [F.f]: (a + b) / 2 }).leaf; const last = segs[segs.length - 1]; if (last && last.id === lf.id) last.b = b; else segs.push({ a, b, id: lf.id, lf }); }
+      const cuts = fi.filter(G => sourceOf(G.f) === sourceOf(F.f)).flatMap(G => G.ts.map(t => asOther(G.f, F.f, t))).filter(t => t > F.min && t < F.max).sort((a, b) => a - b);
+      const bnd = [F.min, ...cuts, F.max], segs = [], cur = vals[F.f];
+      for (let i = 0; i < bnd.length - 1; i++) { const a = bnd[i], b = bnd[i + 1]; if (!(b > a)) continue; const lf = this.walk(tr.root, withValue(vals, F.f, (a + b) / 2)).leaf; const last = segs[segs.length - 1]; if (last && last.id === lf.id) last.b = b; else segs.push({ a, b, id: lf.id, lf }); }
       return segs.map((z, i) => { const sg = z.lf.leaf ? z.lf.sig : 'lock', on = (cur > z.a || i === 0) && cur <= z.b; return { l: at(z.a), w: 'calc((100% - 16px) * ' + (fr(z.b) - fr(z.a)).toFixed(4) + ')', c: ZC[sg], op: z.lf.leaf ? (0.35 + 0.65 * Math.min(1, Math.abs(z.lf.v))).toFixed(2) : '1', ring: on ? '0 0 0 2px #16263a' : 'none' }; });
     };
     const feats = fi.map(F => {
       const v = vals[F.f], used = w.used.filter(c => c.f === F.f);
       let lo = F.min, hi = F.max;
-      used.forEach(c => { if (c.dir === 'le') hi = Math.min(hi, c.t); else lo = Math.max(lo, c.t); });
+      w.used.filter(c => sourceOf(c.f) === sourceOf(F.f)).forEach(c => { const t = asOther(c.f, F.f, c.t); if (c.dir === 'le') hi = Math.min(hi, t); else lo = Math.max(lo, t); });
       const fr = x => Math.max(0, Math.min(1, (x - F.min) / (F.max - F.min)));
       const at = x => `calc(8px + (100% - 16px) * ${fr(x).toFixed(4)})`;
-      const set = x => () => this.setState(st => ({ vals: { ...st.vals, [F.f]: x } }));
+      const put = x => this.setState(st => ({ vals: withValue(st.vals, F.f, x) })), set = x => () => put(x);
       const yes = v > 0.5;
       return {
         name: nice(F.f), full: F.f, infoLabel: rpl(L.whatIs, { f: F.f }), isBool: F.isBool, isNum: !F.isBool, label: fdesc(F.f)[0],
@@ -586,7 +627,7 @@ export class StrategyTree extends Component {
         nameColor: used.length ? '#0950e3' : '#16263a',
         valueLabel: F.isBool ? (yes ? L.yes : L.no) : (v == null ? '' : fmt(v)),
         min: F.min, max: F.max, value: v == null ? F.min : v,
-        onChange: e => { const x = +e.target.value; this.setState(st => ({ vals: { ...st.vals, [F.f]: x } })); },
+        onChange: e => put(+e.target.value),
         zones: zonesOf(F, at, fr), bandL: at(lo), bandW: `calc((100% - 16px) * ${(fr(hi) - fr(lo)).toFixed(4)})`,
         ticks: F.ts.map(t => { const a = used.some(c => c.t === t); return { left: at(t), bg: a ? '#0950e3' : 'rgba(22,38,58,.45)', h: a ? '14px' : '10px', title: fmt(t), onEnter: e => this.showTip(e, { kind: 'tick', f: F.f, t }), onLeave: () => this.hideTip() }; }),
         setNo: set(0), setYes: set(1),

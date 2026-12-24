@@ -139,3 +139,33 @@ def test_the_values_of_the_tree_that_come_from_one_indicator_agree(real_app, chr
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-20 ─────────────────────────────────────────────────────────────────────
+
+
+def test_the_cart_does_not_say_zero_while_its_price_arrives(real_app, chromium):
+    """For half a second after the first «Comprar», the cart said «≈ 0 €» and «Pagas 0,00 US$ con PayPal»: until the
+    server's quote is in, the amount is «…»."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        held = []
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto("/")
+            page.route("**/api/quote", lambda route: held.append(route))
+            page.locator("#app button", has_text=re.compile(r"^\s*Comprar\s*$")).first.click()
+            cart = page.locator("[data-sf-cart]")
+            cart.wait_for()
+            while not held:
+                page.wait_for_timeout(20)
+            waiting = cart.inner_text().replace("\xa0", " ")
+            assert "…" in waiting and not re.search(r"(^|\D)0(,00)? (€|US\$)", waiting), waiting
+            held[0].continue_()
+            page.wait_for_function("() => /Pagas \\d/.test(document.querySelector('[data-sf-cart]').innerText)")
+            assert "…" not in cart.inner_text()
+            assert tab.problems() == []
+        finally:
+            tab.close()

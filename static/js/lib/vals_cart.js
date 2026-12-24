@@ -50,6 +50,8 @@ export function cartVals(c) {
   const bunIds = [...new Set(s.bundles.filter(b => BUN[b]).flatMap(b => BUN[b].ids))];
   const count = s.cart.length + bunIds.length;
   c.cartN = count;
+  // Until the first quote is in, the cart says «…», never a zero (docs/ESTADO.md, EF-20).
+  const quoting = !q && s.cart.length + s.bundles.length > 0;
   const sub = q ? num(q.subtotal) : 0, total = q ? num(q.total) : 0;
   const tier = q ? num(q.tier_rate) * 100 : 0, codeRate = q ? num(q.code_rate) * 100 : 0, rate = q ? num(q.discount_rate) * 100 : 0;
   // The ladder is the quote's: how many tiers the cart has passed and what the next one is missing.
@@ -79,7 +81,7 @@ export function cartVals(c) {
     // cifras de relleno («Ahorra un 0 %», «5 por 0 €»)
     packReady: !!s.bundleDefs,
     cartCount: f.int(count), cartHas: s.cart.length + s.bundles.length > 0,
-    subtotal: f.pmoney(sub), total: f.pmoney(total),
+    subtotal: f.pmoney(sub), total: quoting ? '…' : f.pmoney(total),
     tierLabel: (tier ? t('tierOn', { p: f.pct0(tier) }) : t('tierNone')) + (codeRate ? ' ' + t('plusCode', { p: f.pct0(codeRate) }) : ''),
     nextTierMsg: nt ? t('nextTier', { amount: f.money(num(nt.missing)), p: f.pct0(num(nt.rate) * 100) }) : passed >= tiers.length ? t('topTier') : '',
     ladderPct: lp.toFixed(1) + '%',
@@ -88,7 +90,7 @@ export function cartVals(c) {
     // discount_rate is 0 while its total is lower. El chip de Lite, en árabe, aislado de izquierda a
     // derecha (LRI…PDI): si no, «35%−»
     hasDiscount: total < sub, liteOff: (c.rtl ? '\u2066' : '') + '−' + f.pct0(rate > 0 ? rate : sub > 0 ? (1 - total / sub) * 100 : 0) + (c.rtl ? '\u2069' : ''),
-    payNote: t('payNote', { amount: f.money(total) }),
+    payNote: t('payNote', { amount: quoting ? '…' : f.money(total) }),
     code: s.code, onCode: e => app.setState({ code: e.target.value }),
     applyCode: () => app.applyCode(),
     // Intro aplica el código, como «Aplicar» (no mientras se compone en zh/hi, donde Intro elige los caracteres)

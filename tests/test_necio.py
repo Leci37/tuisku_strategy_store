@@ -194,3 +194,38 @@ def test_what_is_pressed_is_24_px_and_reads_well(real_app, chromium):
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-22 ─────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("screen", ["laptop", "phone"])
+def test_the_cross_of_the_tutorial_covers_no_button_of_its_pictures(real_app, chromium, screen):
+    """Steps 4 and 5 of «Cómo instalarla en TradingView» show which button to press («Save», «Add to chart»), and the
+    dialog's × was on top of it («Add to ch…»)."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, screen)
+        page = tab.page
+        page.set_default_timeout(10000)
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto(f"/s/{PAID}")
+            page.locator("button", has_text="Cómo instalarla en TradingView").filter(visible=True).first.click()
+            dialog = page.locator("[role=dialog]")
+            dialog.wait_for()
+            for _ in range(2):
+                page.keyboard.press("ArrowRight")
+            for step, name in ((4, "Save"), (5, "Add to chart")):
+                page.keyboard.press("ArrowRight")
+                button = dialog.locator("span", has_text=re.compile("^" + name)).last
+                button.wait_for()
+                a = button.bounding_box()
+                b = dialog.locator("button", has_text="×").bounding_box()
+                apart = a["x"] + a["width"] <= b["x"] or a["y"] >= b["y"] + b["height"]
+                assert apart, (step, a, b)
+                picture = button.evaluate("e => { const r = e.closest('[style*=\"container-type\"]')"
+                                          ".getBoundingClientRect(); return [r.left, r.right]; }")
+                assert picture[0] <= a["x"] and a["x"] + a["width"] <= picture[1], (step, a, picture)
+            assert tab.problems() == []
+        finally:
+            tab.close()

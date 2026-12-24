@@ -51,6 +51,7 @@ export function cartVals(c) {
   const count = s.cart.length + bunIds.length;
   c.cartN = count;
   // Until the first quote is in, the cart says «…», never a zero (docs/ESTADO.md, EF-20).
+  const payOff = s.paying || !(s.cart.length + s.bundles.length);
   const quoting = !q && s.cart.length + s.bundles.length > 0;
   const sub = q ? num(q.subtotal) : 0, total = q ? num(q.total) : 0;
   const tier = q ? num(q.tier_rate) * 100 : 0, codeRate = q ? num(q.code_rate) * 100 : 0, rate = q ? num(q.discount_rate) * 100 : 0;
@@ -98,11 +99,12 @@ export function cartVals(c) {
     codeMsg: s.codeState === 'ok' ? t('codeOk') : s.codeState === 'bad' ? t('codeBad') : '',
     codeMsgColor: s.codeState === 'bad' ? '#c0392b' : '#15603c',
     codeOpen: s.codeOpen, codeClosed: !s.codeOpen, openCode: () => app.setState({ codeOpen: true }),
-    emptyCart: () => app.setState({ cart: [], bundles: [] }),
+    emptyCart: () => app.emptyCart(),
     checkout: () => app.checkout(),
     // one order at a time: while it is being created the button is the design's disabled grey
-    paying: s.paying, payCursor: s.paying ? 'default' : 'pointer', payShadow: s.paying ? 'none' : '0 8px 20px rgba(9,80,227,.22)',
-    payBgLite: s.paying ? '#9aa7b8' : '#0950e3', payBgPro: s.paying ? '#9aa7b8' : 'linear-gradient(135deg,#0950e3,#0e7c98)',
+    // and so it is, in Pro, with nothing in the cart: pressing it did nothing (EF-30)
+    paying: s.paying, payOff, payCursor: payOff ? 'default' : 'pointer', payShadow: payOff ? 'none' : '0 8px 20px rgba(9,80,227,.22)',
+    payBgLite: s.paying ? '#9aa7b8' : '#0950e3', payBgPro: payOff ? '#9aa7b8' : 'linear-gradient(135deg,#0950e3,#0e7c98)',
     payIcon: s.paying ? 'fa-solid fa-spinner fa-spin' : 'fa-brands fa-paypal',
     bundles: defs.bundles.map(b => {
       const on = s.bundles.includes(b.key), rowsB = b.ids.map(row).filter(Boolean);

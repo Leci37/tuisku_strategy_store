@@ -889,16 +889,23 @@ export class App extends Component {
 
   // One strategy (or the bundles that held it) just left the cart by its toggle: the core's toast says which, and
   // «Deshacer» puts back only that, not the whole cart of then (EF-7). One toast at a time.
+  emptyCart() {
+    const { cart, bundles } = this.state;
+    if (cart.length + bundles.length) this.setState({ cart: [], bundles: [] }, () => this.leftCart('', { all: { cart, bundles } }));
+  }
+
   leftCart(id, out) {
     const s = this.state, t = translator(s.dict || {}, {}, s.lang), r = this.row(id);
     const name = r ? [r.name, r.ticker].filter(Boolean).join(' · ') : id;
     if (!window.zt || !zt.toast) return;
     if (this.cartToast) this.cartToast.close();
-    this.cartToast = zt.toast(t('cartRemoved', { name }), 'info', { action: { label: t('toastUndo') || zt.t('toastUndo'), run: () => {
-      this.setState(st => out.bundles
+    this.cartToast = zt.toast(out.all ? t('cartEmptied') : t('cartRemoved', { name }), 'info', { action: { label: t('toastUndo') || zt.t('toastUndo'), run: () => {
+      this.setState(st => out.all
+        ? { cart: [...new Set([...out.all.cart, ...st.cart])], bundles: [...new Set([...out.all.bundles, ...st.bundles])] }
+        : out.bundles
         ? { bundles: [...st.bundles, ...out.bundles.filter(b => !st.bundles.includes(b))] }
         : { cart: st.cart.includes(id) ? st.cart : [...st.cart, id] });
-      log.info('Cart: removal undone', { strategy: id });
+      log.info('Cart: removal undone', { strategy: id || 'all' });
     } } });
   }
 

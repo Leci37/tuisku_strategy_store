@@ -417,6 +417,16 @@
     "ar": "أُزيلت من السلة: {name}",
     "hi": "कार्ट से हटाई गई: {name}"
   },
+  "cartEmptied": {
+    "es": "Carrito vaciado",
+    "en": "Cart emptied",
+    "pt": "Carrinho esvaziado",
+    "fr": "Panier vidé",
+    "de": "Warenkorb geleert",
+    "zh": "购物车已清空",
+    "ar": "أُفرغت السلة",
+    "hi": "कार्ट खाली कर दिया गया"
+  },
   "ownedYours": {
     "es": "Ya es tuya",
     "en": "Already yours",

@@ -409,3 +409,36 @@ def test_the_controls_of_the_tree_and_the_bar_are_24_px(real_app, chromium, scre
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-30 ─────────────────────────────────────────────────────────────────────
+
+
+def test_emptying_the_cart_can_be_undone_and_an_empty_one_has_nothing_to_pay(real_app, chromium):
+    """Taking one strategy out of the cart offered «Deshacer»; «Vaciar carrito» took them all without a word, and
+    «Pagar» stayed lit with nothing to pay."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        kept = "() => JSON.parse(localStorage.getItem('edgefolio-cart-v1') || '{}').cart || []"
+        try:
+            page.add_init_script(TOUR_SEEN + "try { localStorage.setItem('tuisku-sf-mode', 'pro'); } catch (e) {}")
+            tab.goto("/")
+            page.evaluate(with_cart(PAID))
+            page.reload()
+            strip = page.locator("[data-sf-cart]")
+            pay = strip.get_by_role("button", name=es("checkout"))
+            pay.wait_for()
+            assert pay.is_enabled()
+            strip.get_by_role("button", name=es("emptyCart")).click()
+            page.get_by_text(es("cartEmptied"), exact=True).wait_for()
+            page.wait_for_function("() => (JSON.parse(localStorage.getItem('edgefolio-cart-v1') || '{}').cart || []).length === 0")
+            assert pay.is_disabled()
+            page.get_by_role("button", name="Deshacer").click()
+            page.wait_for_function("() => (JSON.parse(localStorage.getItem('edgefolio-cart-v1') || '{}').cart || []).length === 1")
+            assert page.evaluate(kept) == [PAID]
+            assert pay.is_enabled()
+            assert tab.problems() == []
+        finally:
+            tab.close()

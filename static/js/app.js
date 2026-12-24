@@ -37,6 +37,15 @@ function dropParams(...keys) {
   history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
 }
 
+// What the list on screen was searched for, kept in this entry of the browser's history: a reload, or Back after one,
+// finds it again (EF-26); a new visit starts clean, as in the design.
+const LITE_TABS = ['hot', 'win', 'stocks', 'crypto', 'new', 'free'];
+function searchOf(state) {
+  const kept = state && state.search;
+  if (!kept || typeof kept.q !== 'string' || !LITE_TABS.includes(kept.tab)) return {};
+  return { q: kept.q.slice(0, Q_MAX), liteTab: kept.tab };
+}
+
 // El idioma y la dirección de la carcasa del núcleo (los de <html>).
 const pageLang = () => (window.zt && zt.uiLang && zt.uiLang()) || document.documentElement.lang || 'es';
 const pageDir = () => document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
@@ -65,6 +74,7 @@ export class App extends Component {
       freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
       expanded: '', tip: '',
+      ...(route.page === 'shop' ? searchOf(history.state) : {}),
       cart: list(cart.cart), bundles: list(cart.bundles), packIds: list(cart.packIds),
       code: savedCode(cart.code), applied: savedCode(cart.applied), codeState: '', codeOpen: !!savedCode(cart.applied), quote: null,
       favs: list(favs.favs), alerts: favs.alerts && typeof favs.alerts === 'object' ? favs.alerts : {},
@@ -84,7 +94,7 @@ export class App extends Component {
   componentDidMount() {
     this.onResize = () => this.setState({ vw: window.innerWidth });
     this.onKeyDown = e => this.onKey(e);
-    this.onPop = () => this.setState({ ...parseLocation(location), tip: '' });
+    this.onPop = e => this.setState({ ...parseLocation(location), ...searchOf(e.state), tip: '' });
     // el menú de idioma de la carcasa: el diccionario ya está, sólo cambia el idioma
     this.onLang = () => this.setState({ lang: pageLang(), dir: pageDir() });
     this.onShow = e => { if (e.persisted) { this.paying = false; this.setState({ paying: false }); } };
@@ -233,6 +243,7 @@ export class App extends Component {
       if (title && title !== document.title) document.title = title;
     }
 
+    if (s.page === 'shop' && (!prev || changed('page', 'q', 'liteTab'))) this.later('search', () => this.keepSearch(), 150);
     if (s.page === 'shop' && s.mode === 'pro') {
       const key = proQuery(s, s.ranges);
       if (key !== this.proKey) {
@@ -441,6 +452,12 @@ export class App extends Component {
   }
 
   // ---- lists -----------------------------------------------------------------------------------
+
+  keepSearch() {
+    const { page, q, liteTab } = this.state, kept = searchOf(history.state);
+    if (page !== 'shop' || ((kept.q || '') === q.slice(0, Q_MAX) && (kept.liteTab || 'hot') === liteTab)) return;
+    try { history.replaceState({ ...history.state, search: { q: q.slice(0, Q_MAX), tab: liteTab } }, ''); } catch (e) { /* too many changes for the browser: the next one keeps it */ }
+  }
 
   loadLite(page) {
     const fresh = this.ticket('lite');

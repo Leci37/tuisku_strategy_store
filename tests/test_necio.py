@@ -291,3 +291,39 @@ def test_a_search_with_a_typo_offers_the_nearest_word(real_app, chromium, mode):
             assert tab.problems() == []
         finally:
             tab.close()
+
+
+# ── EF-26 ─────────────────────────────────────────────────────────────────────
+
+
+def test_a_reload_keeps_the_search_and_its_tab(real_app, chromium):
+    """Reloading the shop lost what was typed and the tab. They stay in that entry of the browser's history: a reload
+    keeps them, and Back to the shop after reloading a strategy too; a new visit to the shop starts clean."""
+    with mobile.serve(real_app) as live:
+        tab = mobile.open_page(chromium, live, "laptop")
+        page = tab.page
+        page.set_default_timeout(10000)
+        kept = "q => history.state && history.state.search && history.state.search.q === q"
+        shows = ("q => document.querySelector('input[data-search=lite]')?.value === q && "
+                 "document.querySelector('#app [role=tab][aria-selected=true]').innerText")
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto("/")
+            page.get_by_role("tab", name="Acciones", exact=True).click()
+            page.locator("input[data-search=lite]").fill("nvidia")
+            page.wait_for_function(kept, arg="nvidia")
+            page.reload()
+            assert page.wait_for_function(shows, arg="nvidia").json_value() == "Acciones"
+            page.get_by_text(re.compile(r"^Mostrando (\d+) de \1$")).wait_for()
+            page.locator(f"#app [title='{es('openPage')}']").first.click()
+            page.wait_for_url("**/s/NVDA*")
+            page.reload()
+            page.locator("#app h1").wait_for()
+            page.go_back()
+            assert page.wait_for_function(shows, arg="nvidia").json_value() == "Acciones"
+            tab.goto("/legal/terminos")
+            tab.goto("/")
+            assert page.wait_for_function(shows, arg="").json_value() == "Destacadas"
+            assert tab.problems() == []
+        finally:
+            tab.close()

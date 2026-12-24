@@ -76,7 +76,7 @@ def test_find_a_strategy_see_its_backtest_and_take_a_free_one_home_twice(real_ap
             for text in ("npPct", "scriptRest", "tfNote"):
                 page.get_by_text(re.compile(re.escape(es(text).split("{")[0].strip()))).first.wait_for()
             # the two charts are backgrounds: each file is loaded for real, at its full size
-            charts = page.locator("#app section [role=img][style*='aspect-ratio']")
+            charts = page.locator("#app a[data-ef-chart]")
             charts.nth(1).wait_for()
             assert charts.count() == 2
             widths = charts.evaluate_all("""els => Promise.all(els.map(async e => {

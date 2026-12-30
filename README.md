@@ -199,6 +199,7 @@ launching Chromium costs 1–2 s each time, and CI minutes are paid for (in Sola
 | `test_receipt.py` | the receipt by email: once per order, in the page's language, line by line; without a public address it is not sent and the payment goes on |
 | `test_publish.py` | the bridge with the generator: `contract.json` is what `publish.py` reads, and missing or extra columns are refused (also in the export); the package, checked whole before writing anything (contract, sha256, paths, files outside the manifest, what the rows name, each row's script, no full script as a chart) and published as it was checked; the shop's logos; a failure halfway leaves the shop as it was; no paid-script path and the previews cut; intraday stock strategies left out (unless `--intraday-stocks`), also in the published catalogue; `tried` in `release.json`; a package's `since_release.csv`, checked as the shop reads it; `publish.py` alone, with pandas |
 | `test_release.py` | `flask edgefolio import`: only the manifest's scripts, with their sha256; without `--scripts`, already in `STRATEGIES_DIR`; `--skip-scripts` says how many are missing; if anything fails, nothing written; the thumbnails emptied; the logos that stay; the bundles that lose a strategy; the scripts' levels, checked, in `catalogue/levels.json`; intraday stock strategies left out (with `LIST_INTRADAY_STOCKS=1`, in); `tried` and the package's `since_release.csv` |
+| `test_formats_check.py` | every format compiled and validated before anyone gets it (`edgefolio/formats_check.py`): good scripts pass, long and short; a damaged `.py`, `.js` or `.md` is caught; `import` refuses it, `check-formats` names it, and a zip that fails is neither handed over nor spent |
 | `test_levels.py` | each script's levels (`edgefolio/levels.py`), only from the script that carries its strategy's name; `flask edgefolio levels` writes them from `STRATEGIES_DIR` and, with no script of its strategy, leaves the file alone |
 | `test_tasks.py` | the core's clock tasks (`"schedule"`): `fx_update`, `send_alerts` and `purge`, at their time (`testing.tick`) and once even if repeated (`testing.run_task` twice); the FX rates without an open transaction; a failure keeps the previous rates; without a public address, the alerts fail and send nothing; nothing to a deleted account; `purge` forgets what is no longer kept |
 | `test_free.py` | free strategies by email; the daily limit (also at once); the newsletter with double opt-in; the email's language |
@@ -360,6 +361,7 @@ has none of these routes: only the bag's.
 ```
 flask --app app edgefolio import PACKAGE [--scripts DIR | --skip-scripts] [--prune]
                                                       # a generator package (see Publishing a new catalogue)
+flask --app app edgefolio check-formats               # every format of each script in STRATEGIES_DIR, validated
 flask --app app edgefolio levels                      # each script's levels from STRATEGIES_DIR, for the tree
 flask --app app edgefolio restore-scripts [--force]   # the paid scripts, from the repo history
 flask --app app edgefolio fx-update                   # the day's ECB rates, by hand (the clock fetches them)
@@ -557,6 +559,13 @@ private folder of the machine where you import.
 
 Two other ways, without Flask (pandas only):
 
+- **Every format is validated before it is published or handed over** (the owner, 2026-12-30;
+  `edgefolio/formats_check.py`). The `.pine` has to be read whole; the `.py` and the `.js` have to compile (the `.js`
+  with Node, where there is one; without it, it is read back) and give the Pine's very score and signal; the `.md`,
+  rebuilt from its rules alone, has to decide the same: on a bar inside every leaf of every tree and just across each of
+  its thresholds. `import` refuses a package with a script that fails, before writing anything;
+  `flask --app app edgefolio check-formats` goes over the ones already on the server; and a zip whose formats fail is not
+  handed over (`errFormatCheck`: no download is spent, the `.pine` still downloads and the buyer is sent to support).
 - `python catalogue/publish.py --package DIR [--prune] [--intraday-stocks]`: the same package checks and the same
   publishing (without `--intraday-stocks`, also without intraday stock strategies), but the scripts are copied by
   hand, their levels are not written (`flask --app app edgefolio levels`, with the scripts already copied), the

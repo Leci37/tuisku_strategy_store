@@ -472,6 +472,8 @@ change) only when it drops something.
 | `search.py` `index_of` | `Search index built \| strategies= ms=` (one per catalogue) | debug |
 | `downloads.py` `_tokens` (from `usable` and `all_in_one`) | `More links than are checked: the first 100 \| links=` | warning |
 | `downloads.py` `spend` | `Download not spent: a concurrent request took the last one, or the link expired` | info |
+| `downloads.py` `one` | `Formats not delivered: they fail their check \| strategy= formats=` (`errFormatCheck`: bought and not handed over; support has to answer) | error |
+| `formats_check.py` `check_all` | `Formats checked \| strategies= failed= without_script= node=yes\|no` (the import and `check-formats`) | info |
 | `downloads.py` `checked` | `Paid script missing from STRATEGIES_DIR \| strategy=` (`errFileMissing`) | warning |
 | `free.py` `claim` | `Free strategy's script missing from STRATEGIES_DIR \| strategy=` | warning |
 | `free.py` `add_claim` | `Free strategy: daily cap \| by=requester\|mailbox cap=` (the refusal does not say which) | info |

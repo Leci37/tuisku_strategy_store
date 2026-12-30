@@ -80,6 +80,16 @@ def restore(target: Path, commit: str = SCRIPTS_COMMIT, path: str = SCRIPTS_PATH
     return count
 
 
+def formats_say(tested: dict) -> str:
+    """What a check of the formats says in one line (formats_check.check_all)."""
+    out = f"formats: {tested['checked'] - len(tested['bad'])} of {tested['checked']} strategies pass (.pine, .py, .js, .md)"
+    if not tested["node"]:
+        out += "; Node is not installed here: the .js were read back, not run"
+    if tested["without"]:
+        out += f"; {len(tested['without'])} have no script here and were not checked"
+    return out
+
+
 def register(bp):
     """Los comandos, en el grupo del blueprint: ``flask edgefolio …``."""
 
@@ -128,6 +138,7 @@ def register(bp):
                    f"{done['thumbs']} thumbnails deleted")
         click.echo("catalogue/levels.json left as it was: with --skip-scripts no script was checked"
                    if done.get("levels_kept") else levels.summary(done["levels"], done["rows"]))
+        click.echo(formats_say(done["formats"]))
         if done["kept"]:
             click.echo(f"{len(done['kept'])} package logos differ from the shop's and the shop's were kept (to take the "
                        "generator's, delete it from static/assets/icons and import again): "
@@ -168,6 +179,24 @@ def register(bp):
         click.echo(levels.summary(counted, len(s.catalogue)))
         # la tienda lee el catálogo, y con él los niveles, al arrancar (shop.load_catalogue)
         click.echo("restart the shop so it serves these levels")
+
+    @bp.cli.command("check-formats")
+    def check_formats():
+        """Compile and validate every format (.pine, .py, .js, .md) of each published strategy's script in
+        STRATEGIES_DIR. Fails, saying which, if one would not do what its Pine script does. Writes nothing."""
+        from . import formats_check
+        s = shop()
+        folder = Path(s.settings.strategies_dir)
+
+        def script(strategy):
+            path = folder / strategy.private_file
+            return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+
+        tested = formats_check.check_all((strategy.id, script(strategy)) for strategy in s.catalogue)
+        click.echo(formats_say(tested))
+        if tested["bad"]:
+            raise click.ClickException("these are not handed over until they pass:\n" +
+                                       "\n".join(f"  - {line}" for line in formats_check.lines(tested["bad"])))
 
     @bp.cli.command("restore-scripts")
     @click.option("--force", is_flag=True, help="Copy them even if the folder already has scripts.")

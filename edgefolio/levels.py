@@ -62,7 +62,8 @@ def of_script(src: str, strategy_id: str) -> tuple:
     script = formats.parse(src)
     if not is_title_of(script.name, strategy_id):
         return None, "other"
-    buy = number(script.buy)
+    # one that sells short opens under its threshold: «buys at» would say the opposite, so it says nothing
+    buy = None if script.short else number(script.buy)
     if buy is None:
         return None, "none"
     return {"buy_at": buy, "close_at": number(script.close)}, ""

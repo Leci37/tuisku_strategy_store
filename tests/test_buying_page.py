@@ -25,6 +25,7 @@ from zlecitool_core.testing import mobile
 from edgefolio.settings import ROOT
 from edgefolio.shop import of
 from tests.test_mine import buy
+from tests.pine_sample import full_script
 
 UI = json.loads((ROOT / "i18n" / "ui.json").read_text(encoding="utf-8"))
 TOUR_SEEN = "try { localStorage.setItem('edgefolio-tour-v1', '1'); } catch (e) {}"
@@ -153,7 +154,7 @@ def test_paying_does_not_refuse_what_was_just_bought(real_app, chromium):
     made = not script.exists()
     if made:
         script.parent.mkdir(parents=True, exist_ok=True)
-        script.write_text('//@version=5\nstrategy("free")\n', encoding="utf-8")
+        script.write_text(full_script("free"), encoding="utf-8")
     with mobile.serve(real_app) as live:
         tab = mobile.open_page(chromium, live, "laptop")
         page = tab.page

@@ -10,6 +10,7 @@ import pytest
 from edgefolio.settings import _collection_users
 from edgefolio.shop import install
 from tests.conftest import ROWS, signed
+from tests.pine_sample import full_script
 
 GUILLE = {"Price": "48", "ticker": "EURUSD", "interval": "1Hour", "key_techs": "2ST0", "id_model": "5f75f8e2",
           "Name": "Euro / US dollar", "Index": "ICMARKETS", "Release date": "2026-12-06", "collection": "guille"}
@@ -83,7 +84,7 @@ def test_the_collection_is_given_to_its_accounts_and_downloads_without_paying(ap
     from edgefolio.catalogue import Strategy
     from decimal import Decimal
     s = Strategy(GUILLE["ticker"], GUILLE["interval"], GUILLE["key_techs"], GUILLE["id_model"], Decimal("48"), GUILLE)
-    (settings.strategies_dir / s.private_file).write_text('//@version=5\nstrategy("Edgefolio_x")\n', encoding="utf-8")
+    (settings.strategies_dir / s.private_file).write_text(full_script("Edgefolio_x"), encoding="utf-8")
     guille, other = signed(app), signed(app)
     with_guille(collection_users={guille.user_id: "guille"})
     with caplog.at_level(logging.INFO, logger="edgefolio"):

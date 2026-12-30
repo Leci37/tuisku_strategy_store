@@ -22,6 +22,7 @@ import pytest
 
 from edgefolio.catalogue import Strategy
 from tests.conftest import ROWS
+from tests.pine_sample import FOREST
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACT = json.loads((ROOT / "catalogue" / "contract.json").read_text(encoding="utf-8"))
@@ -85,7 +86,8 @@ def factory(tmp_path: Path, rows=ROWS):
         for col in ("pine_path_shadow", "pine_path"):
             f = d_result.parent / row[col]
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(script(stem), encoding="utf-8")
+            # the full one ends in a forest that can be read: the import checks every format made from it
+            f.write_text(script(stem) + (FOREST if col == "pine_path" else ""), encoding="utf-8")
         full.append(row)
     return d_result, full
 

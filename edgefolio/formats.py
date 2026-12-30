@@ -55,7 +55,11 @@ RE_INPUT_PCT = re.compile(r"^(sl|tp1|tp2|tp3)Percent\s*=\s*input(?:\.float)?\(\s
                           r'(?:.*?title\s*=\s*"([^"]*)")?')
 RE_BUY_INPUT = re.compile(r"^if\b.*\bop_operation\s*>=\s*buyThreshold\b")
 RE_CLOSE_INPUT = re.compile(r"^if\b.*\bop_operation\s*<=\s*sellThreshold\b")
-RE_IN_POSITION = re.compile(r"^if\s+strategy\.position_size\s*>\s*0\s*$")
+RE_IN_POSITION = re.compile(r"^if\s+strategy\.position_size\s*[<>]\s*0\s*$")
+# The same template selling short (a collection's strategies, 2026-12-06): it opens at most at buyThreshold and covers
+# from sellThreshold on.
+RE_SHORT_INPUT = re.compile(r"^if\b.*\bop_operation\s*<=\s*buyThreshold\b")
+RE_COVER_INPUT = re.compile(r"^if\b.*\bop_operation\s*>=\s*sellThreshold\b")
 
 BETA = ("BETA: generated automatically from the Pine script. Check its signals against the strategy "
         "running in TradingView before relying on them; the Pine script is the reference.")
@@ -122,6 +126,7 @@ class Script:
     entry_stop: Optional[str] = None  # el stop de la orden de entrada = close * esto (un precio de entrada, no un stop loss)
     exits_always: bool = False     # las salidas van con la entrada y se mueven en cada vela con posición (plantilla de 2026)
     dated: bool = False            # sólo abre posiciones desde su fecha "trade from" y hasta que caduca
+    short: bool = False            # it sells short: opens with op_operation <= buy and covers with op_operation >= close
     bases: list = field(default_factory=list)  # «// Technical base pattern: A, B»: de qué patrón es cada nombre
 
 
@@ -250,7 +255,12 @@ def parse(src: str) -> Script:
         if RE_BUY_INPUT.match(text) and script.buy is None and "buy" in thresholds:
             script.buy = thresholds["buy"]
             script.dated = "tradeFrom" in text and "isExpired" in text
-        if RE_CLOSE_INPUT.match(text) and script.close is None and "sell" in thresholds:
+        if RE_SHORT_INPUT.match(text) and script.buy is None and "buy" in thresholds:
+            if any(s.startswith("strategy.entry(") and "strategy.short" in s for s in _block(lines, n)):
+                script.buy, script.short = thresholds["buy"], True
+                script.dated = "tradeFrom" in text and "isExpired" in text
+        if (RE_COVER_INPUT if script.short else RE_CLOSE_INPUT).match(text) and script.close is None \
+                and "sell" in thresholds:
             if any("strategy.close" in s for s in _block(lines, n)):
                 script.close = thresholds["sell"]
         if RE_IN_POSITION.match(text) and not arm_block:
@@ -354,6 +364,10 @@ def action(leaf: Leaf, script: Script) -> str:
     script. Con varios árboles una hoja no decide sola: la etiqueta de la fábrica es la mejor pista."""
     if len(script.trees) == 1 and script.buy:
         v = leaf.value
+        if script.short:
+            if v <= float(script.buy):
+                return "Sell short"
+            return "Cover" if script.close and v >= float(script.close) else "Wait"
         if v >= float(script.buy):
             return "Buy"
         if script.close and v <= float(script.close):
@@ -362,15 +376,26 @@ def action(leaf: Leaf, script: Script) -> str:
     return ACTIONS[leaf.sig]
 
 
-def stop_pct(stage: Stage, exits: Exits) -> str:
-    """Dónde está el stop de la etapa, en % por encima (+) o por debajo (-) del precio de entrada:
-    calcStopLossPrice(x) lo pone x puntos por debajo, así que 'sl' es debajo, '0' en la entrada y '-tp1' encima."""
+def stop_pct(stage: Stage, exits: Exits, short: bool = False) -> str:
+    """Where the stage's stop is, in % above (+) or below (-) the entry price: calcStopLossPrice(x) puts it x points
+    on the losing side, so 'sl' is below, '0' at the entry and '-tp1' above; selling short, the other way round."""
     if stage.stop == "0":
         return "0"
-    return exits.pct[stage.stop[1:]] if stage.stop.startswith("-") else "-" + exits.pct[stage.stop]
+    gain = stage.stop.startswith("-")
+    pct = exits.pct[stage.stop.lstrip("-")]
+    return pct if gain != short else "-" + pct
 
 
-def _stage_line(stage: Stage, exits: Exits) -> str:
+def _stage_line(stage: Stage, exits: Exits, short: bool = False) -> str:
+    if short:
+        stop = stop_pct(stage, exits, short)
+        where = ("a stop at the entry price (break-even)" if stop == "0" else
+                 f"a stop {stop[1:]} % below the entry price (that gain is kept)" if stop.startswith("-") else
+                 f"a stop loss {stop} % above the entry price")
+        when = ("From the bar the position opens" if stage.reached_at is None else
+                f"Once {'a' if stage.n == 2 else 'a later'} bar's low has reached {exits.pct[stage.reached_at]} % "
+                f"below the entry price ({exits.titles[stage.reached_at]})")
+        return f"{stage.n}. {when}: {where} and a take profit {exits.pct[stage.profit]} % below it."
     stop = stop_pct(stage, exits)
     where = ("a stop at the entry price (break-even)" if stop == "0" else
              f"a stop {stop} % above the entry price (that gain is kept)" if not stop.startswith("-") else
@@ -390,6 +415,18 @@ def how_it_decides(script: Script) -> list:
     if not script.buy:
         return out
     out[0] += " At the bar's close the script acts on it; the orders it sends are filled from the next bar on:"
+    if script.short:
+        out += ["", f"- **{script.buy} or less: Sell short.** It opens a short position, which earns when the price falls"
+                + (" (only one at a time: another signal while a position is open adds nothing)."
+                   if script.pyramiding == 1 else ".")
+                + (" Its stop loss and take profit go with the entry order (see Exits)." if script.exits_always else "")
+                + (" Only from the script's \"trade from\" date (an input) and until the script expires."
+                   if script.dated else ""),
+                f"- **Above {script.buy}" + (f" and below {script.close}" if script.close else "") + ": Wait.** No new "
+                "order; an open position keeps the exits it already has."]
+        if script.close:
+            out.append(f"- **{script.close} or more: Cover.** It buys the whole position back at market.")
+        return out + ["", "It only ever sells short; it never opens a long position."]
     one = "only one at a time: a buy signal while a position is open adds nothing" if script.pyramiding == 1 else ""
     out += ["", f"- **{script.buy} or more: Buy.** It opens a long position" + (f" ({one})." if one else ".")
             + (" Its stop loss and take profit go with the entry order (see Exits)." if script.exits_always else "")
@@ -422,14 +459,14 @@ def exits_section(script: Script) -> list:
                            f"strategy's Settings, Inputs tab): {values}."]
     if exits.stages and script.exits_always:
         out += ["", f"The exit order moves through {len(exits.stages)} stages:", ""]
-        out += [_stage_line(stage, exits) for stage in exits.stages]
+        out += [_stage_line(stage, exits, script.short) for stage in exits.stages]
         out += ["", "The stop loss and the take profit are sent with the entry order, so they act from the bar "
                     "the position opens. At every bar's close, while a position is open, the stage is updated "
                     "(one step at most per bar) and the exit order is moved to that stage's stop; it stays in "
                     "force until it is filled, moved, or the position is closed."]
     elif exits.stages:
         out += ["", f"The exit order moves through {len(exits.stages)} stages:", ""]
-        out += [_stage_line(stage, exits) for stage in exits.stages]
+        out += [_stage_line(stage, exits, script.short) for stage in exits.stages]
         out += ["", "The stage is updated on every bar, one step at most per bar, but the exit order is only "
                     f"placed or moved on a bar whose score is {script.arm} or less. Until the first such bar after "
                     "the entry the position has no stop loss and no take profit; once placed, the order stays "
@@ -454,7 +491,7 @@ def to_markdown(script: Script, title: str) -> str:
     out = [f"# {title}: the rules in plain words", "",
            f"Generated from the Pine script of {script.name or title} (Edgefolio). The Pine script is the "
            "product and the reference; this file explains what it decides, for people and for AI assistants.", ""]
-    labels = ("Buy, Wait, " + (f"{ARM} " if script.arm is not None else "") + "and Close"
+    labels = "Sell short, Wait and Cover" if script.short else ("Buy, Wait, " + (f"{ARM} " if script.arm is not None else "") + "and Close"
               if script.close else "Buy and Wait")
     out += ["## How it decides", "", *how_it_decides(script), "",
             "Each rule below is one leaf of a tree: when every condition holds, the tree gives that score. "
@@ -522,7 +559,9 @@ def _constants(script: Script, lang: str) -> list:
     def const(name, value, note=""):
         return f"{start}{name} = {value if value is not None else none}{end}" + (f"  # {note}" if lang == "py" and
                                                                                   note else f" // {note}" if note else "")
-    out = [const("BUY_AT", script.buy, "opens a long position when score() is at least this"),
+    out = [const("SELL_SHORT_AT", script.buy, "opens a short position when score() is at most this"),
+           const("COVER_AT", script.close, "buys it back when score() is at least this"), ""] if script.short else [
+           const("BUY_AT", script.buy, "opens a long position when score() is at least this"),
            const("ARM_EXITS_AT", script.arm, "the exits go with the entry and are kept while a position is open"
                  if script.exits_always else "at most this: places or moves the stop loss and take profit"),
            const("CLOSE_AT", script.close, "closes the position when score() is at most this"), ""]
@@ -533,10 +572,13 @@ def _constants(script: Script, lang: str) -> list:
     rows = []
     for stage in exits.stages if exits and (script.arm is not None or script.exits_always) else []:
         reached = exits.pct[stage.reached_at] if stage.reached_at else none
-        rows.append(f'    {{"stage": {stage.n}, "from_high_pct": {reached}, "stop_pct": {stop_pct(stage, exits)}, '
-                    f'"take_profit_pct": {exits.pct[stage.profit]}}},')
+        side = "from_low_pct" if script.short else "from_high_pct"
+        down = "-" if script.short else ""
+        rows.append(f'    {{"stage": {stage.n}, "{side}": {down if stage.reached_at else ""}{reached}, "stop_pct": '
+                    f'{stop_pct(stage, exits, script.short)}, "take_profit_pct": {down}{exits.pct[stage.profit]}}},')
     mark = "# " if lang == "py" else "// "
-    out += [f"{mark}Each stage: from when (the bar's high, in % above the entry price; {none}: from the entry),",
+    out += [f"{mark}Each stage: from when (the bar's {'low, in % from' if script.short else 'high, in % above'} the entry "
+            f"price; {none}: from the entry),",
             f"{mark}then its stop and its take profit, in % from the entry price (- below, + above)."]
     out += [f"{start}STAGES = [", *rows, f"]{end}"] if rows else [f"{start}STAGES = []{end}"]
     trailing = "false" if lang == "js" else "False"
@@ -557,13 +599,16 @@ def to_python(script: Script, title: str) -> str:
     joined = calls if script.combine == "sum" else f"({calls}) / {max(len(script.trees), 1)}"
     out += ["", "def score(x):", f"    return {joined}", "", "",
             "def signal(x):",
-            '    """buy, close, arm_exits or none: what the script does with the score (the exits themselves',
+            f'    """{"sell_short, cover" if script.short else "buy, close, arm_exits"} or none: what the script does with the score (the exits themselves',
             '    are not simulated)."""',
             "    s = score(x)",
+            *(["    if SELL_SHORT_AT is not None and s <= SELL_SHORT_AT:", '        return "sell_short"',
+               "    if COVER_AT is not None and s >= COVER_AT:", '        return "cover"', '    return "none"', ""]
+              if script.short else [
             "    if BUY_AT is not None and s >= BUY_AT:", '        return "buy"',
             "    if CLOSE_AT is not None and s <= CLOSE_AT:", '        return "close"',
             "    if ARM_EXITS_AT is not None and s <= ARM_EXITS_AT:", '        return "arm_exits"',
-            '    return "none"', ""]
+            '    return "none"', ""])]
     return "\n".join(out)
 
 
@@ -575,11 +620,15 @@ def to_javascript(script: Script, title: str) -> str:
     calls = " + ".join(f"tree{t.index}(x)" for t in script.trees) or "0"
     joined = calls if script.combine == "sum" else f"({calls}) / {max(len(script.trees), 1)}"
     out += ["export function score(x) {", f"  return {joined};", "}", "",
-            "// buy, close, arm_exits or none: what the script does with the score (the exits are not simulated).",
+            f"// {'sell_short, cover' if script.short else 'buy, close, arm_exits'} or none: what the script does with the "
+            "score (the exits are not simulated).",
             "export function signal(x) {", "  const s = score(x);",
+            *(['  if (SELL_SHORT_AT !== null && s <= SELL_SHORT_AT) return "sell_short";',
+               '  if (COVER_AT !== null && s >= COVER_AT) return "cover";', '  return "none";', "}", ""]
+              if script.short else [
             '  if (BUY_AT !== null && s >= BUY_AT) return "buy";',
             '  if (CLOSE_AT !== null && s <= CLOSE_AT) return "close";',
-            '  if (ARM_EXITS_AT !== null && s <= ARM_EXITS_AT) return "arm_exits";', '  return "none";', "}", ""]
+            '  if (ARM_EXITS_AT !== null && s <= ARM_EXITS_AT) return "arm_exits";', '  return "none";', "}", ""])]
     return "\n".join(out)
 
 
@@ -597,8 +646,9 @@ def readme(stem: str, title: str, contact: str) -> str:
         "3. Open the chart of the strategy's symbol and interval.",
         "4. Open the Pine Editor, paste the script and click \"Save\".",
         "5. Click \"Add to chart\" and look at the Strategy Tester.", "",
-        "Past results do not guarantee future results. Trading involves significant risk.",
-        f"Questions: {contact}", ""])
+        "Every file here was compiled and checked against the Pine script before you got it. If one does not work for",
+        f"you, ask support: {contact}", "",
+        "Past results do not guarantee future results. Trading involves significant risk.", ""])
 
 
 def build_zip(src: str, stem: str, contact: str = "sales@tuisku.ai") -> bytes:

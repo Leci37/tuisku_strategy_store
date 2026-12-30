@@ -33,18 +33,17 @@ def text(page, selector="#app"):
 # ── sin navegador ──────────────────────────────────────────────────────────────
 
 
-def test_the_tour_shows_tickers_the_catalogue_sells():
-    """B14: los seis logos del primer paso del recorrido son de tickers del catálogo publicado, con su icono
-    grande (el que da su fila, ``path_ico_big``); el diseño traía Apple y Ethereum, que el de 2026-10 no vende."""
+def test_the_tour_shows_tickers_the_shop_sells():
+    """B14: the logos of the tour's first step are the tickers on sale (listed.json), all of them, with the big icon
+    their row gives (``path_ico_big``); the design's had Apple and Ethereum, which the catalogue never sold."""
     code = (JS / "lib" / "vals_pages.js").read_text(encoding="utf-8")
     tickers = re.findall(r"'([^']+)'", re.search(r"tourIcons:\s*\[([^\]]*)\]", code).group(1))
+    ids = set(json.loads((ROOT / "catalogue" / "listed.json").read_text(encoding="utf-8"))["ids"])
     with open(ROOT / "catalogue" / "catalogue.csv", newline="", encoding="utf-8") as f:
-        big = {row["path_ico_big"] for row in csv.DictReader(f, delimiter="\t")}
-    assert len(tickers) == 6
-    for ticker in tickers:
-        icon = f"assets/icons/{ticker}_big.svg"
-        assert icon in big, f"{ticker}: el catálogo no lo vende"
-        assert (ROOT / "static" / icon).is_file(), icon
+        big = {row["path_ico_big"] for row in csv.DictReader(f, delimiter="\t")
+               if "_".join(row[k] for k in ("ticker", "interval", "key_techs", "id_model")) in ids}
+    assert {f"assets/icons/{ticker}_big.svg" for ticker in tickers} == big and len(tickers) == len(big)
+    assert all((ROOT / "static" / icon).is_file() for icon in big)
 
 
 def test_the_search_boxes_send_what_the_server_takes(client):

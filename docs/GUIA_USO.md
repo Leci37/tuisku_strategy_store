@@ -110,7 +110,7 @@ keeps what you add even if you close the page (in this browser).
 
 ### Bundles
 
-- **Catalogue bundles** (for example «Top 5 por beneficio», «Inicio en cripto» or «Pareja Amazon»): several
+- **Catalogue bundles** (for example «Top 5 por beneficio» or «Pareja Adobe»): several
   strategies for less than separately; each says how much you save. **Añadir pack** puts it in the cart.
 - **Arma tu pack:** pick any 5 paid strategies for 249 US$. Open the picker with a slot or with **Añadir pack**,
   search, tick the 5 and press **Hecho**.

@@ -7,7 +7,7 @@ import { shopVals } from './vals_shop.js';
 import { cartVals } from './vals_cart.js';
 import { pageVals } from './vals_pages.js';
 
-const TX_KEYS = ['toolName', 'language', 'cart', 'emptyCart', 'codePh', 'apply', 'checkout', 'reset', 'onlyFree', 'collectionGuille', 'strategies', 'sortNp', 'sortWin', 'sortPrice', 'sortTrades', 'npPct', 'avgProfit', 'monthsTrained', 'view', 'viewRows', 'viewCards', 'viewTableTab', 'tabNew', 'addToCart', 'inCartBtn', 'download', 'riskTitle', 'riskText', 'riskShort', 'legalPrivacy', 'legalCookies', 'legalTerms', 'legalNotice', 'contactMenu', 'proView', 'liteTitle', 'liteSub', 'searchPh', 'loadMore', 'haveCode', 'noMatch', 'tradesWord', 'rowsPerPage', 'addFilter', 'colBacktest', 'strategyChart', 'candleChart', 'openTv', 'fSymbol', 'fTimeframe', 'fIndicators', 'any', 'tourOpen', 'tourBack', 'tourClose', 'email', 'bundles', 'freeTitle', 'freeText', 'newsOpt', 'sendLink', 'freeSent', 'myStrategies', 'mineSub', 'newLink', 'backShop', 'thanksTitle', 'thanksSub', 'downloadAll', 'totalPaid', 'paidWith', 'installTitle', 'goMine', 'selAll', 'selNone', 'searchSmall', 'clearAll', 'openPage', 'newTab', 'allResults', 'aboutInd', 'seeInd', 'scriptPreview', 'lockedNote', 'sinceRelease', 'liveVsBacktest', 'demoFigures', 'compare', 'compareTitle', 'compareMax', 'grade', 'packTitle', 'done', 'favourites', 'favEmpty', 'versions', 'v2note', 'v1note', 'updateAvail', 'getUpdate', 'trustPaypal', 'trustLinks', 'trustInvoice', 'currencyLabel', 'howItDecides', 'overviewTab', 'howTeaserTitle', 'howTeaserText', 'toSheet', 'scriptRest', 'buyScriptTitle', 'buyScriptText', 'formatsNote', 'fmtPineDesc', 'fmtMd', 'fmtMdDesc', 'fmtPyDesc', 'fmtJsDesc',
+const TX_KEYS = ['toolName', 'language', 'cart', 'emptyCart', 'codePh', 'apply', 'checkout', 'reset', 'onlyFree', 'collectionPrivate', 'strategies', 'sortNp', 'sortWin', 'sortPrice', 'sortTrades', 'npPct', 'avgProfit', 'monthsTrained', 'view', 'viewRows', 'viewCards', 'viewTableTab', 'tabNew', 'addToCart', 'inCartBtn', 'download', 'riskTitle', 'riskText', 'riskShort', 'legalPrivacy', 'legalCookies', 'legalTerms', 'legalNotice', 'contactMenu', 'proView', 'liteTitle', 'liteSub', 'searchPh', 'loadMore', 'haveCode', 'noMatch', 'tradesWord', 'rowsPerPage', 'addFilter', 'colBacktest', 'strategyChart', 'candleChart', 'openTv', 'fSymbol', 'fTimeframe', 'fIndicators', 'any', 'tourOpen', 'tourBack', 'tourClose', 'email', 'bundles', 'freeTitle', 'freeText', 'newsOpt', 'sendLink', 'freeSent', 'myStrategies', 'mineSub', 'newLink', 'backShop', 'thanksTitle', 'thanksSub', 'downloadAll', 'totalPaid', 'paidWith', 'installTitle', 'goMine', 'selAll', 'selNone', 'searchSmall', 'clearAll', 'openPage', 'newTab', 'allResults', 'aboutInd', 'seeInd', 'scriptPreview', 'lockedNote', 'sinceRelease', 'liveVsBacktest', 'demoFigures', 'compare', 'compareTitle', 'compareMax', 'grade', 'packTitle', 'done', 'favourites', 'favEmpty', 'versions', 'v2note', 'v1note', 'updateAvail', 'getUpdate', 'trustPaypal', 'trustLinks', 'trustInvoice', 'currencyLabel', 'howItDecides', 'overviewTab', 'howTeaserTitle', 'howTeaserText', 'toSheet', 'scriptRest', 'buyScriptTitle', 'buyScriptText', 'formatsNote', 'fmtPineDesc', 'fmtMd', 'fmtMdDesc', 'fmtPyDesc', 'fmtJsDesc',
   'liveUnknown', 'signOut', 'errServer', 'linksHiddenTitle', 'linksHiddenText', 'signInToDownload',
   'proofTitle', 'proofText', 'proofSent', 'proofConfirmTitle', 'proofConfirm', 'errProofExpired', 'dialogClose'];
 const GRADE_BG = { A: '#15803d', B: '#0e7c98', C: '#5a6b80', D: '#c0392b' };
@@ -67,7 +67,7 @@ export function renderVals(app) {
     // el aviso de sobreajuste (Lite y Pro), cuando se sabe: entre cuántas estrategias probadas se eligieron
     // estas, y que sus cifras son de datos que los modelos no vieron
     // (las probadas eligen la forma del plural: en árabe, «1503 استراتيجيات» pero «1531 استراتيجية»)
-    riskTried: cfg.tried ? ' ' + t('riskTried', { n: f.int(cfg.strategies), m: f.int(cfg.tried) }, cfg.tried) : '',
+    riskTried: cfg.tried ? ' ' + t('riskTried', { n: f.int(cfg.strategies), m: f.int(cfg.tried) }, cfg.tried) + riskRule(cfg, t, f) : '',
     tvHow: () => app.openInstall(), tvTitle: t('instTourTitle'),
     isLocal: f.isLocal, curLabel: f.curLabel, curFixed: !canLocal, curCursor: canLocal ? 'pointer' : 'default',
     toggleCur: () => { if (canLocal) app.setState(st => ({ cur: st.cur === 'local' ? 'usd' : 'local' })); },
@@ -98,6 +98,12 @@ export function renderVals(app) {
 // inglés). Nunca null: Preact lo pondría como lang="" («idioma desconocido»), no como «el de la página»
 const exMarks = (r, c) => (r.ind_lang && r.ind_lang !== c.lang ? { exLang: r.ind_lang, exDir: 'auto' }
   : { exLang: c.lang, exDir: c.rtl ? 'rtl' : 'ltr' });
+
+// The filter every strategy on sale passes (catalogue/listed.json; /api/config rule), after how many were tried
+function riskRule(cfg, t, f) {
+  const r = cfg.rule;
+  return r ? ' ' + t('riskRule', { n: f.int(r.min_trades), pf: f.num(r.min_profit_factor, 2), pct: f.pct0(r.beats_random_pct) }, r.min_trades) : '';
+}
 
 // One strategy as every list, card and page shows it (the prototype's mk()).
 function rowVals(c, r) {
@@ -135,7 +141,9 @@ function rowVals(c, r) {
     onFav: e => { stop(e); if (!(e && e.detail > 1)) app.toggleFav(id); },
     cmpBg: cmp ? '#16263a' : '#ffffff', cmpColor: cmp ? '#ffffff' : '#5a6b80',
     onCompare: e => { stop(e); app.toggleCompare(id); },
-    isFree: r.price === 0, isPaid: r.price > 0,
+    // for_sale: false, taken off the shop (listed.json) or a buyer's collection: its page opens, without a button that
+    // the server would refuse
+    isFree: r.price === 0 && r.for_sale !== false, isPaid: r.price > 0 && r.for_sale !== false,
     np: f.money(r.np), npp: f.pct(r.npp), nppSigned: f.pctS(r.npp), trades: f.int(r.tr), tradesWord: t('tradesWord', null, r.tr), win: f.pct(r.w), avg: f.money(r.avg), months: f.int(r.m),
     // lists load the 640px WebP; the strategy page swaps in the full PNG
     profit: r.thumb_profit || r.profit, candle: r.thumb_candle || r.candle,
@@ -154,7 +162,7 @@ function rowVals(c, r) {
     tabHref: strategyPath(id), treeHref: strategyPath(id, true),
     indUrl: r.ind_url || 'https://www.tradingview.com/scripts/',
     onFree: e => { stop(e); app.openFree(id); },
-    isOwned: !!own, canBuy: r.price > 0 && !own, canClaim: r.price === 0 && !own,
+    isOwned: !!own, canBuy: r.price > 0 && !own && r.for_sale !== false, canClaim: r.price === 0 && !own && r.for_sale !== false,
     ownedLabel: t('ownedYours') + ' · ' + (ownedPine ? tx.download : tx.myStrategies), ownedHref: ownedPine || '/mine',
     // Mis estrategias sin recargar la página, salvo que se pida en otra pestaña o ventana (Ctrl, Cmd, Mayús); el clic
     // no abre ni pliega la fila de la Tabla

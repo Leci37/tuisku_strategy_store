@@ -258,6 +258,18 @@ def test_the_import_says_which_bundles_lose_a_strategy(app, settings, tmp_path):
     assert "duo (AAPL_1Day_1ADX_aaaa1111)" in result.output
 
 
+def test_the_import_says_how_much_of_the_new_catalogue_is_on_sale(app, settings, tmp_path):
+    """listed.json is the owner's (2026-12-30): a new catalogue sells only what it names, and the import says so."""
+    d_result, rows = factory(tmp_path)
+    package = package_of(d_result, rows)
+    assert "listed.json" not in run(app, package, "--skip-scripts").output, "without the list, all of it"
+    settings.listed.write_text(json.dumps({"rule": None, "ids": [strategy_id(ROWS[0]), "GONE_1Day_X_0"]}))
+    result = run(app, package, "--skip-scripts")
+    assert result.exit_code == 0, result.output
+    assert "catalogue/listed.json puts 1 of the 4 on sale" in result.output
+    assert "1 strategies of catalogue/listed.json are not in this catalogue: GONE_1Day_X_0" in result.output
+
+
 def test_the_real_bundles_name_strategies_of_the_real_catalogue():
     """Los lotes del repo se nombran como los compara el resumen del import (el id de /s/<id>)."""
     root = Path(__file__).resolve().parent.parent / "catalogue"

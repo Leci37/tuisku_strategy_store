@@ -192,7 +192,7 @@ def config():
                     "pack": {"size": s.pack_size, "price": str(s.pack_price)},
                     "download_days": s.download_days, "max_downloads": s.max_downloads,
                     "new_days": s.new_days, "contact_email": s.contact_email,
-                    "strategies": sum(not s.summary["collection"] for s in catalogue), "npp_max": catalogue.best_npp,
+                    "strategies": len(catalogue.on_sale), "rule": catalogue.rule, "npp_max": catalogue.best_npp,
                     "npp_max_of": catalogue.best_npp_of, "tried": catalogue.tried,
                     "since_release": catalogue.since_release, "grade_cutoffs": list(s.grade_cutoffs),
                     "collections": catalogue.collections})
@@ -438,6 +438,9 @@ def free_claim():
         raise Refusal("errUnknownStrategy", 400)
     if s.price != 0:
         raise Refusal("errNotFree", 400)
+    if not s.for_sale:   # taken off the shop (listed.json): whoever has it renews it in Mis estrategias
+        log.info("A free strategy taken off sale is not given | strategy=%s", s.id)
+        raise Refusal("errUnknownStrategy", 400)
     email = email_of(b.get("email"))
     news = b.get("news", False)
     if not isinstance(news, bool):
@@ -479,6 +482,10 @@ def unsubscribe_news():
 def me():
     user = signed_in()
     collection = shop().settings.collection_users.get(user.id) if user else None
+    if collection and collection not in shop().catalogue.collections:
+        # a name COLLECTION_USERS kept and the catalogue no longer has: its list would be a 400
+        log.warning("COLLECTION_USERS names a collection the catalogue lacks | user_id=%s", user.id)
+        collection = None
     if collection:
         log.debug("Account with a collection of its own: the shop starts with it | user_id=%s collection=%s",
                   user.id, collection)

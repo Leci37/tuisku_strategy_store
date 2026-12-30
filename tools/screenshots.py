@@ -50,7 +50,7 @@ MAIL = Path(os.environ.get("ZLECITOOL_DATA_DIR") or ROOT / "data") / "mail"
 BUYER = "buyer@example.com"            # quien paga en el PayPal de prueba
 ACCOUNT = "ana@example.com"            # la cuenta del núcleo con la que se entra después
 PASSWORD = "probando-la-tienda-1"
-STRATEGY = "SNOW_1Day_1BOL_7abec5de"   # la de la página de la estrategia y el árbol (catálogo de 2026-10)
+STRATEGY = "META_1Day_2BB0_2e69d656"   # la de la página de la estrategia y el árbol (catálogo de 2026-10)
 UI = json.loads((ROOT / "i18n" / "ui.json").read_text(encoding="utf-8"))
 RED = "rgb(192, 57, 43)"               # el borde del campo con un error (#c0392b)
 problems = []
@@ -566,17 +566,17 @@ def spanish(browser):
     page.goto(BASE + "/", wait_until="networkidle")
     page.get_by_text(showing).wait_for()
 
-    # lo que se busca, del catálogo de hoy (por la API): una gratis, dos de pago de 59 US$ fuera de los packs,
-    # el pack «Inicio en cripto» y los dos símbolos del filtro de Pro
+    # lo que se busca, del catálogo de hoy (por la API): una gratis, dos de pago de 69 US$ fuera de los packs,
+    # el pack «Pareja Adobe» y los dos símbolos del filtro de Pro
     cfg = get(page, "/api/config")
     bundles = get(page, "/api/bundles")["bundles"]
-    crypto = next(b for b in bundles if b["name_key"] == "bundleCrypto")
+    pair = next(b for b in bundles if b["name_key"] == "bundleAdbe")
     in_bundles = {i for b in bundles for i in b["ids"]}
     free_id = get(page, "/api/strategies?free=1&sort=hot&size=1")["rows"][0]["id"]
-    cheap = [r for r in get(page, "/api/strategies?paid=1&price_min=59&price_max=59&sort=hot&size=24")["rows"]
+    cheap = [r for r in get(page, "/api/strategies?paid=1&price_min=69&price_max=69&sort=hot&size=24")["rows"]
              if r["id"] not in in_bundles][:2]
     tape = get(page, "/api/strategies?paid=1&sort=hot&size=12")["rows"]
-    expect(len(cheap) == 2 and tape, f"the catalogue has no two strategies of 59 US$ outside the bundles: {cheap}")
+    expect(len(cheap) == 2 and tape, f"the catalogue has no two strategies of 69 US$ outside the bundles: {cheap}")
     symbols, kept = two_symbols(page)
 
     step("Spanish: the top bar and Lite")
@@ -586,20 +586,20 @@ def spanish(browser):
     page.get_by_text(re.compile(r"^" + re.escape(es("tabNew")) + r" · \d+$")).wait_for()
     crop(page, "lite")
 
-    step("Spanish: Build your pack, with «Inicio en cripto» in the cart")
-    smallest(page, es("bundleCrypto"), es("addBundle")).locator("button").filter(has_text=es("addBundle")).click()
+    step("Spanish: Build your pack, with «Pareja Adobe» in the cart")
+    smallest(page, es("bundleAdbe"), es("addBundle")).locator("button").filter(has_text=es("addBundle")).click()
     page.wait_for_timeout(500)
     smallest(page, es("packTitle"), es("addPack")).locator("button").first.click()   # una casilla «+» lo abre
     picker = page.locator("[role=dialog]").first
     picker.wait_for()
-    # las del pack, juntas arriba: lo que comparten sus tickers («USDT»), en el buscador del selector
-    common = os.path.commonprefix([i.split("_")[0][::-1] for i in crypto["ids"]])[::-1]
+    # las del pack, juntas arriba: lo que comparten sus tickers («ADBE»), en el buscador del selector
+    common = os.path.commonprefix([i.split("_")[0][::-1] for i in pair["ids"]])[::-1]
     if common:
         picker.locator("input").fill(common)
     held = picker.locator("button").filter(has_text=es("inCartBtn"))
-    held.nth(len(crypto["ids"]) - 1).wait_for()
+    held.nth(len(pair["ids"]) - 1).wait_for()
     page.wait_for_timeout(600)
-    expect(held.count() == len(crypto["ids"]), f"the pack picker: {held.count()} strategies «{es('inCartBtn')}»")
+    expect(held.count() == len(pair["ids"]), f"the pack picker: {held.count()} strategies «{es('inCartBtn')}»")
     crop(page, "pack_picker", picker, pad=16, fixed=True)
     esc_closes(page, "the pack picker")
 
@@ -616,12 +616,12 @@ def spanish(browser):
     button(strip, es("apply")).click()
     strip.get_by_text(es("codeOk"), exact=True).wait_for()
     # el siguiente tramo, de la configuración: cuenta por encima de su importe (53,01, no 53,00)
-    subtotal = crypto["price"] + sum(r["price"] for r in cheap)
+    subtotal = pair["price"] + sum(r["price"] for r in cheap)
     over = min(float(t["over"]) for t in cfg["tiers"] if float(t["over"]) >= subtotal)
     missing = f"{over + 0.01 - subtotal:.2f}".replace(".", ",")
     page.wait_for_timeout(800)
     expect(missing in strip.inner_text(), f"the strip does not ask for {missing} more: {strip.inner_text()[:300]!r}")
-    print(f"  {crypto['key']} + {cheap[0]['id']} + {cheap[1]['id']} + demo20: {missing} more")
+    print(f"  {pair['key']} + {cheap[0]['id']} + {cheap[1]['id']} + demo20: {missing} more")
     crop(page, "strip", strip, pad=0)
 
     step("Spanish: a paid order's thanks page, opened in another browser")

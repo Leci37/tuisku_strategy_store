@@ -4,7 +4,8 @@
 A su lado: indicators.csv (qué es cada indicador, en los idiomas de la tienda, para la página de la estrategia),
 bundles.json (los lotes y sus precios), release.json (de qué ejecución del generador es: entre cuántas estrategias
 probadas se eligieron) y, si existen, since_release.csv: cuánto lleva cada una desde su publicación (id, pct,
-as_of), y levels.json, los niveles de cada script (levels.py). Y de la vista previa publicada de cada una
+as_of), levels.json, los niveles de cada script (levels.py), y listed.json, cuáles están a la venta. Y de la
+vista previa publicada de cada una
 (static/assets/previews/), la «Expiry date» de la cabecera de su script.
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
+from typing import Optional
 
 from .levels import load as load_levels, title_of
 from .settings import GRADE_CUTOFFS, Settings
@@ -29,6 +31,10 @@ log = logging.getLogger(__name__)
 
 TV_SCRIPTS = "https://www.tradingview.com/scripts/"
 EXPIRY = re.compile(r"Expiry date:\s*(\d{4})/(\d{2})/(\d{2})")
+TESTED = re.compile(r"By default the backtest starts on\s*(\d{4})-(\d{2})-(\d{2})")
+# What every backtest of the generator puts in each trade and starts with (its initial_capital and order size): the
+# «Net Profit_per» of the catalogue is over the account, not over the trade
+TRADE_USD, ACCOUNT_USD = 10_000, 1_000_000
 
 # Columna del CSV -> (campo de la fila, tipo). Cualquiera puede faltar o estar vacía: la fila dice null.
 NUMBERS = {
@@ -86,21 +92,31 @@ def forest_size(path: Path) -> int:
     return int(m[1]) if m else 0
 
 
+def script_date(path: Path, pattern, what: str):
+    """The date ``pattern`` finds in the header of a script (its public preview has the same), or None."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            m = pattern.search(f.read(4096))   # la cabecera son las primeras líneas
+    except OSError:
+        return None  # lo cuenta la línea de la carga del catálogo (vistas_previas_ausentes)
+    try:
+        return date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        log.warning("%s | file=%s", what, Path(path).name)
+        return None
+
+
 def script_expiry(path: Path):
     """La «Expiry date» de la cabecera de un script (``// ID_model: … Date Creation: … Expiry date: 2027/06/13``, la
     misma en su vista previa pública), o None sin ella. Desde ese día, a las 00:00 UTC, el script no abre operaciones
     (``isExpired = time >= expiryTime``)."""
-    try:
-        with open(path, encoding="utf-8", errors="replace") as f:
-            head = f.read(4096)   # la cabecera son las primeras líneas
-    except OSError:
-        return None  # lo cuenta la línea de la carga del catálogo (vistas_previas_ausentes)
-    m = EXPIRY.search(head)
-    try:
-        return date(int(m[1]), int(m[2]), int(m[3])) if m else None
-    except ValueError:
-        log.warning("Expiry that is not a date: the script never expires for the shop | file=%s", Path(path).name)
-        return None
+    return script_date(path, EXPIRY, "Expiry that is not a date: the script never expires for the shop")
+
+
+def tested_from(path: Path):
+    """The first day of a script's backtest, on data its model never saw («By default the backtest starts on …», in its
+    header and its public preview), or None if it does not say."""
+    return script_date(path, TESTED, "Backtest start that is not a date: the strategy page does not say it")
 
 
 def chart_version(static: Path, path) -> str:
@@ -152,6 +168,8 @@ class Strategy:
     expiry: date = None       # la «Expiry date» de su script publicado (su vista previa); None si no la dice
     ind_name: str = None      # el nombre de su indicador en indicators.csv; sin él, el de la fila del catálogo
     charts_v: dict = field(default_factory=dict, compare=False)  # la versión de cada gráfico, para su miniatura
+    tested_from: date = None  # the first day of its backtest (the header of its preview); None if it does not say
+    listed: bool = True       # on sale by listed.json; False: whoever has it keeps it, and nobody else gets it
     forest: int = 0           # los árboles de su bosque (la cabecera de su vista previa); 0 si no lo dice
 
     @property
@@ -256,8 +274,14 @@ class Strategy:
             "collection": (r.get("collection") or "").strip(),
         }
 
+    @property
+    def for_sale(self) -> bool:
+        """Offered by the shop: in listed.json and not a buyer's collection (given to its accounts, orders.gift)."""
+        return self.listed and not self.summary["collection"]
+
     def as_row(self) -> dict:
-        return {**self.summary, "live": self.live, "live_as_of": self.live_as_of, "is_new": self.is_new}
+        return {**self.summary, "for_sale": self.for_sale, "live": self.live, "live_as_of": self.live_as_of,
+                "is_new": self.is_new}
 
 
 @dataclass(frozen=True)
@@ -286,6 +310,15 @@ def read_table(path: Path) -> list:
         return list(csv.DictReader(f, delimiter="\t" if "\t" in head else ","))
 
 
+def read_listed(path: Optional[Path]) -> tuple:
+    """listed.json: (the ids on sale, the rule they pass), or (None, None) without it: everything is on sale. A broken
+    one stops the start, as bundles.json does: selling what the owner took off the shop would be worse."""
+    if not path or not Path(path).is_file():
+        return None, None
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return frozenset(data["ids"]), data.get("rule") or None
+
+
 def clean(value) -> str:
     v = (value or "").strip()
     return "" if v in ("--", "-") else v
@@ -298,7 +331,7 @@ class Catalogue:
             path = Path(source)
             source = Settings(catalogue=path, indicators=path.parent / "indicators.csv",
                               bundles=path.parent / "bundles.json", since_release=path.parent / "since_release.csv",
-                              levels=path.parent / "levels.json")
+                              levels=path.parent / "levels.json", listed=path.parent / "listed.json")
         # indicators.csv es de la tienda: el nombre de cada indicador, su página y su autor y la explicación, revisados
         # con el código del generador. Se lee antes que el catálogo para que el nombre que se enseña salga de él, el
         # mismo de la explicación y del enlace (la fila del catálogo trae el del generador, que puede quedarse atrás)
@@ -316,6 +349,7 @@ class Catalogue:
                     "ind_author": clean(lower.get("author")),
                 }
         live = {r.get("id"): r for r in read_table(source.since_release)}
+        on_sale, self.rule = read_listed(source.listed)
         self.items = {}   # por clave: lo que guardan los pedidos y los enlaces
         self.by_id = {}
         previews_missing = charts_missing = 0   # lo que nombra el catálogo y no está: una línea, no una por fila
@@ -332,16 +366,29 @@ class Catalogue:
                     if not (Path(source.static) / preview).is_file():
                         previews_missing += 1
                     s = replace(s, expiry=script_expiry(Path(source.static) / preview),
+                                tested_from=tested_from(Path(source.static) / preview),
                                 forest=forest_size(Path(source.static) / preview))
                 s = replace(s, charts_v={k: chart_version(Path(source.static), row.get(col))
                                          for k, col in (("profit", "path_stra"), ("candle", "path_candle"))})
                 charts_missing += sum(1 for k, col in (("profit", "path_stra"), ("candle", "path_candle"))
                                       if (row.get(col) or "").strip() and not s.charts_v[k])
+                if on_sale is not None and s.id not in on_sale:
+                    s = replace(s, listed=False)
                 if s.key not in self.items:
                     self.items[s.key] = s
                     self.by_id[s.id] = s
+        # what the shop offers; the rest of the catalogue is only for whoever already has it
+        self.on_sale = [s for s in self.items.values() if s.for_sale]
+        if on_sale is not None:
+            gone = sorted(on_sale - set(self.by_id))
+            log.info("Only part of the catalogue is on sale (listed.json) | on_sale=%s strategies=%s",
+                     len(self.on_sale), len(self.items))
+            if gone:
+                log.warning("listed.json names strategies the catalogue lacks | missing=%s", ",".join(gone))
+            if not self.on_sale:
+                log.error("Nothing is on sale: no strategy of listed.json is in the catalogue")
         # cuántas tienen cifra desde su publicación: sin ninguna, la página no habla de ello
-        self.since_release = sum(1 for s in self.items.values() if s.live is not None)
+        self.since_release = sum(1 for s in self.on_sale if s.live is not None)
         # release.json va siempre al lado de catalogue.csv (publish.py). Entre cuántas estrategias probadas se
         # eligieron, si el generador lo dijo; uno que no puede ser (menos que las que hay) no se cuenta
         tried = read_release(Path(source.catalogue).parent / "release.json").get("tried")
@@ -365,9 +412,9 @@ class Catalogue:
         for b in json.loads(path.read_text(encoding="utf-8")):
             ids = b.get("ids", [])
             items = [self.resolve(i) for i in ids]
-            gone = [i for i, s in zip(ids, items) if not s]
+            gone = [i for i, s in zip(ids, items) if not s or not s.for_sale]
             if gone:
-                log.error("Bundle dropped: it names strategies the catalogue lacks | bundle=%s missing=%s", b.get("key"),
+                log.error("Bundle dropped: it names strategies that are not on sale | bundle=%s missing=%s", b.get("key"),
                           ",".join(gone))
                 continue
             if not items:
@@ -384,7 +431,7 @@ class Catalogue:
 
     @cached_property
     def median_paid_price(self) -> Decimal:
-        prices = sorted(s.price for s in self.items.values() if s.price > 0)
+        prices = sorted(s.price for s in self.on_sale if s.price > 0)
         if not prices:
             return Decimal("0")
         mid = len(prices) // 2
@@ -404,7 +451,7 @@ class Catalogue:
         return {name: npp for name, npp in best.items() if npp is not None}
 
     def _best_npp(self, collection: str):
-        return max((s.numbers["npp"] for s in self
+        return max((s.numbers["npp"] for s in (self if collection else self.on_sale)
                     if s.summary["collection"] == collection and s.numbers["npp"] is not None), default=None)
 
     @cached_property
@@ -455,5 +502,11 @@ class Catalogue:
         versions = [{"v": v, "date": s.release if v == s.version else None, "note": ""}
                     for v in range(s.version, 0, -1)]
         levels = self.levels.get(s.id, {}) if s.forest > 1 else {}
+        # what is bought, next to the price (EF-33, EF-34): until when it opens trades, since when it was tested and with
+        # how much money. A collection's were tested by another generator, with other amounts: it does not say them
+        own = not s.summary["collection"]
         return {**self.row(s, lang), "ind_author": ind.get("ind_author", ""), "versions": versions,
+                "expiry": s.expiry.isoformat() if s.expiry else None, "expired": s.expired,
+                "tested_from": s.tested_from.isoformat() if s.tested_from else None,
+                "trade_usd": TRADE_USD if own else None, "account_usd": ACCOUNT_USD if own else None,
                 "buy_at": levels.get("buy_at"), "close_at": levels.get("close_at")}

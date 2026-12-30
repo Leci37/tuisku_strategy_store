@@ -6,6 +6,20 @@ selling again"), in `design/STATUS.md` (the design's) and in the repo history.
 
 ## Done
 
+### Eleven on sale, and what is bought said next to the price (2026-12-30, `claude/que-compras-y-filtro`, not merged)
+
+Ideas 1 and 3 of the owner's before-and-after page ([DECISIONES.md](DECISIONES.md), 2026-12-30); `tests/test_on_sale.py`:
+
+- **On sale, 11 of the 94** (`catalogue/listed.json`), and the overfitting note says which filter they passed. The other
+  83 stay for whoever has them. The bundles, rebuilt with the 11.
+- **EF-33**, **EF-34**: «Qué compras exactamente» on the strategy page, with the expiry, the money and the dates of the
+  test, and under a price in another currency, the dollars charged.
+- **EF-4**: the collection is «Colección privada» (`collectionPrivate`; `private` in `catalogue.csv`).
+
+**When it is published**, on the server: `COLLECTION_USERS=<id>=private` (it was the buyer's name) before restarting.
+Until then that account does not start with its collection ticked (a warning in the log); what it has stays in Mis
+estrategias. Do not run `edgefolio grant private`: it would make a second gift order.
+
 ### The flow and the necio test, on a local copy (2026-12-24, `_ztool_dev`, not deployed)
 
 The owner asked for both tests again. **The flow:** every step of [FLUJO_USUARIO.md](FLUJO_USUARIO.md) compared with the
@@ -229,10 +243,7 @@ changed in the shop, the server or its settings.
   las 10 gratis. Pide una gratis y sale «El fichero no está disponible ahora. Escríbenos». Nunca llega nada.
   Propuesta: copiar los scripts de `tuisku_strategy_scripts` al servidor (README, Deploying, paso 5) y cambiar el
   aviso. Dónde: servidor, `data/edgefolio/strategies`; `edgefolio/downloads.py:63`, `free.py:107`, `mine.py:211`.
-- **EF-4** (fallo, «Decide el dueño»). El nombre de pila de un comprador real se ve en la tienda pública. En el modo
-  Pro, cualquiera ve un interruptor con candado «Estrategias de <nombre> (temporal)». Propuesta: ocultarlo salvo a
-  esa cuenta o llamarlo «Colección privada»; quitarlo cuando acabe lo temporal. Dónde: `i18n/ui.json`
-  (`collectionGuille`), `edgefolio/settings.py` (`COLLECTION_USERS`), `/api/config`.
+
 - **EF-6** (confuso, «Decide el dueño»). Con sesión iniciada, la gratis pide el correo con el campo vacío. Ya ha
   entrado y se pregunta para qué le piden el correo. Propuesta: rellenarlo con el de la cuenta, o no pedirlo. Dónde:
   `views/dialogs.js` (diálogo gratis). (Today it is empty on purpose: [FLUJO_USUARIO.md](FLUJO_USUARIO.md) §6.)
@@ -254,14 +265,8 @@ changed in the shop, the server or its settings.
   files are sent as attachments.
 From the necio tests of 2026-12-24 (two blind visitors on a local copy); nothing of these was changed:
 
-- **EF-33** (confuso, los dos). El script caduca y la tienda no lo dice. Los 94 del catálogo dejan de abrir operaciones
-  después del 13/06/2027 (los 6 de la colección, del 06/08/2027), y solo lo cuenta un comentario en inglés dentro del
-  código. Propuesta: «Funciona hasta el 13 de junio de 2027» junto al precio, y decir si la versión siguiente se paga
-  otra vez. Dónde: `views/detail.js`, `i18n/ui.json`; la fecha, en cada `.pine`.
-- **EF-34** (confuso, los dos). El resultado no dice con cuánto dinero ni entre qué fechas: «2551,11 US$» y «+0,26 %»
-  solo cuadran con un millón de dólares, que se lee a medias en la imagen. La imagen va de 1999 a 2026 y el código
-  empieza el 30/10/2024. Los 6 de la colección salen de otra base (unos 100.000 US$), así que sus porcentajes no se
-  pueden comparar. Propuesta: una línea «Con 1.000.000 US$, del … al …». Dónde: `catalogue/`, `views/detail.js`.
+
+
 - **EF-35** (confuso, los dos). El carrito no enseña qué lleva: dice «Carrito · 1» sin nombres, «En el carrito» la quita
   en vez de llevar a él, y en el ordenador la página de una estrategia no enseña el carrito. Es el diseño. Propuesta:
   una lista con nombre, precio y una × antes de «Pagar». Dónde: `views/lite.js`, `views/pro.js`, `views/detail.js`.

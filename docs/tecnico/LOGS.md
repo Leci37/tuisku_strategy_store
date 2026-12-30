@@ -640,9 +640,25 @@ JavaScript of their own: the client layer does not change.
 a refused import is one warning with how many problems; the pages log by ids, never the email or a typed id, in the
 format; a sealed file changed on the server is an error line.
 
+## What is on sale, 2026-12-30
+
+`catalogue/listed.json` brings seven lines, all in the server or the endpoint; their tests, in `tests/test_on_sale.py`:
+
+- on loading the catalogue, INFO `Only part of the catalogue is on sale (listed.json) | on_sale= strategies=`, WARNING
+  `listed.json names strategies the catalogue lacks | missing=` and ERROR `Nothing is on sale: …` (`catalogue.py`);
+  `Shop started` also says `on_sale=`, and a script whose backtest start is not a date is a WARNING, with its `file=`;
+- INFO `A strategy taken off sale is not sold | strategy=` (`orders.py`) and `A free strategy taken off sale is not
+  given | strategy=` (`routes.py`, `/api/free`): the refusal only says the key;
+- WARNING `COLLECTION_USERS names a collection the catalogue lacks | user_id=` (`routes.py`, `/api/me`).
+
+| Layer | Before | After | Target |
+|---|---|---|---|
+| Server | 84 | 88 | ≥ 30 |
+| Endpoint | 46 (31 the shop) | 48 (33 the shop) | ≥ 30 |
+
 ## A buyer's collection, 2026-12-06
 
-The switch «Guille's strategies (temporary)» (the catalogue's optional `collection` column) brings two lines: in the
+The switch «Private collection» (the catalogue's optional `collection` column) brings two lines: in the
 client, INFO `Collection filter changed | on=` (`static/js/app.js`, when the switch or its chip changes it, also when an
 account starts with it on); in the endpoint, DEBUG `Account with a collection of its own: the shop starts with it |
 user_id= collection=` (`routes.py`, `/api/me`), by the account's id, never its email. A collection that does not exist

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""A buyer's collection (the catalogue's optional "collection" column, 2026-12-06: Guille's strategies): listed
+"""A buyer's collection (the catalogue's optional "collection" column, 2026-12-06: a private one): listed
 only when asked for (?col=), and then only them; the accounts of COLLECTION_USERS start with it ticked."""
 import csv
 import logging
@@ -11,17 +11,17 @@ from edgefolio.settings import _collection_users
 from edgefolio.shop import install
 from tests.conftest import ROWS, signed
 
-GUILLE = {"Price": "48", "ticker": "EURUSD", "interval": "1Hour", "key_techs": "2ST0", "id_model": "5f75f8e2",
-          "Name": "Euro / US dollar", "Index": "ICMARKETS", "Release date": "2026-12-06", "collection": "guille"}
-GUILLE_ID = "EURUSD_1Hour_2ST0_5f75f8e2"
+PRIVATE_ROW = {"Price": "48", "ticker": "EURUSD", "interval": "1Hour", "key_techs": "2ST0", "id_model": "5f75f8e2",
+          "Name": "Euro / US dollar", "Index": "ICMARKETS", "Release date": "2026-12-06", "collection": "private"}
+PRIVATE_ID = "EURUSD_1Hour_2ST0_5f75f8e2"
 
 
 @pytest.fixture
-def with_guille(app, settings, paypal):
+def with_private(app, settings, paypal):
     with open(settings.catalogue, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(GUILLE), delimiter="\t", extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=list(PRIVATE_ROW), delimiter="\t", extrasaction="ignore")
         w.writeheader()
-        w.writerows([{**r, "collection": ""} for r in ROWS] + [GUILLE])
+        w.writerows([{**r, "collection": ""} for r in ROWS] + [PRIVATE_ROW])
     return lambda **values: install(app, replace(settings, **values), paypal)
 
 
@@ -31,34 +31,34 @@ def ids(client, query=""):
     return {row["id"] for row in r.json["rows"]}, r.json
 
 
-def test_a_collection_is_listed_only_when_asked_for_and_then_alone(client, with_guille):
-    with_guille()
+def test_a_collection_is_listed_only_when_asked_for_and_then_alone(client, with_private):
+    with_private()
     shown, body = ids(client)
-    assert GUILLE_ID not in shown and len(shown) == len(ROWS) == body["total"] == body["counts"]["all"]
-    alone, body = ids(client, "&col=guille")
-    assert alone == {GUILLE_ID} and body["total"] == body["counts"]["all"] == 1
-    assert body["rows"][0]["collection"] == "guille"
-    assert GUILLE_ID not in ids(client, "&paid=1&sort=hot")[0], "nor in the ticker tape"
+    assert PRIVATE_ID not in shown and len(shown) == len(ROWS) == body["total"] == body["counts"]["all"]
+    alone, body = ids(client, "&col=private")
+    assert alone == {PRIVATE_ID} and body["total"] == body["counts"]["all"] == 1
+    assert body["rows"][0]["collection"] == "private"
+    assert PRIVATE_ID not in ids(client, "&paid=1&sort=hot")[0], "nor in the ticker tape"
     assert client.get("/api/strategies?col=nope").status_code == 400
     # its page still opens by its address, and the page's switch knows the collection
-    assert client.get(f"/api/strategies/{GUILLE_ID}").json["collection"] == "guille"
+    assert client.get(f"/api/strategies/{PRIVATE_ID}").json["collection"] == "private"
     config = client.get("/api/config").json
-    assert config["collections"] == ["guille"] and config["strategies"] == len(ROWS)
+    assert config["collections"] == ["private"] and config["strategies"] == len(ROWS)
 
 
-def test_the_accounts_of_a_collection_start_with_it(app, with_guille, caplog):
-    guille, other = signed(app), signed(app)
-    with_guille(collection_users={guille.user_id: "guille"})
+def test_the_accounts_of_a_collection_start_with_it(app, with_private, caplog):
+    holder, other = signed(app), signed(app)
+    with_private(collection_users={holder.user_id: "private"})
     with caplog.at_level(logging.DEBUG, logger="edgefolio"):
-        assert guille.get("/api/me").json["collection"] == "guille"
-    assert "Account with a collection of its own" in caplog.text and f"user_id={guille.user_id}" in caplog.text
+        assert holder.get("/api/me").json["collection"] == "private"
+    assert "Account with a collection of its own" in caplog.text and f"user_id={holder.user_id}" in caplog.text
     assert other.get("/api/me").json["collection"] is None
     assert app.test_client().get("/api/me").json == {"email": None, "collection": None}
 
 
 def test_the_setting_is_an_id_and_a_name():
-    assert _collection_users("42=guille, 57=guille") == {42: "guille", 57: "guille"} and _collection_users("") == {}
-    for bad in ("guille=42", "42", "42=gui lle"):
+    assert _collection_users("42=private, 57=private") == {42: "private", 57: "private"} and _collection_users("") == {}
+    for bad in ("private=42", "42", "42=pri vate"):
         with pytest.raises(ValueError):
             _collection_users(bad)
 
@@ -72,30 +72,30 @@ def test_an_hourly_cfd_is_not_an_intraday_stock():
     assert list(publisher().intraday_stocks(df)) == [False, True, False, False]
 
 
-def test_a_collection_is_not_for_sale(client, with_guille):
-    with_guille()
-    r = client.post("/api/quote", json={"items": [GUILLE_ID]})
-    assert r.status_code == 400 and r.json["error"] == "errUnknownItems" and r.json["items"] == [GUILLE_ID]
-    assert client.post("/api/orders", json={"items": [GUILLE_ID]}).status_code == 400
+def test_a_collection_is_not_for_sale(client, with_private):
+    with_private()
+    r = client.post("/api/quote", json={"items": [PRIVATE_ID]})
+    assert r.status_code == 400 and r.json["error"] == "errUnknownItems" and r.json["items"] == [PRIVATE_ID]
+    assert client.post("/api/orders", json={"items": [PRIVATE_ID]}).status_code == 400
 
 
-def test_the_collection_is_given_to_its_accounts_and_downloads_without_paying(app, settings, with_guille, caplog):
+def test_the_collection_is_given_to_its_accounts_and_downloads_without_paying(app, settings, with_private, caplog):
     from edgefolio.catalogue import Strategy
     from decimal import Decimal
-    s = Strategy(GUILLE["ticker"], GUILLE["interval"], GUILLE["key_techs"], GUILLE["id_model"], Decimal("48"), GUILLE)
+    s = Strategy(PRIVATE_ROW["ticker"], PRIVATE_ROW["interval"], PRIVATE_ROW["key_techs"], PRIVATE_ROW["id_model"], Decimal("48"), PRIVATE_ROW)
     (settings.strategies_dir / s.private_file).write_text('//@version=5\nstrategy("Edgefolio_x")\n', encoding="utf-8")
-    guille, other = signed(app), signed(app)
-    with_guille(collection_users={guille.user_id: "guille"})
+    holder, other = signed(app), signed(app)
+    with_private(collection_users={holder.user_id: "private"})
     with caplog.at_level(logging.INFO, logger="edgefolio"):
-        result = app.test_cli_runner().invoke(args=["edgefolio", "grant", "guille"])
-    assert result.exit_code == 0 and f"GIFT-guille-{guille.user_id}, 1 new" in result.output, result.output
+        result = app.test_cli_runner().invoke(args=["edgefolio", "grant", "private"])
+    assert result.exit_code == 0 and f"GIFT-private-{holder.user_id}, 1 new" in result.output, result.output
     assert "Collection given" in caplog.text
-    again = app.test_cli_runner().invoke(args=["edgefolio", "grant", "guille"])
+    again = app.test_cli_runner().invoke(args=["edgefolio", "grant", "private"])
     assert "0 new" in again.output, "repeating it gives nothing twice"
-    mine = guille.get("/api/mine").json
-    entries = [e for e in mine["items"] if e["id"] == GUILLE_ID]
+    mine = holder.get("/api/mine").json
+    entries = [e for e in mine["items"] if e["id"] == PRIVATE_ID]
     assert len(entries) == 1, mine
-    f = guille.get(entries[0]["url"])
+    f = holder.get(entries[0]["url"])
     assert f.status_code == 200 and f.get_data(as_text=True).startswith("//@version=5")
-    assert GUILLE_ID not in {e["id"] for e in other.get("/api/mine").json["items"]}
+    assert PRIVATE_ID not in {e["id"] for e in other.get("/api/mine").json["items"]}
     assert app.test_cli_runner().invoke(args=["edgefolio", "grant", "nobody"]).exit_code != 0

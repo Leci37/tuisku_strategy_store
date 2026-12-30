@@ -158,6 +158,17 @@ def clear_thumbs(folder: Path) -> int:
     return gone
 
 
+def off_the_list(path, catalogue) -> dict:
+    """What listed.json (which strategies are on sale) has to do with ``catalogue``: ``missing``, the ids it names that
+    are no longer there, and ``on_sale``, how many of its strategies the shop will sell; {} without the file."""
+    if not path or not Path(path).is_file():
+        return {}
+    ids = {"_".join(k) for k in catalogue[["ticker", "interval", "key_techs", "id_model"]].astype(str)
+           .itertuples(index=False)}
+    wanted = json.loads(Path(path).read_text(encoding="utf-8"))["ids"]
+    return {"missing": [i for i in wanted if i not in ids], "on_sale": sum(i in ids for i in wanted)}
+
+
 def bundles_left_out(path, catalogue) -> list:
     """Los lotes de bundles.json que nombran estrategias que ``catalogue`` ya no trae, con cuáles: la tienda
     los deja fuera enteros al arrancar (``Catalogue._bundles``) y sólo lo apunta en el log."""
@@ -251,6 +262,7 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
         "scripts_outdated": len(outdated) if skip_scripts else 0, "thumbs": thumbs, "levels": counted,
         "levels_kept": keep_levels,
         "bundles_out": bundles_left_out(settings.bundles, catalogue),
+        "listing": off_the_list(settings.listed, catalogue),
         "contract": manifest["contract"], "created": manifest["created"],
         "commit": str(manifest["generator"].get("commit") or ""),
         "left_out": {rule: len(ids) for rule, ids in done["left_out"].items()},

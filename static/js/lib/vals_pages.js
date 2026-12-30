@@ -57,9 +57,8 @@ export function pageVals(c) {
     tourDots: [0, 1, 2].map(i => ({ w: i === TS ? '22px' : '8px', bg: i === TS ? '#0950e3' : '#cfd8e3' })),
     // step 3's PayPal → .pine → TradingView reads the other way in Arabic
     arrowFwd: c.rtl ? 'fa-solid fa-arrow-left' : 'fa-solid fa-arrow-right',
-    // cuatro acciones y dos criptos, como en el diseño, de las que vende el catálogo (el del diseño traía
-    // Apple y Ethereum, que el de 2026-10 no tiene); tests/test_lists_cart.py lo comprueba
-    tourIcons: ['MSFT', 'NVDA', 'AMZN', 'ADBE', 'BTC+USDT', 'SOL+USDT'].map(k => ({ src: '/static/assets/icons/' + k + '_big.svg' })),
+    // the tickers on sale (catalogue/listed.json), never one the shop does not sell; tests/test_lists_cart.py checks it
+    tourIcons: ['ADBE', 'META', 'PYPL', 'BTC+USDT'].map(k => ({ src: '/static/assets/icons/' + k + '_big.svg' })),
     tourPD: e => app.swDown(e), tourPU: e => app.swUp(e, 'tourStep')
   };
 }
@@ -102,6 +101,24 @@ function tokens(line) {
   return out;
 }
 
+// What is bought, before the results: until when it works, with how much money and since when it was tested, how much
+// its test says and what comes after (EF-33, EF-34). Only what the server says (API #3); each line without its figure
+// is left out, and all of them until the strategy's own row arrives (the lists' has none).
+function buyLines(c, r) {
+  const { s, t, f } = c, cfg = s.cfg || {};
+  if (!r.versions || !r.versions.length) return [];
+  const date = d => '\u2068' + f.fmtDate(d) + '\u2069';
+  const days = linkCounts(t, f, cfg.download_days || 7, cfg.max_downloads || 10).days;
+  const k = c.mk(r);
+  return [
+    r.expiry && ['fa-regular fa-calendar-check', t(r.expired ? 'getExpired' : 'getExpires', { date: date(r.expiry) }), t(r.expired ? 'getExpiredText' : 'getExpiresText')],
+    r.trade_usd && r.np != null && ['fa-solid fa-coins', t('getSize', { trade: f.money0(r.trade_usd) }), t('getSizeText', { np: f.money(r.np), npp: f.pctS(r.npp), account: f.money0(r.account_usd) })],
+    r.tested_from && ['fa-solid fa-clock-rotate-left', t('getTested', { date: date(r.tested_from) }), t('getTestedText')],
+    r.grade && ['fa-solid fa-scale-balanced', t('getGrade', { g: r.grade }), k.gradeTip],
+    r.for_sale !== false && !r.expired && ['fa-solid fa-rotate', t('getNew'), t('getNewText', { days })]
+  ].filter(Boolean).map(([icon, title, text]) => ({ icon, title, text }));
+}
+
 function detailVals(c) {
   const { app, s, t, tx, f } = c;
   const r = s.page === 'detail' ? app.row(s.detail) : null;
@@ -124,13 +141,17 @@ function detailVals(c) {
     isDetail: true, det, detOverview: !tree, detTreeTab: tree, detOwnOld,
     // ya es de la cuenta (API #15): «Ya es tuya» como en las listas (rowVals), sin el precio encima (decisión del dueño):
     // su .pine si el enlace vale y es la versión de hoy; si no, Mis estrategias. El diseño no tiene este estado
+    buyLines: buyLines(c, r), buyTitle: t(r.for_sale === false && !det.isOwned ? 'getTitleOff' : free ? 'getTitleFree' : 'getTitle'),
+    // PayPal charges dollars: next to a price in another currency, how many (the cart and the receipt say it later)
+    detCharged: f.isLocal && r.price > 0 ? t('chargedUsd', { usd: f.money(r.price) }) : '',
+    detOffSale: r.for_sale === false && !det.isOwned, offSaleTitle: t('offSaleTitle'), offSaleText: t('offSaleText'),
     detOwned: det.isOwned, ownedLabel: det.ownedLabel, ownedHref: det.ownedHref, ownedGo: det.ownedGo,
     showOverview: () => app.go({ detTab: 'overview' }, { scroll: false }), showHowTab: () => app.showHow(),
     ovBg: !tree ? '#0950e3' : '#e9f0fd', ovColor: !tree ? '#ffffff' : '#0950e3', ovLine: '#0950e3',
     hwBg: tree ? '#0e7c98' : '#e3f4f8', hwColor: tree ? '#ffffff' : '#0b6f88', hwLine: '#0e7c98',
     backToSheet: () => app.go({ detTab: 'overview' }),
     detMaxW: tree ? '1320px' : '1120px', treeLang: c.lang,
-    Tree: s.Tree, treeRow: r, treeOwned: !!owned, treeSignedIn: !!(s.me && s.me.email), treeDownload: (owned && owned.url) || null, treeBuy: () => { if (r.price === 0) app.openFree(r.id); else if (!c.inCart(r.id)) c.toggleCart(r.id); },
+    Tree: s.Tree, treeRow: r, treeOwned: !!owned, treeSignedIn: !!(s.me && s.me.email), treeDownload: (owned && owned.url) || null, treeBuy: r.for_sale === false ? () => {} : () => { if (r.price === 0) app.openFree(r.id); else if (!c.inCart(r.id)) c.toggleCart(r.id); },
     // si está en el carrito (sola, en un lote o en el pack) lo dice el carrito, no el árbol: quitada con el
     // botón de la cabecera, el árbol vuelve a ofrecer «Comprar para desbloquear»
     treeInCart: c.inCart(r.id),

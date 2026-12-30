@@ -68,7 +68,7 @@ def figures_app(tmp_path_factory):
     (folder / "since_release.csv").write_text(f"id,pct,as_of\n{SNOW},1.23,2026-10-25\n", encoding="utf-8")
     settings = Settings.for_data_dir(tmp / "data", catalogue=folder / "catalogue.csv", indicators=folder / "indicators.csv",
                                      bundles=folder / "bundles.json", fx=folder / "fx.json",
-                                     since_release=folder / "since_release.csv")
+                                     since_release=folder / "since_release.csv", listed=folder / "listed.json")
     with testing.isolated(tmp / "zt"):
         from app import create_app
         application = testing.prepare(create_app())

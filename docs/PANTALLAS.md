@@ -55,9 +55,9 @@ Top to bottom:
 1. **Ticker strip:** 12 paid strategies, each with its icon, ticker, key and net profit %. It doesn't move by itself: it slides sideways (finger, trackpad or keyboard), without a scrollbar.
 2. **Header:** a blurred candle chart in the background, the title «Estrategias para TradingView», the subtitle and the search box («Busca una empresa, cripto o indicador»).
 3. **Tabs:** «Destacadas», «Tasa de acierto», «Acciones», «Cripto», «Novedades · N» and «Gratis». «Novedades» shows only while some strategy was released in the last 30 days (`NEW_DAYS`): hidden since 12 Nov 2026, as all 94 were released on 13 Oct.
-4. **The «Riesgo de sobreajuste» notice**, which ends by saying how many tested strategies the catalogue's were chosen among: «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (without that sentence when unknown).
+4. **The «Riesgo de sobreajuste» notice**, which ends by saying how many tested strategies the catalogue's were chosen among: «Estas 11 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (without that sentence when unknown), and which filter they passed (`riskRule`, from `catalogue/listed.json`).
 5. **Bundles** (once they arrive from the server):
-   - one card per catalogue bundle (today «Top 5 por beneficio», «Inicio en cripto» and «Pareja Amazon»): an icon per ticker, «Ahorra un N %», name, «N estrategias · TICKERS», the crossed-out old price, the price and **Añadir pack** («✓ En el carrito» if already in the cart);
+   - one card per catalogue bundle (today «Top 5 por beneficio» and «Pareja Adobe»): an icon per ticker, «Ahorra un N %», name, «N estrategias · TICKERS», the crossed-out old price, the price and **Añadir pack** («✓ En el carrito» if already in the cart);
    - the build-your-pack card, «Arma tu pack»: «Ahorra un N %», 5 slots (icon or «+»), «Elige N más · 5 por ≈ 229 €» («5 por ≈ 229 €» with all 5; in USD, «5 por 249,00 US$»; the 5 is `PACK_SIZE`) and **Añadir pack** (grey until there are 5; «En el carrito» once in).
 6. **Cards** (24 per page), each with:
    - icon, ticker and name, and the «Novedades» label if it's new;

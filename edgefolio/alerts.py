@@ -120,7 +120,8 @@ def run(shop, link: Callable, mail: Callable, at=None, before_commit: Optional[C
                   "url": link("edgefolio.strategy_page", strategy_id=s.id)}
         lines = per_person.setdefault(sub.user_id, (sub.email, lang, []))[2]
         for switch, what in ALERTS.items():
-            if not sub.alerts.get(switch) or what not in news:
+            # off sale (listed.json), its price or a bundle is no news to anyone; a new version, to whoever has it
+            if not sub.alerts.get(switch) or what not in news or (what != "version" and not s.for_sale):
                 continue
             if what == "version":
                 lines.append(texts.get("mailAlertNew", lang, version=news["version"], **common))

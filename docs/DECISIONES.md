@@ -95,3 +95,19 @@ From the coordinator of the 0.36 cycle, delegated by the owner and open to his r
   document would, if the shop ever has one; [MARCA.md](MARCA.md), «Where it shows»). It is built and tested on the
   core's `_ztool_dev` (0.37, not tagged); `requirements.txt` stays on `v0.36.0` and **`_ztool_main` and the server
   wait for the 0.37 tag**: a 0.36.0 core refuses the four keys ([ESTADO.md](ESTADO.md), «With 0.36»).
+
+## 2026-12-30
+
+The owner, on the page of before and after of everything pending:
+
+- **Only 11 of the 94 on sale** (`catalogue/listed.json`): those whose backtest closes 30 trades or more, wins at least
+  1.3 for every 1 lost and beats 95 % of its own random copies (the generator's «Luck»). A filter on the
+  past promises nothing about the future: the shop says which one they passed and says that too, never that they are
+  the best. The other 83 stay in the catalogue, off sale: whoever has one keeps
+  it, and deleting the file brings them back.
+- **What is bought, said next to the price** («Qué compras exactamente»: EF-33 and EF-34) and the dollars charged under a
+  price in another currency. Refunds are still his to decide (EF-36): the page does not mention them.
+- **No buyer's name in the shop** (EF-4): the collection is «Colección privada», and `private` in the catalogue.
+- **The bundles, with what is on sale**: «Top 5 por beneficio» with the best five paid ones (four are Adobe's: the shop
+  only has three paid tickers) and «Pareja Adobe» in place of «Pareja Amazon», at the same prices. «Inicio en cripto»
+  goes: one crypto strategy is left.

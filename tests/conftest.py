@@ -114,7 +114,7 @@ def settings(tmp_path):
             (private / s.private_file).write_text(f"//@version=5\nstrategy(\"{s.key}\")\n")
     return Settings(catalogue=cat / "catalogue.csv", indicators=cat / "indicators.csv", bundles=cat / "bundles.json",
                     fx=cat / "fx.json", fx_today=tmp_path / "fx-today.json", since_release=cat / "since_release.csv",
-                    levels=cat / "levels.json",
+                    levels=cat / "levels.json", listed=cat / "listed.json",
                     strategies_dir=private, thumbs_dir=tmp_path / "thumbs",
                     discount_codes={"spring20": Decimal("0.20"), "big60": Decimal("0.60")},
                     flat_price_codes={"launch": Decimal("0.99")})
@@ -152,12 +152,23 @@ def ids():
 
 @pytest.fixture(scope="session")
 def real_app(tmp_path_factory):
-    """La tienda con el catálogo de verdad (el de ``catalogue/``), sus lotes y sus gráficos."""
+    """The shop with the real catalogue (``catalogue/``), its bundles and charts, and all of it on sale, as without
+    listed.json: search, pages and filters are checked over its 94, not over the 11 the owner sells (2026-12-30)."""
     tmp = tmp_path_factory.mktemp("real")
+    yield from real_shop(tmp, listed=tmp / "listed.json")
+
+
+@pytest.fixture(scope="session")
+def shipped_app(tmp_path_factory):
+    """The shop as it is published: the real catalogue with only what listed.json puts on sale."""
+    yield from real_shop(tmp_path_factory.mktemp("shipped"))
+
+
+def real_shop(tmp, **settings):
     with testing.isolated(tmp / "zt"):
         from app import create_app
         application = testing.prepare(create_app())
-        settings = Settings.for_data_dir(tmp / "data")
+        settings = Settings.for_data_dir(tmp / "data", **settings)
         # un cambio del día, como en producción (el del BCE, con su fecha): con sólo el de ejemplo del repo, la página
         # no enseña «≈» (2026-11-15)
         settings.fx_today.parent.mkdir(parents=True, exist_ok=True)
@@ -171,6 +182,11 @@ def real_app(tmp_path_factory):
 @pytest.fixture
 def real_client(real_app):
     return visitor(real_app)
+
+
+@pytest.fixture
+def shipped_client(shipped_app):
+    return visitor(shipped_app)
 
 
 # ── bag mode (EDGEFOLIO_BAG_DIR) ────────────────────────────────────────────

@@ -104,14 +104,15 @@ Not numbered: `GET /api/news/unsubscribe?t=…` (public), the unsubscribe link i
  "tiers": [{"over": "2500", "rate": "0.70"}, {"over": "1000", "rate": "0.40"}, {"over": "500", "rate": "0.25"},
            {"over": "290", "rate": "0.20"}, {"over": "160", "rate": "0.15"}],
  "pack": {"size": 5, "price": "249"}, "download_days": 7, "max_downloads": 10,
- "new_days": 30, "contact_email": "sales@tuisku.ai", "strategies": 94, "npp_max": 0.44, "npp_max_of": {"guille": 2.18},
+ "new_days": 30, "contact_email": "sales@tuisku.ai", "strategies": 11, "npp_max": 0.44, "npp_max_of": {"private": 2.18},
+ "rule": {"min_trades": 30, "min_profit_factor": 1.3, "beats_random_pct": 95},
  "tried": 1531, "since_release": 0, "grade_cutoffs": [100, 50, 25]}
 ```
 
 - `mode` is `fake`, `sandbox` or `live`.
-- `strategies` is the number of strategies in the catalogue.
+- `strategies` is the number of strategies on sale (`catalogue/listed.json`, since 2026-12-30: 11 of the catalogue's 94; without the file, all of them), and `rule` the filter they passed (`null` without the file). The overfitting note says it (`riskRule`).
 - `npp_max` is the catalogue's best backtest net profit % (`null` if no strategy has one), without the buyers' collections, which go by their own best (`npp_max_of`, by name; since 2026-12-24, EF-16). The strategy page measures its bars («Backtest» and, when shown, «Desde su publicación») against it (capped at 100 %), not against the design's 100 %: the 2026-10 backtests are 0.03–0.44 %. Without it, the page uses 100.
-- `tried` is how many strategies the catalogue's ones were chosen among, from `catalogue/release.json` (1531 for the generator's run 2d00ddc); `null` when unknown, or when it is less than the strategies there are. Lite's and Pro's overfitting note then says «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`); without it, it doesn't.
+- `tried` is how many strategies the catalogue's ones were chosen among, from `catalogue/release.json` (1531 for the generator's run 2d00ddc); `null` when unknown, or when it is less than the strategies there are. Lite's and Pro's overfitting note then says «Estas 11 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`); without it, it doesn't.
 - `since_release` is how many strategies have a figure since release (`catalogue/since_release.csv`): 0 today. With 0, the page shows «Desde su publicación» nowhere (Lite cards, the strategy page's box, Compare); it comes back by itself with the first figure.
 - `grade_cutoffs` are the closed trades from which a strategy is graded A, B and C (`GRADE_CUTOFFS`). The grade's explanation says them.
 - The response never contains a secret or a discount code.
@@ -213,6 +214,7 @@ Lists, the strategy record, receipts and My strategies all use the same row:
 | `release` | Release date, `YYYY-MM-DD` |
 | `version` | 1 if the catalogue gives none |
 | `is_new` | Released in the last `NEW_DAYS` days |
+| `for_sale` | `false` when it is not on sale (not in `catalogue/listed.json`, or of a buyer's collection): the page offers neither buying nor claiming it, and the server refuses both |
 | `grade` | How much evidence backs the backtest: A with 100 closed trades or more, B with 50 or more, C with 25 or more, otherwise D (`GRADE_CUTOFFS`, the owner's decision of 26 Oct 2026). With the 2026-10 catalogue (5–63 trades), 8 are B, 22 C and 64 D |
 | `live`, `live_as_of` | Result in % since release, and its date, from `catalogue/since_release.csv`. Both are `null` without a figure: today, all of them (there is no such file). |
 | `profit`, `candle` | Chart images (PNG), under `/static/assets/charts/` |
@@ -231,7 +233,9 @@ Any missing number is `null`.
 - **Answers:** the row, plus:
   - `ind_author` (the page doesn't show it);
   - `versions`: `[{"v": 1, "date": "2026-10-13", "note": ""}]`, from the current version down to 1. Only the current version has a date, and no version has a note. All 94 strategies are at version 1 today;
+  - `expiry` and `expired` (the «Expiry date» of its script: from that day, at 00:00 UTC, it opens no trades), `tested_from` (the first day of its backtest), `trade_usd` and `account_usd` (what the backtest puts in each trade, and the account the percentages are over; `null` for a buyer's collection), for «Qué compras exactamente» (since 2026-12-30);
   - `buy_at` and `close_at`: the scores at which its script buys and closes (its `buyThreshold` and `sellThreshold`), from `catalogue/levels.json` (published since 15 Nov 2026, 94 of 94, written by `flask edgefolio levels`). They are sent only for a strategy of several trees (28 of 94: the forest size comes from its preview's `//RANDOM FOREST AI: N tree(s)` line), the owner's decision E9 of 15 Nov 2026: with one tree, the preview's tree and its levels would be the whole model that is sold. Otherwise, or when the shop has none, `null`. The visitor's tree reads its results with them; without them each result shows only its score, never Buy, Sell or Wait.
+- One that is not on sale answers too, with `for_sale: false` (every row carries it): its page says so and has no button.
 - **Errors:** `404 errUnknownStrategy`.
 - **When the page asks:**
   - for the strategy page;
@@ -249,9 +253,9 @@ Any missing number is `null`.
  "pack": {"size": 5, "price": 249.0, "was": 345.0}}
 ```
 
-- The bundles come from `catalogue/bundles.json`. Today three: `top5` («Top 5 por beneficio»: SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU, $249, $365 apart), `crypto` («Inicio en cripto»: LTCUSDT 2BC0 and ADAUSDT 1C00, $119, $142 apart) and `amzn` («Pareja Amazon»: AMZN 1S00 and 2MV0, daily, $119, $138 apart).
+- The bundles come from `catalogue/bundles.json`. Today two: `top5` («Top 5 por beneficio»: ADBE 2BV0, META 2BB0, ADBE 2TV0, ADBE 2CM0 and ADBE 1BOL, $249, $361 apart) and `adbe` («Pareja Adobe»: ADBE 2MT0 and 1ULT, $119, $138 apart).
   - A bundle's `was` is the sum of its strategies' prices.
-  - A bundle that lost a strategy, or that doesn't cost less than its strategies, is left out entirely and logged.
+  - A bundle that lost a strategy (it left the catalogue or `listed.json`), or that doesn't cost less than its strategies, is left out entirely and logged.
 - The pack's `was` is 5 × the median price of the paid strategies ($69 today, so $345). The custom pack card shows no crossed-out price: its «Ahorra un N %» compares `price` with `was` (28 % today) until the pack is in the cart, and then shows the quote's saving for the five chosen (#7, `pack.save`). Its texts say `size` («Elige N más · 5 por …»).
 
 ### 5 · GET /api/fx

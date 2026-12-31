@@ -205,7 +205,7 @@ Each histogram and count applies every filter except its own. A bad parameter ge
 | **Descargar todo** | #11, up to 100 tokens | `edgefolio-strategies.zip`, with the `.pine` of each valid link (invalid ones are skipped, without a notice) |
 
 - Each download uses one of the link's 10; a `.zip` counts as one.
-- **Errors:** `404 errLinkNotFound`, `410 errLinkExpired` (`vars.e` = the contact email), `429 errDownloadLimit`, `404 errStrategyGone`, `403 errUpdateExpired` (the link of an older version of an expired paid strategy with a newer one published) and `404 errFileMissing`.
+- **Errors:** `404 errLinkNotFound`, `410 errLinkExpired` (`vars.e` = the contact email), `429 errDownloadLimit`, `404 errStrategyGone`, `403 errUpdateExpired` (the link of an older version of an expired paid strategy with a newer one published), `404 errFileMissing` and, with `format=zip`, `409 errFormatCheck` (a format fails its check: it is not handed over nor spent; `vars.e` = the contact email).
 - **Opened in a tab,** an error becomes a `303` to `/mine?link=<key>` (session) or `/?link=<key>`.
 
 The install tutorial calls nothing; it only links to tradingview.com.

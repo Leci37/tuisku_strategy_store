@@ -466,6 +466,7 @@ Anyone else gets `links_hidden: true`, `downloads: []` and `download_all: null`.
 | 404 | `errStrategyGone` | The strategy has left the catalogue |
 | 403 | `errUpdateExpired` | A link of an older version of a paid strategy that has expired, with a newer version published: the shop keeps one script per strategy, today's, so the link would give the new version, which is no longer included (`Strategy.serves`) |
 | 404 | `errFileMissing` | The script isn't on the server (`item`) |
+| 409 | `errFormatCheck` | With `format=zip`: one of the formats made from the script does not decide what it does (`edgefolio/formats_check.py`). No download is spent and the .pine still comes down (`item`; `vars.e` = the contact email) |
 
 When the link is opened in a tab (a click, or a link in an email) rather than by a script, a refusal becomes a `303` redirect:
 - to `/mine?link=<key>` for a signed-in user;

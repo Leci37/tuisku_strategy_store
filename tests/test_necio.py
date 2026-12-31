@@ -58,13 +58,18 @@ def test_a_search_shows_its_answer_first_and_the_bundles_after(real_app, chromiu
             page.get_by_role("tab", name="Gratis", exact=True).click()
             empty = page.locator("[data-ef-empty]")
             empty.wait_for()
-            assert empty.inner_text() == es("noMatch")
+            assert empty.inner_text().split("\n")[0] == es("noMatch")
             assert empty.bounding_box()["y"] < bundles.bounding_box()["y"]
             assert mobile.contrast_problems(tab, "[data-ef-empty]") == []
             if screen == "laptop":                       # in sight, clear of the cart bar, without scrolling
                 box, bar = empty.bounding_box(), page.locator("[data-sf-cart]").bounding_box()
                 assert box["y"] + box["height"] <= bar["y"], (box, bar)
-            search.fill("")
+            search.fill("")                               # still in «Gratis»: its strategies first (EF-40)
+            card.wait_for()
+            assert card.bounding_box()["y"] < bundles.bounding_box()["y"]
+            page.get_by_role("tab", name="Destacadas", exact=True).click()
+            page.wait_for_function("t => document.querySelector('#app [role=tab][aria-selected=true]').innerText === t",
+                                   arg="Destacadas")
             card.wait_for()
             assert bundles.bounding_box()["y"] < card.bounding_box()["y"]
             assert tab.problems() == []
@@ -276,7 +281,7 @@ def test_a_search_with_a_typo_offers_the_nearest_word(real_app, chromium, mode):
             tab.goto("/")
             search = page.locator(f"input[data-search={mode}]")
             search.fill("nvida")
-            offer = page.locator("[data-ef-empty] button")
+            offer = page.locator("[data-ef-empty] button:not([data-ef-all])")
             offer.wait_for()
             assert offer.inner_text() == es("didYouMean").replace("{q}", "NVIDIA")
             assert mobile.contrast_problems(tab, "[data-ef-empty]") == []
@@ -324,6 +329,37 @@ def test_a_reload_keeps_the_search_and_its_tab(real_app, chromium):
             tab.goto("/legal/terminos")
             tab.goto("/")
             assert page.wait_for_function(shows, arg="").json_value() == "Destacadas"
+            assert tab.problems() == []
+        finally:
+            tab.close()
+
+
+# ── EF-41 ──────────────────────────────────────────────────────────────────
+
+
+def test_a_phone_shows_the_tab_that_is_on_and_a_search_can_leave_it(shipped_app, chromium):
+    """Back on a phone with «Gratis» kept by the reload, that tab was out of the screen: a visitor searched «bitcoin» and
+    was told there was none, with one on sale (the necio test of 2026-12-31). The tab that is on is in sight, and a
+    search that finds nothing in it offers the whole shop when the shop has it."""
+    with mobile.serve(shipped_app) as live:
+        tab = mobile.open_page(chromium, live, "phone")
+        page = tab.page
+        page.set_default_timeout(10000)
+        in_sight = ("() => { const e = document.querySelector('#app [role=tab][aria-selected=true]'); if (!e) return false;"
+                    " const r = e.getBoundingClientRect(); return e.innerText === 'Gratis' && r.left >= 0 && r.right <= innerWidth; }")
+        try:
+            page.add_init_script(TOUR_SEEN)
+            tab.goto("/")
+            page.get_by_role("tab", name="Gratis", exact=True).click()
+            page.wait_for_function("() => history.state && history.state.search && history.state.search.tab === 'free'")
+            page.reload()
+            page.wait_for_function(in_sight)
+            assert page.evaluate("() => scrollY") == 0, "only the row of tabs moves"
+            page.locator("input[data-search=lite]").fill("bitcoin")
+            page.locator("[data-ef-empty] [data-ef-all]").click()
+            page.get_by_text(re.compile("^Mostrando 1 de 1$")).wait_for()
+            assert page.locator("#app [role=tab][aria-selected=true]").inner_text() == "Destacadas"
+            assert page.locator("[data-ef-empty]").count() == 0
             assert tab.problems() == []
         finally:
             tab.close()

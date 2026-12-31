@@ -841,6 +841,16 @@
     "ar": "هل تقصد {q}؟",
     "hi": "क्या आप {q} खोज रहे थे?"
   },
+  "searchAll": {
+    "es": "Buscar en toda la tienda",
+    "en": "Search the whole shop",
+    "pt": "Procurar em toda a loja",
+    "fr": "Chercher dans toute la boutique",
+    "de": "Im ganzen Shop suchen",
+    "zh": "在全店搜索",
+    "ar": "ابحث في المتجر كله",
+    "hi": "पूरी दुकान में खोजें"
+  },
   "tabHot": {
     "es": "Destacadas",
     "en": "Hot",

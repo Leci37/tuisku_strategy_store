@@ -16,6 +16,12 @@ Ideas 1 and 3 of the owner's before-and-after page ([DECISIONES.md](DECISIONES.m
   test, and under a price in another currency, the dollars charged.
 - **EF-4**: the collection is «Colección privada» (`collectionPrivate`; `private` in `catalogue.csv`).
 
+- **The necio test of 2026-12-31** (three visitors on a local copy: buy the Adobe one, get a free one, is the bitcoin one
+  any good; `pruebas/2026-12-31_edgefolio_necio` in the `tuisku` workspace). All three got there. Fixed, in
+  `tests/test_necio.py`: **EF-40** «Gratis» looked as if nothing had changed, with the paid bundles on top of its list: in
+  any tab but the first, the list goes first. **EF-41** on a phone, with «Gratis» kept by a reload (EF-26) and out of the
+  screen, «bitcoin» found nothing: the tab that is on is in sight, and the search offers the whole shop. EF-35 seen again.
+
 **When it is published**, on the server: `COLLECTION_USERS=<id>=private` (it was the buyer's name) before restarting.
 Until then that account does not start with its collection ticked (a warning in the log); what it has stays in Mis
 estrategias. Do not run `edgefolio grant private`: it would make a second gift order.

@@ -5,7 +5,9 @@ import { RANGES, TOP_RANGES, MORE_RANGES, SELECTS, track, val, snap, fracOf, isO
 // «¿Querías decir NVIDIA?» under a search that found nothing: the server's nearest word (EF-25).
 function nearVals({ app, s, t }) {
   const near = s.mode === 'pro' ? s.proNear : s.liteNear;
-  return { near: near ? t('didYouMean', { q: near }) : '', takeNear: () => app.setState({ q: near }) };
+  return { near: near ? t('didYouMean', { q: near }) : '', takeNear: () => app.setState({ q: near }),
+    // the shop has what was searched, but not in this tab (EF-41)
+    elsewhere: s.mode !== 'pro' && s.liteElse, searchAll: () => app.setState({ liteTab: 'hot' }) };
 }
 
 export const PRO_SIZE = 25;
@@ -21,7 +23,8 @@ export function shopVals(c) {
   const counts = s.counts || {};
   return {
     isPro: s.page === 'shop' && s.mode === 'pro', isLite: s.page === 'shop' && s.mode !== 'pro',
-    searching: !!s.q.trim(), q: s.q, onQ: e => app.setState({ q: e.target.value }),
+    // the answer to a search, or to a tab other than the first, goes before the bundles (EF-18, EF-40)
+    answerFirst: !!s.q.trim() || tab !== 'hot', q: s.q, onQ: e => app.setState({ q: e.target.value }),
     searchKey: e => { if (e.key === 'Enter' && !e.isComposing) app.showResults(e.target); },
     tape: s.tape.map(r => ({ icon: r.icon, ticker: r.ticker + ' · ' + r.key, pct: f.pctS(r.npp) })),
     // la pestaña marcada pide otra vez su primera página (la de la búsqueda de ahora): después de un fallo,

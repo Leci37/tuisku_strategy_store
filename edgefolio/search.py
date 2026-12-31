@@ -335,6 +335,8 @@ def strategies(catalogue, settings, params, lang: str = "en") -> dict:
         near = ix.near(query, suffix[1])       # the search is the first filter: without it, what the others leave
         if near:
             body["near"] = near
+        if tab in ("stocks", "crypto", "new", "free") and shown & ix.text_mask(query):
+            body["elsewhere"] = True           # the shop has it, but not in this tab (EF-41, 2026-12-31)
 
     if facets:
         positions = {name: i for i, (name, _) in enumerate(filters)}

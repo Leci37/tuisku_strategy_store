@@ -70,7 +70,7 @@ export class App extends Component {
       pview: ['table', 'rows', 'cards'].includes(pview) ? pview : 'rows',
       ...route, vw: window.innerWidth,
       addOpen: false, openPill: '', cur: 'local',
-      q: '', liteTab: 'hot', liteNear: '', proNear: '', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
+      q: '', liteTab: 'hot', liteNear: '', liteElse: false, proNear: '', lite: null, liteTotal: 0, litePage: 0, counts: {}, tape: [],
       freeOnly: false, col: '', sort: 'np', sel: {}, rg: {}, draft: {}, openSel: '', selQ: '', moreOpen: '',
       pro: [], proTotal: 0, proFirst: 1, proPage: 0, proLoaded: false, hist: {}, options: {}, ranges: null,
       expanded: '', tip: '',
@@ -258,6 +258,7 @@ export class App extends Component {
         this.liteKey = key;
         this.later('lite', () => this.loadLite(1), first ? 0 : 150);
       }
+      if (changed('page', 'mode', 'liteTab', 'dict', 'lang', 'vw', 'counts')) this.showTab();
     }
 
     if (prev && prev.lang !== s.lang) this.relang();
@@ -464,7 +465,7 @@ export class App extends Component {
     api(this.inLang('/api/strategies?' + this.liteKey + '&size=' + LITE_SIZE + '&page=' + page)).then(d => {
       if (!fresh()) return;
       this.keep(d.rows);
-      this.setState(st => ({ lite: page === 1 ? d.rows : [...(st.lite || []), ...d.rows], liteTotal: d.total, litePage: page, liteNear: d.near || '', counts: d.counts || st.counts }));
+      this.setState(st => ({ lite: page === 1 ? d.rows : [...(st.lite || []), ...d.rows], liteTotal: d.total, litePage: page, liteNear: d.near || '', liteElse: !!d.elsewhere, counts: d.counts || st.counts }));
     }).catch(e => this.fail(e));
   }
 
@@ -865,6 +866,16 @@ export class App extends Component {
       else try { window.scrollTo(0, 0); } catch (e) { /* not scrollable */ }
       return true;
     });
+  }
+
+  // On a phone Lite's tabs do not all fit: the one that is on, always in sight. A reload keeps it (EF-26), and with
+  // «Gratis» out of the screen a search for «bitcoin» said there was none (EF-41). Only the row of tabs moves.
+  showTab() {
+    const on = document.querySelector('#app [role=tablist] [aria-selected=true]'), list = on && on.parentNode;
+    if (!list) return;
+    const a = on.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (a.right > b.right) list.scrollLeft += a.right - b.right;
+    else if (a.left < b.left) list.scrollLeft += a.left - b.left;
   }
 
   // Enter in Lite's search (the phone keyboard's «Search»): to its answer, just under the bar, unless it is already in

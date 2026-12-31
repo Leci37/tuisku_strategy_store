@@ -126,6 +126,8 @@ def test_a_search_with_a_typo_names_the_nearest_word(real_client):
     assert "near" not in get(real_client, "q=zzzzzz")
     assert "near" not in get(real_client, "q=etherum"), "none on sale, and TetherUS is not what they meant"
     assert "near" not in get(real_client, "tab=free&q=nvidia"), "well written: nothing free, and no other word"
+    assert get(real_client, "tab=free&q=nvidia")["elsewhere"] is True, "the shop has it, in another tab (EF-41)"
+    assert "elsewhere" not in get(real_client, "tab=free&q=zzzzzz") and "elsewhere" not in get(real_client, "tab=hot&q=zzz")
     assert get(real_client, "tab=stocks&q=bitcon").get("near") != "Bitcoin", "Bitcoin is no stock"
 
 

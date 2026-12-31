@@ -45,7 +45,7 @@ export default function Lite(v) {
         ${(v.liteTabs || []).map((lt, $index) => html`<button role="tab" aria-selected=${lt?.sel} onClick=${lt?.go} style="font-family:inherit;border:none;background:none;padding:12px 0 10px;margin-bottom:-1px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;color:${s(lt?.color)};border-bottom:2px solid ${s(lt?.line)}">${lt?.label}</button>`)}
         </div>
       <div role="note" style="display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;background:#fff7ec;border:1px solid #f6d9ae"><i class="fa-solid fa-triangle-exclamation" style="color:#f79009;font-size:18px;margin-top:1px"></i><div style="display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:#16263a"><strong style="font-size:14.5px">${v.tx?.riskTitle}</strong><span style="text-wrap:pretty">${v.tx?.riskText}${v.riskTried}</span></div></div>
-      ${v.searching ? null : bundles(v)}
+      ${v.answerFirst ? null : bundles(v)}
       <div data-ef-results style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px">
         ${(v.liteRows || []).map((r, $index) => html`
           <div class="sf-hover2" style="position:relative;background:#fff;border:1px solid #e2e9f0;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px">
@@ -75,9 +75,9 @@ export default function Lite(v) {
             </div>
           `)}
         </div>
-      ${v.liteEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}${v.near ? html`<button dir="auto" onClick=${v.takeNear} style="display:block;margin:10px auto 0;min-height:32px;font-family:inherit;background:#fff;border:1px solid #c5d6f8;color:#0950e3;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer">${v.near}</button>` : null}</p>` : null}
+      ${v.liteEmpty ? html`<p data-ef-empty style="margin:0;padding:32px 0;text-align:center;color:#5a6b80">${v.tx?.noMatch}${v.elsewhere ? html`<button data-ef-all dir="auto" onClick=${v.searchAll} style="display:block;margin:10px auto 0;min-height:32px;font-family:inherit;background:#fff;border:1px solid #c5d6f8;color:#0950e3;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer">${v.tx?.searchAll}</button>` : null}${v.near ? html`<button dir="auto" onClick=${v.takeNear} style="display:block;margin:10px auto 0;min-height:32px;font-family:inherit;background:#fff;border:1px solid #c5d6f8;color:#0950e3;font-weight:600;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer">${v.near}</button>` : null}</p>` : null}
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0"><span style="font-size:12.5px;color:#5a6b80">${v.liteShowing}</span>${v.liteMore ? html`<button onClick=${v.loadMoreLite} style="font-family:inherit;background:#fff;border:1px solid #e2e9f0;color:#16263a;font-weight:600;border-radius:12px;padding:10px 20px;font-size:13.5px;cursor:pointer">${v.tx?.loadMore}</button>` : null}</div>
-      ${v.searching ? bundles(v) : null}
+      ${v.answerFirst ? bundles(v) : null}
       </section>
     ${v.cartHas ? html`
       <div data-sf-cart style="position:sticky;bottom:${s(v.dockBottom)};z-index:10;width:calc(100% - 32px);max-width:780px;margin:24px auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px">

@@ -225,7 +225,9 @@ def test_pro_tour_texts_and_the_open_table_row(real_app, chromium):
             # de publicación: las 94 salieron el mismo día); con una estrategia, «estrategia mostrada»
             api = real_app.test_client()
             dates = len(api.get("/api/strategies?facets=1&size=1").json["options"]["rel"])
-            release = page.locator("aside button[aria-expanded]").filter(has_text="Fecha de publicación").inner_text()
+            # the filter fills in when the list answers: waited for, or a busy computer reads it before
+            release = page.locator("aside button[aria-expanded]").filter(has_text="Fecha de publicación") \
+                .filter(has_text=re.compile("seleccionado")).inner_text()
             assert re.search(rf"\b{dates} seleccionado{'' if dates == 1 else 's'}\b", release), release
             one = next(o["v"] for o in api.get("/api/strategies?facets=1&size=1").json["options"]["sym"]
                        if api.get("/api/strategies?q=" + o["v"]).json["total"] == 1)

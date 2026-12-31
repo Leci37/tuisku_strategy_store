@@ -75,6 +75,11 @@ def test_buy_by_clicking_then_see_it_in_my_strategies(shipped_app, chromium):
             page.keyboard.press("Escape")                   # el tutorial de instalación se abre solo la primera vez
             for r in (card, searched):
                 page.get_by_text(f"{r['name']} · {r['ticker']}").first.wait_for()
+            # who to ask is said right under the files (at the foot, a tester on the phone did not see it), and once
+            support = page.locator("[data-sf-support]")
+            assert support.count() == 1 and es("formatsSupport") in support.inner_text()
+            assert support.locator("a[href^='mailto:']").count() == 1
+            assert support.evaluate("p => !!p.parentElement.querySelector('a[href*=\"format=zip\"]')")
 
             # con una cuenta del núcleo: demostrar el correo con el que se pagó, a clics y con el enlace del correo
             mobile.sign_in(tab)

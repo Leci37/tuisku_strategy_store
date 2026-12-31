@@ -37,7 +37,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from . import levels
+from . import formats_check, levels
 from .settings import CATALOGUE
 
 log = logging.getLogger(__name__)
@@ -220,6 +220,12 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
                        f"content): {listed(absent + outdated)}. --scripts <generator>/d_result/pine_TW_b copies "
                        "them (or --skip-scripts publishes without them)"])
 
+    # every format of every script, compiled and validated before anything is published (the owner, 2026-12-30)
+    tested = formats_check.check_all(scripts_of(checked[1], wanted, copy, target, have))
+    if tested["bad"]:
+        raise Refused([f"{len(tested['bad'])} of {tested['checked']} strategies have a format that fails its check: a "
+                       "buyer would get a file that does not do what its Pine script does",
+                       *formats_check.lines(tested["bad"])])
     found, counted = levels.collect(scripts_of(checked[1], wanted, copy, target, have))
     # con --skip-scripts y ningún script comprobado no se sabe nada de los niveles: un fichero vacío borraría los
     # publicados (el comando levels se niega a lo mismo). Hasta el 14-11-2026 los vaciaba.
@@ -260,7 +266,7 @@ def import_package(package: Path, settings, scripts: Optional[Path] = None, skip
         "rows": done["rows"], "files": done["copied"], "cut": done["cut"], "pruned": done["pruned"],
         "kept": done["kept"], "scripts": copied_scripts, "scripts_missing": len(absent) if skip_scripts else 0,
         "scripts_outdated": len(outdated) if skip_scripts else 0, "thumbs": thumbs, "levels": counted,
-        "levels_kept": keep_levels,
+        "levels_kept": keep_levels, "formats": tested,
         "bundles_out": bundles_left_out(settings.bundles, catalogue),
         "listing": off_the_list(settings.listed, catalogue),
         "contract": manifest["contract"], "created": manifest["created"],

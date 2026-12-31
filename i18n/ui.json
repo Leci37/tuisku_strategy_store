@@ -2287,6 +2287,16 @@
     "ar": "الصيغ المضمّنة. نزّلها من استراتيجياتي بعد الشراء.",
     "hi": "शामिल फ़ॉर्मैट। खरीद के बाद मेरी रणनीतियाँ से डाउनलोड करें।"
   },
+  "formatsSupport": {
+    "es": "Comprobamos cada fichero antes de entregártelo. Si alguno no te funciona, consulta con soporte:",
+    "en": "We check every file before you get it. If one does not work for you, ask support:",
+    "pt": "Verificamos cada ficheiro antes de to entregar. Se algum não te funcionar, fala com o suporte:",
+    "fr": "Nous vérifions chaque fichier avant de vous le remettre. Si l’un d’eux ne fonctionne pas, contactez l’assistance :",
+    "de": "Wir prüfen jede Datei, bevor du sie bekommst. Falls eine bei dir nicht funktioniert, frag den Support:",
+    "zh": "每个文件在交付前都经过检查。如果某个文件无法使用，请联系客服：",
+    "ar": "نفحص كل ملف قبل تسليمه إليك. إذا لم يعمل أحدها لديك، فتواصل مع الدعم:",
+    "hi": "हर फ़ाइल आपको देने से पहले जाँची जाती है। अगर कोई काम न करे, तो सहायता से पूछें:"
+  },
   "formatsNoteFree": {
     "es": "Formatos incluidos. Te llegan por correo y están en Mis estrategias.",
     "en": "Included formats. They come by email and are in My strategies.",
@@ -2976,6 +2986,16 @@
     "zh": "该策略已不在目录中。",
     "ar": "لم تعد هذه الاستراتيجية في الكتالوج.",
     "hi": "यह रणनीति अब कैटलॉग में नहीं है।"
+  },
+  "errFormatCheck": {
+    "es": "Uno de los formatos de esta estrategia no ha pasado nuestra comprobación y no te lo damos así. No se ha gastado ninguna descarga y el script .pine sí puedes bajarlo. Consulta con soporte: {e}",
+    "en": "One of this strategy’s formats did not pass our check, so we do not hand it over like that. No download was used, and you can still get the .pine script. Ask support: {e}",
+    "pt": "Um dos formatos desta estratégia não passou na nossa verificação e não to entregamos assim. Não foi gasto nenhum download e podes descarregar o script .pine. Fala com o suporte: {e}",
+    "fr": "L’un des formats de cette stratégie n’a pas passé notre vérification : nous ne vous le remettons pas ainsi. Aucun téléchargement n’a été décompté et le script .pine reste disponible. Contactez l’assistance : {e}",
+    "de": "Eines der Formate dieser Strategie hat unsere Prüfung nicht bestanden, so geben wir es nicht heraus. Es wurde kein Download verbraucht, und das .pine-Skript kannst du laden. Frag den Support: {e}",
+    "zh": "该策略的某个格式未通过我们的检查，因此暂不交付。未消耗下载次数，你仍可下载 .pine 脚本。请联系客服：{e}",
+    "ar": "لم تجتز إحدى صيغ هذه الاستراتيجية فحصنا، لذلك لا نسلّمها هكذا. لم تُحتسب أي عملية تنزيل، ويمكنك تنزيل سكربت ‎.pine. تواصل مع الدعم: {e}",
+    "hi": "इस रणनीति का एक फ़ॉर्मैट हमारी जाँच में पास नहीं हुआ, इसलिए हम उसे ऐसे नहीं देते। कोई डाउनलोड खर्च नहीं हुआ और .pine स्क्रिप्ट आप ले सकते हैं। सहायता से पूछें: {e}"
   },
   "errFileMissing": {
     "es": "El fichero de esta estrategia no está disponible ahora. Escríbenos y te lo mandamos.",

@@ -27,7 +27,7 @@ const CODE_MAX = 64;
 const savedCode = x => (typeof x === 'string' && x.length <= CODE_MAX ? x : '');
 // lo que contesta un enlace de descarga abierto en la pestaña: el servidor devuelve aquí a la persona con la clave
 // (errUpdateExpired: el de una versión de antes, con la estrategia caducada, daría la nueva)
-const LINK_ERRORS = ['errLinkNotFound', 'errLinkExpired', 'errDownloadLimit', 'errStrategyGone', 'errFileMissing', 'errUpdateExpired'];
+const LINK_ERRORS = ['errLinkNotFound', 'errLinkExpired', 'errDownloadLimit', 'errStrategyGone', 'errFileMissing', 'errFormatCheck', 'errUpdateExpired'];
 
 // Quita de la barra de direcciones lo que sólo vale una vez (un enlace de confirmación, un aviso).
 function dropParams(...keys) {

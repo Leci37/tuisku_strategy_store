@@ -43,7 +43,7 @@ export default function Thanks(v) {
           </ol>
         </div>` : null}
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button onClick=${v.goMine} style="font-family:inherit;background:linear-gradient(135deg,#0950e3,#0e7c98);border:none;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:14.5px;cursor:pointer;box-shadow:0 8px 20px rgba(9,80,227,.22)">${v.tx?.goMine}</button><button onClick=${v.goShop} style="font-family:inherit;background:#fff;border:1px solid #e2e9f0;color:#16263a;font-weight:600;border-radius:12px;padding:11px 20px;font-size:14px;cursor:pointer">${v.tx?.backShop}</button></div>
-      ${v.contactOn ? html`<p style="margin:0;font-size:12.5px;color:#5a6b80">${v.tx?.contactProblems}</p>` : null}
+      ${v.contactOn ? html`<p style="margin:0;font-size:12.5px;color:#5a6b80">${T(v.tx?.formatsSupport)} <a href=${v.contactUrl} dir="ltr" style="min-height:24px;display:inline-flex;align-items:center;color:#0950e3;font-weight:600">${v.contactEmail}</a></p>` : null}
       </section>
     ` : null}
 `;

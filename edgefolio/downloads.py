@@ -19,7 +19,7 @@ from sqlalchemy import select, update
 
 from zlecitool_core.db import db, utcnow
 
-from . import formats
+from . import formats, formats_check
 from .models import Download, FreeClaim, Order
 from .web import Refusal
 
@@ -120,7 +120,15 @@ def one(shop, token: str, fmt: str = "pine"):
     src = path.read_bytes()
     if fmt == "zip":
         stem = strategy.file
-        data = formats.build_zip(src.decode("utf-8", errors="replace"), stem, shop.settings.contact_email)
+        text = src.decode("utf-8", errors="replace")
+        failing = formats_check.failing(text)
+        if failing:
+            # never a file that does not do what its Pine does (the owner, 2026-12-30): nothing is spent, the .pine still
+            # downloads, and whoever bought it is sent to support
+            log.error("Formats not delivered: they fail their check | strategy=%s formats=%s", strategy.id,
+                      ",".join(failing))
+            raise Refusal("errFormatCheck", 409, vars={"e": shop.settings.contact_email}, item=strategy.key)
+        data = formats.build_zip(text, stem, shop.settings.contact_email)
         kind = spend(shop, token)
         log.info("Download | strategy=%s kind=%s format=zip", strategy.id, kind)   # el token, nunca
         return data, "application/zip", f"{stem}.zip"

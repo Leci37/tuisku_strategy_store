@@ -22,6 +22,7 @@ from edgefolio.catalogue import Strategy, b64url
 from edgefolio.paypal import FakePayPal
 from edgefolio.settings import ROOT, Settings
 from edgefolio.shop import install
+from tests.pine_sample import full_script
 
 TODAY = date.today().isoformat()
 
@@ -111,7 +112,7 @@ def settings(tmp_path):
     for row in ROWS:  # los de pago, con el nombre que les da la fábrica
         if Decimal(row["Price"]) > 0:
             s = Strategy(row["ticker"], row["interval"], row["key_techs"], row["id_model"], Decimal(row["Price"]), row)
-            (private / s.private_file).write_text(f"//@version=5\nstrategy(\"{s.key}\")\n")
+            (private / s.private_file).write_text(full_script(s.key))
     return Settings(catalogue=cat / "catalogue.csv", indicators=cat / "indicators.csv", bundles=cat / "bundles.json",
                     fx=cat / "fx.json", fx_today=tmp_path / "fx-today.json", since_release=cat / "since_release.csv",
                     levels=cat / "levels.json", listed=cat / "listed.json",

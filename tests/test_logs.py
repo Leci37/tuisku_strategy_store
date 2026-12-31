@@ -177,7 +177,7 @@ def test_the_catalogue_says_what_it_loaded_and_what_it_misses(app, settings, pay
     republish(app, settings, paypal, rows, [])
     line = one(caplog, "Catalogue loaded", "WARNING")
     assert line == "Catalogue loaded | strategies=4 bundles=0 levels=0 previews_missing=0 charts_missing=1"
-    assert one(caplog, "Shop started") == "Shop started | paypal=fake strategies=4 bundles=0"
+    assert one(caplog, "Shop started") == "Shop started | paypal=fake strategies=4 on_sale=4 bundles=0"
 
 
 # ── cada tarea dice lo que hizo ──────────────────────────────────────────────

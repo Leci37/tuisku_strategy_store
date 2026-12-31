@@ -18,12 +18,12 @@ from tests.conftest import ROWS, TODAY, cart_id, strategy_id
 ROW_FIELDS = {"id", "ticker", "interval", "key", "hash", "name", "ind", "index", "market", "price", "np", "npp", "tr",
               "w", "pf", "mdd", "mddp", "avg", "avgp", "bars", "m", "actv", "cand", "prc", "tdep", "release",
               "version", "profit", "candle", "icon", "preview", "thumb_profit", "thumb_candle", "grade", "live",
-              "live_as_of", "is_new", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang", "collection"}
+              "live_as_of", "is_new", "for_sale", "tv_symbol", "file", "ind_url", "ind_text", "ind_lang", "collection"}
 
 
 @pytest.fixture(scope="module")
 def rows():
-    """The public listing: a buyer's collection (Guille's six, 2026-12-06) is listed only when asked for."""
+    """The public listing: a buyer's collection (six, 2026-12-06) is listed only when asked for."""
     return [s.as_row() for s in Catalogue(ROOT / "catalogue" / "catalogue.csv") if not s.summary["collection"]]
 
 
@@ -294,7 +294,7 @@ def test_config_gives_the_best_backtest_for_the_bars_of_the_strategy_page(real_c
     catalogue's best backtest (0.44 %) filled a fifth (EF-16, 2026-12-24). A collection's own go by its own best."""
     config = real_client.get("/api/config").json
     assert config["npp_max"] == max(r["npp"] for r in rows)
-    assert config["npp_max_of"] == {"guille": max(r["npp"] for r in every_row if r["collection"] == "guille")}
+    assert config["npp_max_of"] == {"private": max(r["npp"] for r in every_row if r["collection"] == "private")}
     assert client.get("/api/config").json["npp_max"] is None, "sin backtests, la página se queda con su 100 %"
 
 
@@ -318,10 +318,10 @@ def test_the_ranges_are_those_of_the_list_on_screen(real_client, rows, every_row
     and the catalogue's 94 were squeezed into a corner (EF-17, 2026-12-24)."""
     def bars(query):
         return {k: (r["min"], r["max"]) for k, r in get(real_client, "facets=1" + query)["ranges"].items()}
-    public, own = bars(""), bars("&col=guille")
+    public, own = bars(""), bars("&col=private")
     assert public["npp"] == (0, 0.5) and public["trades"] == (0, 70) and public["mlp"] == (0, 0.5)
-    guille = [r for r in every_row if r["collection"]]
-    assert own["npp"][1] >= max(r["npp"] for r in guille) and own["npp"][0] <= min(r["npp"] for r in guille)
+    private = [r for r in every_row if r["collection"]]
+    assert own["npp"][1] >= max(r["npp"] for r in private) and own["npp"][0] <= min(r["npp"] for r in private)
     assert public["npp"][1] >= max(r["npp"] for r in rows)
 
 
@@ -334,9 +334,9 @@ def test_the_options_are_those_of_the_list_on_screen(real_client, rows, every_ro
     own = [r for r in every_row if r["collection"]]
     fields = {"sym": "ticker", "tf": "interval", "idx": "index", "ind": "key", "rel": "release"}
     assert values("") == {k: {r[f] for r in rows} for k, f in fields.items()}
-    assert values("&col=guille") == {k: {r[f] for r in own} for k, f in fields.items()}
+    assert values("&col=private") == {k: {r[f] for r in own} for k, f in fields.items()}
     assert values("&sym=EURUSD&sym=NVDA")["sym"] == {r["ticker"] for r in rows} | {"EURUSD"}
-    assert values("&col=guille&sym=NVDA")["sym"] == {"EURUSD", "NVDA"}
+    assert values("&col=private&sym=NVDA")["sym"] == {"EURUSD", "NVDA"}
     assert "nope" not in values("&sym=nope")["sym"]
 
 
@@ -380,7 +380,7 @@ def test_config_says_among_how_many_tried_strategies(real_client, client, app, s
     dice); y uno que no puede ser (menos que las que hay), tampoco."""
     release = json.loads((ROOT / "catalogue" / "release.json").read_text(encoding="utf-8"))
     real = real_client.get("/api/config").json
-    assert real["tried"] == release["tried"] == 1531 and real["strategies"] == 94 and release["rows"] == 100, "the 94 listed and Guille's six"
+    assert real["tried"] == release["tried"] == 1531 and real["strategies"] == 94 and release["rows"] == 100, "the 94 and the private collection's six"
     assert client.get("/api/config").json["tried"] is None, "un catálogo sin release.json"
     release_json = settings.catalogue.parent / "release.json"
     for tried, served in ((9, 9), (3, None), ("9", None), (True, None)):

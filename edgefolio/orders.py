@@ -53,12 +53,16 @@ def cart_of(body) -> dict:
 
 def strategies(catalogue, ids: list) -> list:
     """The cart's strategies. A buyer's collection (the catalogue's "collection" column) is not for sale: it is
-    given to its accounts (``gift``), and with PayPal in fake mode a sale would give it to anyone."""
+    given to its accounts (``gift``), and with PayPal in fake mode a sale would give it to anyone. Nor is one that
+    listed.json leaves out: whoever bought it before keeps it (downloads and Mis estrategias do not ask here)."""
     found, unknown = [], []
     for item_id in ids:
         s = catalogue.resolve(item_id)
         if s is not None and s.summary["collection"]:
             log.info("A collection's strategy is not sold | strategy=%s collection=%s", s.id, s.summary["collection"])
+            s = None
+        elif s is not None and not s.listed:
+            log.info("A strategy taken off sale is not sold | strategy=%s", s.id)
             s = None
         (found if s else unknown).append(s or item_id)
     if unknown:
@@ -263,7 +267,7 @@ def issue_links(paypal_id: str, strategies_bought: Iterable, days: int) -> dict:
 
 
 def gift(shop, user_id: int, collection: str, days: int = 365) -> tuple:
-    """A collection's strategies, given to an account (the owner, 2026-12-06: Guille downloads his without paying):
+    """A collection's strategies, given to an account (the owner, 2026-12-06: its buyer downloads them without paying):
     one PAID order of 0 per account and collection, GIFT-<collection>-<id>, so Mis estrategias lists them and their
     links download as a purchase's do. Again, the same order with the strategies added since. (order id, new)"""
     keys = [s.key for s in shop.catalogue if s.summary["collection"] == collection]

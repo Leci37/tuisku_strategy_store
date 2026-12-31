@@ -74,7 +74,7 @@ def load_catalogue(settings: Settings) -> Catalogue:
     """El catálogo de esos ficheros, leído una vez por proceso mientras no cambien (varias apps en el
     mismo proceso, como las pruebas, no lo leen y lo indexan cada una)."""
     paths = (settings.catalogue, settings.indicators, settings.bundles, settings.since_release, settings.levels,
-             Path(settings.catalogue).parent / "release.json")
+             settings.listed, Path(settings.catalogue).parent / "release.json")
     stamp = tuple((str(p), hashlib.sha1(p.read_bytes()).hexdigest() if p.is_file() else None) for p in map(Path, paths))
     # la carpeta static: de sus vistas previas sale la caducidad de cada script
     key = (stamp, settings.new_days, tuple(settings.grade_cutoffs), str(settings.static))
@@ -105,8 +105,8 @@ class Shop:
             self.texts = Texts()
         self.limits = {"proof": RateLimit(PROOF_LIMIT, PROOF_WINDOW), "free": RateLimit(FREE_LIMIT, FREE_WINDOW),
                        "code": RateLimit(CODE_LIMIT, CODE_WINDOW), "proof_to": RateLimit(PROOF_TO_LIMIT, PROOF_TO_WINDOW)}
-        log.info("Shop started | paypal=%s strategies=%s bundles=%s", self.settings.paypal_mode, len(self.catalogue),
-                 len(self.catalogue.bundles))
+        log.info("Shop started | paypal=%s strategies=%s on_sale=%s bundles=%s", self.settings.paypal_mode,
+                 len(self.catalogue), len(self.catalogue.on_sale), len(self.catalogue.bundles))
 
 
 def install(app, settings: Settings, paypal=None, catalogue: Optional[Catalogue] = None) -> Shop:

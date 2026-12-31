@@ -23,33 +23,24 @@ def test_bundles_and_pack_are_listed(client):
                                  "was": 172}], "pack": {"size": 5, "price": 249, "was": 395}}  # 5 x median $79
 
 
-def test_shipped_bundles_come_from_the_real_catalogue(real_client):
-    """catalogue/bundles.json, by its rules: top5 = each ticker's best paid strategy by npp, the first five (the
-    'hot' order of /api/strategies); crypto = the 2 best paid crypto by npp; amzn = the 2 best paid AMZN daily ones
-    by npp that are not in top5. No two of them share a strategy (a cart with both would be refused). Rebuilt when
-    the 49 hourly stock strategies left the catalogue (E2: two of top5 and one of amzn were hourly stocks), at the
-    same prices: the same saving as before, 32 % on top5 and 14 % on amzn."""
+def test_shipped_bundles_come_from_what_is_on_sale(shipped_client):
+    """catalogue/bundles.json, by its rules (2026-12-30, with 11 strategies on sale): top5 = the five best paid ones on
+    sale by npp; adbe = the next two best paid ADBE. No two bundles share a strategy (a cart with both would be
+    refused). Until then top5 had five different tickers; only three paid ones are left."""
     cat = Catalogue(ROOT / "catalogue" / "catalogue.csv")
-    paid = sorted((s for s in cat if s.price > 0 and not s.summary["collection"]), key=lambda s: -s.numbers["npp"])
-    best = {}
-    for s in paid:
-        best.setdefault(s.ticker, s)
-    top5 = [s.id for s in sorted(best.values(), key=lambda s: -s.numbers["npp"])[:5]]
-    hot = real_client.get("/api/strategies?paid=1&sort=hot&size=5").json["rows"]
-    assert [r["id"] for r in hot] == top5, "the same five as the shop's own 'hot' order"
-    bundles = {b["key"]: b for b in real_client.get("/api/bundles").json["bundles"]}
-    assert list(bundles) == ["top5", "crypto", "amzn"]
+    paid = sorted((s for s in cat.on_sale if s.price > 0), key=lambda s: -s.numbers["npp"])
+    bundles = {b["key"]: b for b in shipped_client.get("/api/bundles").json["bundles"]}
+    assert list(bundles) == ["top5", "adbe"]
+    top5 = [s.id for s in paid[:5]]
     assert bundles["top5"]["ids"] == top5 and bundles["top5"]["price"] == 249
-    assert len({cat.resolve(i).ticker for i in top5}) == 5, "five different tickers"
-    assert bundles["crypto"]["ids"] == [s.id for s in paid if s.market == "crypto"][:2]
-    assert bundles["amzn"]["ids"] == [s.id for s in paid if s.ticker == "AMZN" and s.interval == "1Day"
-                                      and s.id not in top5][:2]
+    rest = [s for s in paid if s.ticker == "ADBE" and s.id not in top5]
+    assert set(bundles["adbe"]["ids"]) == {s.id for s in rest[:2]}   # the two tie, at 0.19 %
     every = [i for b in bundles.values() for i in b["ids"]]
-    assert len(every) == len(set(every)) == 9, "no two shipped bundles share a strategy"
+    assert len(every) == len(set(every)) == 7, "no two shipped bundles share a strategy"
     for b in bundles.values():
         assert b["price"] < b["was"] == sum(float(cat.resolve(i).price) for i in b["ids"])
     saving = {k: round(1 - b["price"] / b["was"], 2) for k, b in bundles.items()}
-    assert saving == {"top5": 0.32, "crypto": 0.16, "amzn": 0.14}, saving
+    assert saving == {"top5": 0.31, "adbe": 0.14}, saving
 
 
 def test_a_bundle_that_lost_a_strategy_or_its_saving_is_left_out(app, client, settings, paypal, caplog):
@@ -152,14 +143,14 @@ def test_two_bundles_never_charge_a_strategy_twice(app, client, settings, paypal
     assert quote(client, bundles=["apple"], items=[AAPL, MSFT]).json["total"] == "172.55"  # 110 + 93, 15%
 
 
-def test_the_shipped_bundles_can_all_be_bought_together(real_client):
-    # (top5 and amzn used to share AMZN_1Day_1T00_912096cc, and such a cart is refused)
-    r = real_client.post("/api/quote", json={"bundles": ["top5", "crypto", "amzn"]})
-    assert r.status_code == 200 and r.json["subtotal"] == "487.00"  # 249 + 119 + 119
-    top5 = real_client.get("/api/bundles").json["bundles"][0]["ids"]
-    others = [r["id"] for r in real_client.get("/api/strategies?paid=1&sort=npp&size=40").json["rows"]
+def test_the_shipped_bundles_can_all_be_bought_together(shipped_client):
+    # (two that shared a strategy were once shipped, and such a cart is refused)
+    r = shipped_client.post("/api/quote", json={"bundles": ["top5", "adbe"]})
+    assert r.status_code == 200 and r.json["subtotal"] == "368.00"  # 249 + 119
+    top5 = shipped_client.get("/api/bundles").json["bundles"][0]["ids"]
+    others = [r["id"] for r in shipped_client.get("/api/strategies?paid=1&sort=npp&size=40").json["rows"]
               if r["id"] not in top5][:4]
-    r = real_client.post("/api/quote", json={"bundles": ["top5"], "pack": [top5[0], *others]})
+    r = shipped_client.post("/api/quote", json={"bundles": ["top5"], "pack": [top5[0], *others]})
     assert r.status_code == 400 and r.json == {"error": "errBundleOverlap", "items": [top5[0]]}
 
 

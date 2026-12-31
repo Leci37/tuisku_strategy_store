@@ -143,6 +143,13 @@ def register(bp):
             click.echo(f"{len(done['kept'])} package logos differ from the shop's and the shop's were kept (to take the "
                        "generator's, delete it from static/assets/icons and import again): "
                        f"{release.listed(done['kept'])}")
+        if done["listing"]:
+            # a new catalogue is not on sale until the list names it: nothing is sold that the owner did not choose
+            click.echo(f"catalogue/listed.json puts {done['listing']['on_sale']} of the {done['rows']} on sale: the rest "
+                       "are only for whoever already has them. Change the list to sell others, or delete it to sell all")
+            if done["listing"]["missing"]:
+                click.echo(f"{len(done['listing']['missing'])} strategies of catalogue/listed.json are not in this "
+                           f"catalogue: {release.listed(done['listing']['missing'])}")
         if done["bundles_out"]:
             click.echo(f"{len(done['bundles_out'])} bundles of catalogue/bundles.json name strategies the catalogue no "
                        "longer has, and the shop will leave them out whole: change or remove them: "

@@ -465,7 +465,9 @@ export class StrategyTree extends Component {
     if (size === 1) L.forest = L.forest1; else if (size > 1) L.forest = cnt(L.forestN, size);
     // y sin sus colores: la escala y los dos ejemplos, en gris, sin el rojo de vender ni el verde de comprar
     const ex = scored ? ['#16263a', '#f4f8fb', '#cfd8e3', '#16263a', '#f4f8fb', '#cfd8e3'] : ['#15803d', '#e8f7ef', '#b7e4c7', '#c0392b', '#fdecea', '#f3c1bb'];
-    const unlockLabel = P.owned ? L.ownedBtn : free ? L.fBtn : P.inCart ? L.added : L.unlockBtn;
+    // off sale (listed.json, or a buyer's collection): nothing to unlock it with, so no button says so
+    const offSale = !P.owned && !!P.strategy && P.strategy.for_sale === false;
+    const unlockLabel = offSale ? '' : P.owned ? L.ownedBtn : free ? L.fBtn : P.inCart ? L.added : L.unlockBtn;
     const base = {
       L, scored, steps: [L.s1, dir === 'vertical' ? L.s2v : L.s2h, L.s3].map((text, i) => ({ n: String(i + 1), text })),
       gaugeBg: scored ? '#e2e9f0' : 'linear-gradient(90deg,#f3c1bb,#e2e9f0 50%,#b7e4c7)',
@@ -726,7 +728,7 @@ export class StrategyTree extends Component {
       sigLabel: LS ? LS[0] : L.paid, sigValue: LS ? fmtV(LF.v) : '', sigColor: LS ? LS[1] : '#8d9cae',
       hasMarker: !!LS, markerLeft: LS ? ((LF.v + 1) / 2 * 100).toFixed(2) + '%' : '0%',
       hasUnused: unusedList.length > 0, unused: unusedList.join(', '),
-      isOwner: s.owner, ownerHas, ownerFail, showCta: !s.owner && tr.locked > 0,
+      isOwner: s.owner, ownerHas, ownerFail, showCta: !s.owner && !offSale && tr.locked > 0,
       ctaText: cnt(tr.locked === 1 ? L.cta1 : L.ctaN, tr.locked) + L.ctaRest,
       ownerText, askSignIn: !P.signedIn, download
     };

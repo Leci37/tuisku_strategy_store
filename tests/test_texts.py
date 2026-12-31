@@ -479,6 +479,11 @@ def test_a_bundle_list_that_wraps_never_ends_a_line_with_its_dot(real_app, chrom
         page = tab.page
         try:
             page.add_init_script(SEEN)
+            # five tickers, as the bundle had until 2026-12-30: today's two fit in one line
+            five = {"key": "top5", "name_key": "bundleTop", "price": 249, "was": 365,
+                    "ids": ["SNOW_1Day_1BOL_7abec5de", "ADBE_1Day_2BV0_dcb45328", "META_1Day_2BB0_2e69d656",
+                            "AMD_1Day_1M00_c7520cc7", "CRWD_1Day_1SQU_411cb608"]}
+            page.route("**/api/bundles", lambda route: route.fulfill(json={**route.fetch().json(), "bundles": [five]}))
             tab.goto("/?lang=ar")
             span = page.locator("span[dir=ltr]", has_text=re.compile(r"·")).first
             span.wait_for()

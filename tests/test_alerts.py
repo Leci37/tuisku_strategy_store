@@ -60,7 +60,7 @@ def test_changes_are_emailed_once_in_the_persons_language(app, settings, paypal,
     run(app)
     rows = [dict(r, version="2" if r["ticker"] == "AAPL" else "1") for r in ROWS]
     rows[3]["Price"], rows[1]["Price"] = "40", "60"   # TSLA y MSFT, más baratas
-    trio = {"key": "trio", "name_key": "bundleCrypto", "ids": [TSLA, strategy_id(ROWS[1])], "price": 90}
+    trio = {"key": "trio", "name_key": "bundleAdbe", "ids": [TSLA, strategy_id(ROWS[1])], "price": 90}
     republish(app, settings, paypal, rows, BUNDLES + [trio])
     assert "3 strategies changed; 1 mails" in run(app)   # AAPL versión, TSLA precio + lote, MSFT precio
     (mail,) = mails()

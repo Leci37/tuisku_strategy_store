@@ -14,8 +14,9 @@ all 8 languages. The «Texto» column is the Spanish text, copied from `i18n/ui.
 | The search box | Busca una empresa, cripto o indicador | `searchPh` |
 | The overfitting notice | Riesgo de sobreajuste · Estos resultados son backtests de TradingView sobre precios pasados. Una estrategia ajustada al pasado puede estar sobreajustada y rendir peor con datos nuevos. Los resultados pasados no garantizan rentabilidades futuras. | `riskTitle`, `riskText` |
 | Below it, with its figure | Estas {n} estrategias se eligieron entre {m} probadas; sus cifras salen de datos que los modelos nunca vieron. | `riskTried` |
+| And the filter they passed | Todas pasan este filtro en su prueba: {n} operaciones o más, ganar al menos {pf} por cada 1 que pierden y superar al {pct} de sus copias al azar. Pasarlo no promete nada. | `riskRule` |
 | The short notice | Backtests sobre precios pasados: los resultados pueden estar sobreajustados y no garantizan rentabilidades futuras. | `riskShort` |
-| The packs | Top 5 por beneficio · Inicio en cripto · Pareja Amazon; «Ahorra un {p}» | `bundleTop`, `bundleCrypto`, `bundleAmzn`, `saveP` |
+| The packs | Top 5 por beneficio · Pareja Adobe; «Ahorra un {p}» | `bundleTop`, `bundleAdbe`, `saveP` |
 | Build your pack | Arma tu pack · Elige {n} más · {size} por {price} | `packTitle`, `packHint` |
 | The grade | Muestra: {n} operaciones cerradas. Menos operaciones, más riesgo de sobreajuste. | `gradeTip` |
 | Welcome tour, 1 | Elige un mercado · Busca una empresa o una cripto, o usa las pestañas: Destacadas, Tasa de acierto, Acciones, Cripto y Gratis. (En Pro: Acota el catálogo con los filtros del panel…) | `tour1Title`, `tour1Lite`, `tour1Pro` |

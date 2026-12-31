@@ -7,6 +7,7 @@
   - the admin's side (the core's panel): `docs/FLUJO_ADMINISTRADOR.md` (2026-11-25).
 - **Server calls:** each step names its call. The number (API #7) is the one in `docs/API_ENDPOINTS_referencia.md` and `docs/API_ENDPOINTS.md`.
 - **Repository:** `Leci37/tuisku_strategy_store` (formerly `tuisku_Web_selling`), branch `_ztool_dev`, core zlecitool-core 0.37.0 (since 2026-12-06). Its main road is walked by `tests/test_flow.py` (find a strategy, its backtest, a free one home) and `tests/test_walkthrough.py` (buying) on every run; compared with the screen again on 2026-12-24.
+- **On sale:** since 2026-12-30, 11 of the catalogue's 94 (`catalogue/listed.json`: 8 on ADBE, 1 on META, 1 on PYPL and 1 on BTCUSDT; 9 paid, 2 free). The other 83 are not listed or sold; the page of one opens and says «No está a la venta», and whoever has it keeps it in Mis estrategias. What follows about the 94 is about the catalogue they were chosen from.
 - **Catalogue:** the 2026-10 one, 94 strategies (84 paid, 10 free) on 36 tickers, all published on 13 Oct 2026: 88 on 1Day and 6 crypto on 1Hour. The 49 intraday stock strategies left on 26 Oct 2026 (`catalogue/release.json` says which and why).
 - **From the core, since 0.23:** sign-in with an email link (0.26) and with a passkey (0.31), the account menu, the bottom bar's room measured by the core (0.28) and «Mis datos» (0.30).
 - **Replaces** the repository's former `docs/FLUJO_USUARIO.md`, the design's flow (export of 6 Oct; now `docs/design/FLUJO_USUARIO.md`).
@@ -156,22 +157,21 @@
 
 | Zone | What happens | Call |
 |---|---|---|
-| **Ticker strip** | 12 paid strategies in `hot` order: each ticker's best %, in turns (today starting with SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU). Not clickable. It doesn't move by itself: it scrolls sideways | API #2 `paid=1&sort=hot&size=12` |
+| **Ticker strip** | Up to 12 paid strategies in `hot` order: each ticker's best %, in turns (today the 9 paid ones on sale, starting with ADBE 2BV0, META 2BB0 and BTCUSDT 1SMA). Not clickable. It doesn't move by itself: it scrolls sideways | API #2 `paid=1&sort=hot&size=12` |
 | **Search** | Searches as you type in the name, ticker, indicator and key. Case-insensitive, ignores surrounding spaces. Matches word fragments: «eth» finds the 26 crypto ones, all named «… / TetherUS». Works inside the selected tab; switching tab keeps what was typed. Up to 100 characters, what the server accepts. While something is typed, the answer goes right under the notice and the bundles after it (EF-18). **Enter** (the phone keyboard's «Search») leaves the box and, if the answer is not in the upper half of the screen, brings it just under the bar. A search that finds nothing offers the nearest word, if the catalogue has one that finds something: «¿Querías decir NVIDIA?» for «nvida» (EF-25). A reload keeps the text and the tab, and so does Back after one; a new visit starts clean (EF-26) | API #2 `q=…` (100 at most), 150 ms after the last key; `near` in the answer. [Browser: that entry of its history] |
 | **Tabs** | In this order: Destacadas (`hot`, free ones included), Tasa de acierto (`win`, highest first), Acciones, Cripto, **Novedades · N** (published in the last `NEW_DAYS`, 30 days, counted by UTC day; N = `counts.new`, over the whole catalogue) and Gratis. All in `hot` order except Tasa de acierto. Novedades is hidden while N is 0, unless it is the selected tab: since the whole catalogue was published on 13 Oct 2026, from 13 Nov 2026 on (today). Clicking the selected tab fetches its first page again, with the current search | API #2 `tab=…` |
 | **List** | 24 cards. «Mostrando N de M», with the server's total | API #2 `size=24&page=1` |
 | **Ver más** | Adds the next 24. Only while more remain | API #2 `page=2…` |
-| **Overfitting notice** | Always visible. When it is known among how many tested strategies the catalogue's were chosen (`tried`), it ends with it: «Estas 94 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`) | API #1: `strategies` and `tried` (from `catalogue/release.json`) |
+| **Overfitting notice** | Always visible. When it is known among how many tested strategies the catalogue's were chosen (`tried`), it ends with it: «Estas 11 estrategias se eligieron entre 1531 probadas; sus cifras salen de datos que los modelos nunca vieron.» (`riskTried`), and with the filter they passed (`riskRule`) | API #1: `strategies` and `rule` (`catalogue/listed.json`) and `tried` (from `catalogue/release.json`) |
 
 Only the newest response counts: an old search arriving late doesn't overwrite the new one.
 
 ### Bundles and «Arma tu pack»
 
 - Bundles and the pack appear when API #4 arrives; until then, or if it fails (a notice), there is no «Packs» section.
-- **Catalogue bundles** (API #4, from `catalogue/bundles.json`). Today, three:
-  - «Top 5 por beneficio»: SNOW 1BOL, ADBE 2BV0, META 2BB0, AMD 1M00 and CRWD 1SQU, the first five of the strip; 249 US$ (loose, 365 US$: «Ahorra un 32 %»);
-  - «Inicio en cripto»: LTCUSDT 2BC0 and ADAUSDT 1C00; 119 US$ (loose, 142 US$: 16 %);
-  - «Pareja Amazon»: AMZN 1S00 and AMZN 2MV0, on 1Day; 119 US$ (loose, 138 US$: 14 %);
+- **Catalogue bundles** (API #4, from `catalogue/bundles.json`). Today, two (since 2026-12-30; the pictures still show the three of before):
+  - «Top 5 por beneficio»: ADBE 2BV0, META 2BB0, ADBE 2TV0, ADBE 2CM0 and ADBE 1BOL, the five paid ones with the best backtest; 249 US$ (loose, 361 US$: «Ahorra un 31 %»);
+  - «Pareja Adobe»: ADBE 2MT0 and ADBE 1ULT; 119 US$ (loose, 138 US$: 14 %);
   - each shows an icon per ticker, its name, «N estrategias · TICKERS», the crossed-out "before" (its strategies loose), the price and «Ahorra un N %»;
   - for icons and tickers, the page fetches each strategy it doesn't have yet (API #3);
   - a bundle that lost a strategy doesn't show, nor one that isn't cheaper than its strategies bought separately.
@@ -261,7 +261,7 @@ Card images are WebP thumbnails (API #6).
 **Filter panel** (📱 above the list). Each filter, sort or search change fetches the list again (API #2) 150 ms after the last change, with `facets=1` (histograms and counts); paging and «Ver más», without `facets`.
 - The count («94», with «estrategias mostradas» below; with one, «1 estrategia mostrada») and **Restablecer filtros**, the same as **Borrar filtros**: clears the ranges, dropdowns, «Solo GRATIS», the buyer's collection (EF-28) and the search, and folds what is open. Sort and view stay.
 - **Solo GRATIS** → `free=1`.
-- **A buyer's collection** (`collectionGuille`, since 2026-12-06) → `col=<name>`: a switch with a padlock, shown while the catalogue has a collection. On, the list, its count and the panel are those of that collection alone; off, the catalogue's, and nothing of the collection counts in the ranges, the dropdowns or the bars of the strategy page (since 2026-12-24, EF-16 and EF-17). Going to Lite turns it off, except for the account the collection is of: Lite shows no sign of it (EF-28). Whether everyone should see the switch is the owner's to decide (EF-4, [ESTADO.md](ESTADO.md)).
+- **A buyer's collection** (`collectionPrivate`, «Colección privada», since 2026-12-06; with its buyer's name until 2026-12-30) → `col=<name>`: a switch with a padlock, shown while the catalogue has a collection. On, the list, its count and the panel are those of that collection alone; off, the catalogue's, and nothing of the collection counts in the ranges, the dropdowns or the bars of the strategy page (since 2026-12-24, EF-16 and EF-17). Going to Lite turns it off, except for the account the collection is of: Lite shows no sign of it (EF-28). Whether everyone should see the switch is the owner's to decide (EF-4, [ESTADO.md](ESTADO.md)).
 - **16 ranges** → `<key>_min` / `<key>_max`. Keys: `np`, `price`, `npp`, `trades`, `win`, `pf`, `months`, `mlu`, `mlp`, `avg`, `avgp`, `bars`, `act`, `candles`, `prec` and `tree`.
   - Histograms and each bar's scale come from the server, from the catalogue: each bar runs from its strategies' minimum to maximum, rounded outward. With the 2026-10 catalogue: Operaciones cerradas 0–70, Beneficio neto ($) 0–5000 US$, Beneficio neto (%) 0–0,5 % and Actividad por vela 0–0,3.
   - Only the ranges the design makes logarithmic (Beneficio neto in $ and %, Factor de beneficio and Beneficio medio in $) can be, and only if their values span more than two orders of magnitude: today only Factor de beneficio (1–200).
@@ -361,6 +361,7 @@ Card images are WebP thumbnails (API #6).
 3. **Abrir en otra pestaña** (always `/s/<id>`, the overview) and **♡ Favoritas**: signed out, saved in this browser [Browser `edgefolio-favs-v1`]; signed in, on the account (API #21 to add, #22 to remove). No notice unless the server doesn't save it.
 4. **Tabs Ficha técnica | Cómo decide.** The address becomes `/s/<id>/tree`; the «Mira cómo decide esta estrategia» card also opens the tab.
 5. **Ficha técnica**, top to bottom:
+   - **«Qué compras exactamente»** (on a free one, «Qué te llevas exactamente»; since 2026-12-30, EF-33 and EF-34): when it expires, with how much money and since when it was tested, what its grade means, and that new versions are free until it expires. Each line without its figure is left out (API #3: `expiry`, `trade_usd`, `account_usd`, `tested_from`);
    - the Cómo decide card;
    - the timeframe to set in TradingView, by its menu name: «En TradingView, pon el gráfico en la temporalidad 1D.» (1h for 1Hour ones), like the install tutorial;
    - the overfitting notice;

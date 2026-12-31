@@ -1,7 +1,7 @@
 # Edgefolio (`edgefolio`) · the TradingView strategy shop
 
 The tuisku.ai shop, sold as **Edgefolio**: a catalogue of **TradingView strategies** (Pine Script v5; 94 in the
-October 2026 catalogue), each with its backtest. Browse them in a simple view, **Lite**, or filter them in **Pro**;
+October 2026 catalogue, 11 of them on sale since 2026-12-30), each with its backtest. Browse them in a simple view, **Lite**, or filter them in **Pro**;
 see how each one decides; buy with PayPal and download the script. The server prices every cart, captures the
 payment, and hands out paid scripts only through signed links that expire.
 
@@ -194,6 +194,7 @@ launching Chromium costs 1–2 s each time, and CI minutes are paid for (in Sola
 | `test_privacy.py` | Your data: what «Descargar mis datos» exports (the account's data and what was done without it with a proven email, proven here or in the core; never with an unproven one, nor another account's, nor a link or a hash); when the account is deleted, orders stay without who placed them and the rest goes; a deleted account's order is not captured; the alerts do not write to it |
 | `test_phone_bar.py` | in a Chromium, the phone's bottom bar with the core's hook (`data-zt-bottom`): the page leaves room for what it covers, and the footer stays above it; a toast never covers an open dialog; on a desktop, no bar and no room |
 | `test_pricing.py`, `test_bundles.py` | prices only from the catalogue; tiers and code added with the 70 % cap; flat-price codes; bundles and the pack; a strategy never twice; the published bundles, each cheaper than its strategies bought one by one |
+| `test_on_sale.py` | `catalogue/listed.json`: what is off sale is not listed, sold or given, and whoever has it keeps it; the published list passes its own rule; «Qué compras exactamente» on the strategy page, on a phone and in every language |
 | `test_search.py` | filters, sorting, pages and histograms against the real catalogue; that they are fast; the grade by `GRADE_CUTOFFS`; what `/api/config` says (out of how many tried, `tried`); the indicator's explanation in the language `ind_lang` asks for |
 | `test_orders.py` | paying and downloading; the PayPal amount checked; links that expire and get used up (also at once); the receipt with links only for the browser that bought, the account that bought or the one that proved the email; what the account already owns (also through its proven emails and its free strategies) is not sold on its own again (`errAlreadyOwned`), never because of another account's purchase |
 | `test_receipt.py` | the receipt by email: once per order, in the page's language, line by line; without a public address it is not sent and the payment goes on |
@@ -552,7 +553,8 @@ with why. The page states that `tried` in the overfitting notice. If the package
 the rest and copied to `catalogue/`; while no strategy has a figure, the page says nothing about «Desde su
 publicación». Everything is written first next to its place and renamed at the end: a failure halfway leaves the
 shop as it was (if renaming, the last step, fails, it says how many files were already in place: import again).
-Finally it empties the WebP thumbnails, says which bundles in `catalogue/bundles.json` lose a strategy (the shop
+Finally it empties the WebP thumbnails, says how many of the new catalogue `catalogue/listed.json` puts on sale (none of
+a new one until its ids are written there, by the owner's choice), which bundles in `catalogue/bundles.json` lose a strategy (the shop
 leaves the whole bundle out: change or remove it) and reminds you to **restart the shop**, which reads the catalogue
 at start-up. Then `pytest`. What is published (`catalogue/`, `static/assets/`) goes in the repo; the scripts, in the
 private folder of the machine where you import.
@@ -712,7 +714,9 @@ static/                    the page as it is (not compiled): js/ (Preact + htm, 
                            charts and one preview per strategy, icons)
 i18n/ui.json               the shop's texts, in 8 languages
 catalogue/                 catalogue.csv, indicators.csv, bundles.json, fx.json; contract.json (the contract
-                           with the generator); release.json (which generator run the catalogue comes from:
+                           with the generator); listed.json (which of its
+                           strategies are on sale, chosen by the owner; without it, all of them);
+                           release.json (which generator run the catalogue comes from:
                            written by a package import); levels.json (each script's levels, for the tree:
                            the import and `levels`); publish.py (the bridge with the generator) and previews.py
 tests/                     the tests (above)

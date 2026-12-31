@@ -124,7 +124,7 @@ function proVals(c, seg) {
   });
   Object.keys(RANGES).forEach(k => { if (isOn(s.rg[k])) { const sl = slider(k); chips.push({ label: sl.label + ': ' + sl.loLabel + ' – ' + sl.hiLabel, clear: sl.clear }); } });
   if (s.freeOnly) chips.push({ label: tx.onlyFree, clear: () => app.setState({ freeOnly: false }) });
-  if (s.col) chips.push({ label: tx.collectionGuille, clear: () => app.setState({ col: '' }) });
+  if (s.col) chips.push({ label: tx.collectionPrivate, clear: () => app.setState({ col: '' }) });
   if (q) chips.push({ label: '“' + q + '”', clear: () => app.setState({ q: '' }) });
 
   const rows = s.pro || [];

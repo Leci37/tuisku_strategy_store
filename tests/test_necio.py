@@ -371,15 +371,15 @@ def test_clearing_the_filters_and_lite_leave_the_buyers_collection(real_app, chr
         try:
             page.add_init_script(TOUR_SEEN + "try { localStorage.setItem('tuisku-sf-mode', 'pro'); } catch (e) {}")
             tab.goto("/")
-            switch = page.locator("button[role=switch]").filter(has_text=es("collectionGuille"))
+            switch = page.locator("button[role=switch]").filter(has_text=es("collectionPrivate"))
             assert switch.get_attribute("aria-checked") == "false"
             switch.click()
             on = "b => [...document.querySelectorAll('button[role=switch]')].find(e => e.innerText.includes(b[0])).ariaChecked === b[1]"
-            page.wait_for_function(on, arg=[es("collectionGuille"), "true"])
+            page.wait_for_function(on, arg=[es("collectionPrivate"), "true"])
             page.get_by_role("button", name=es("clearAll"), exact=True).click()
-            page.wait_for_function(on, arg=[es("collectionGuille"), "false"])
+            page.wait_for_function(on, arg=[es("collectionPrivate"), "false"])
             switch.click()                       # on again, and to Lite with it
-            page.wait_for_function(on, arg=[es("collectionGuille"), "true"])
+            page.wait_for_function(on, arg=[es("collectionPrivate"), "true"])
             with page.expect_response(lambda r: "/api/strategies?" in r.url and "tab=" in r.url) as lite:
                 page.get_by_role("radio", name="Lite").click()
             assert "col=" not in lite.value.url

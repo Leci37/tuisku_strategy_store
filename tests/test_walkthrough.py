@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """El camino de compra de punta a punta, a clics, en un Chromium de verdad (el kit del núcleo,
-``testing.mobile``) sobre el catálogo de verdad (``real_app``): lo que tools/screenshots.py recorre fuera de
+``testing.mobile``) sobre el catálogo de verdad (``shipped_app``): lo que tools/screenshots.py recorre fuera de
 pytest, aquí en cada vuelta y en la CI.
 
 Sin cuenta: Lite, «Comprar» en una ficha → el buscador → la página de otra estrategia y «Añadir al carrito» →
@@ -43,9 +43,9 @@ def picks(app):
     raise AssertionError("ninguna estrategia de pago es la primera de la búsqueda de su ticker")
 
 
-def test_buy_by_clicking_then_see_it_in_my_strategies(real_app, chromium):
-    card, searched, found = picks(real_app)
-    with mobile.serve(real_app) as live:
+def test_buy_by_clicking_then_see_it_in_my_strategies(shipped_app, chromium):
+    card, searched, found = picks(shipped_app)
+    with mobile.serve(shipped_app) as live:
         tab = mobile.open_page(chromium, live, "laptop")
         page = tab.page
         try:

@@ -117,10 +117,13 @@ class Index:
         self.crypto = to_mask(r["market"] == "crypto" for r in rows)
         # a buyer's collection: its strategies are listed only when it is asked for (col=), and then only them
         self.collections = masks_by([r["collection"] or None for r in rows])
-        self.catalogue_own = self.everything & ~to_mask(bool(r["collection"]) for r in rows)
+        # and what is not on sale (listed.json) is never listed: only its page opens, for whoever has it
+        self.catalogue_own = to_mask(s.for_sale for s in self.strategies)
         # the bars of the ranges, for the catalogue's own ("") and for each collection: with a hidden collection's
         # values in them, the catalogue's strategies were squeezed into a corner (EF-17, 2026-12-24)
-        self.scales = {name: self._scales([r["collection"] == name for r in rows]) for name in ["", *self.collections]}
+        self.scales = {name: self._scales([r["collection"] == name if name else s.for_sale
+                                          for r, s in zip(rows, self.strategies)])
+                       for name in ["", *self.collections]}
         self.order = {k: sorted(range(self.n), key=lambda i, f=field: (rows[i][f] is None, -(rows[i][f] or 0)))
                       for k, field in SORTS.items()}
         self.tickers = [r["ticker"] for r in rows]

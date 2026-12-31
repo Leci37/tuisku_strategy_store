@@ -3,29 +3,20 @@
     "key": "top5",
     "name_key": "bundleTop",
     "ids": [
-      "SNOW_1Day_1BOL_7abec5de",
       "ADBE_1Day_2BV0_dcb45328",
       "META_1Day_2BB0_2e69d656",
-      "AMD_1Day_1M00_c7520cc7",
-      "CRWD_1Day_1SQU_411cb608"
+      "ADBE_1Day_2TV0_43248983",
+      "ADBE_1Day_2CM0_4fc647a5",
+      "ADBE_1Day_1BOL_e28441dc"
     ],
     "price": 249
   },
   {
-    "key": "crypto",
-    "name_key": "bundleCrypto",
+    "key": "adbe",
+    "name_key": "bundleAdbe",
     "ids": [
-      "LTCUSDT_1Day_2BC0_80a8b285",
-      "ADAUSDT_1Day_1C00_ab4657ca"
-    ],
-    "price": 119
-  },
-  {
-    "key": "amzn",
-    "name_key": "bundleAmzn",
-    "ids": [
-      "AMZN_1Day_1S00_b5c2ac97",
-      "AMZN_1Day_2MV0_409ce050"
+      "ADBE_1Day_2MT0_48ec91b0",
+      "ADBE_1Day_1ULT_ed715ba4"
     ],
     "price": 119
   }

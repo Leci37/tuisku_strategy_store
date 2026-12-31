@@ -19,7 +19,7 @@ CONTACT_EMAIL         la dirección que la página da para los problemas (sales@
 GRADE_CUTOFFS         las operaciones cerradas de las notas A, B y C (100,50,25); con menos, D
 LIST_INTRADAY_STOCKS  1: el import publica también las estrategias intradía de acciones (por defecto, no)
 COLLECTION_USERS      accounts that start with a collection ticked (the catalogue's "collection" column: a buyer's
-                      strategies, hidden unless asked for): "<user id>=<collection>", comma separated ("42=guille")
+                      strategies, hidden unless asked for): "<user id>=<collection>", comma separated ("42=private")
 EDGEFOLIO_BAG_DIR     bag mode: the private folder of one buyer's bag of bots (relative: inside the tool's data
                       folder; never static/). Set, this instance is not the shop: it runs tool.bag.json (a
                       business ficha, invite-only) and serves only the bag (edgefolio/bag.py). Unset (the
@@ -101,6 +101,7 @@ class Settings:
     fx: Path = CATALOGUE / "fx.json"           # cambios de ejemplo, hasta que haya los del día
     since_release: Path = CATALOGUE / "since_release.csv"
     levels: Path = CATALOGUE / "levels.json"   # los niveles de cada script, para el árbol (levels.py)
+    listed: Path = CATALOGUE / "listed.json"   # which strategies are on sale; without it, the whole catalogue
     static: Path = STATIC
     discount_codes: dict = field(default_factory=dict)
     flat_price_codes: dict = field(default_factory=dict)
@@ -178,12 +179,12 @@ class Settings:
 
 
 def _collection_users(raw: str) -> dict:
-    """"42=guille,57=guille" -> {42: "guille", 57: "guille"}; a pair that is not an id and a name stops the start."""
+    """"42=private,57=private" -> {42: "private", 57: "private"}; a pair that is not an id and a name stops the start."""
     out = {}
     for pair in filter(None, (p.strip() for p in raw.split(","))):
         user, _, name = pair.partition("=")
         if not user.strip().isdigit() or not name.strip().isidentifier():
-            raise ValueError(f"COLLECTION_USERS: {pair!r} is not <account id>=<collection> (42=guille)")
+            raise ValueError(f"COLLECTION_USERS: {pair!r} is not <account id>=<collection> (42=private)")
         out[int(user)] = name.strip()
     return out
 

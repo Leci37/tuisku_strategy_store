@@ -217,15 +217,15 @@
     "ar": "إعادة ضبط عوامل التصفية",
     "hi": "फ़िल्टर रीसेट करें"
   },
-  "collectionGuille": {
-    "es": "Estrategias de Guille (temporal)",
-    "en": "Guille's strategies (temporary)",
-    "pt": "Estratégias do Guille (temporário)",
-    "fr": "Stratégies de Guille (temporaire)",
-    "de": "Guilles Strategien (vorübergehend)",
-    "zh": "Guille 的策略（临时）",
-    "ar": "استراتيجيات Guille (مؤقت)",
-    "hi": "Guille की रणनीतियाँ (अस्थायी)"
+  "collectionPrivate": {
+    "es": "Colección privada",
+    "en": "Private collection",
+    "pt": "Coleção privada",
+    "fr": "Collection privée",
+    "de": "Private Sammlung",
+    "zh": "私人收藏",
+    "ar": "مجموعة خاصة",
+    "hi": "निजी संग्रह"
   },
   "onlyFree": {
     "es": "Solo GRATIS",
@@ -483,6 +483,23 @@
       "other": "اختيرت هذه الاستراتيجيات وعددها {n} من بين {m} استراتيجية جرى اختبارها، وأرقامها مأخوذة من بيانات لم ترها النماذج قط."
     },
     "hi": "ये {n} रणनीतियाँ {m} परखी गई रणनीतियों में से चुनी गई हैं, और इनके आँकड़े ऐसे डेटा से हैं जिसे मॉडलों ने कभी नहीं देखा।"
+  },
+  "riskRule": {
+    "es": "Todas pasan este filtro en su prueba: {n} operaciones o más, ganar al menos {pf} por cada 1 que pierden y superar al {pct} de sus copias al azar. Pasarlo no promete nada.",
+    "en": "Each one passes this filter in its test: {n} trades or more, winning at least {pf} for every 1 lost, and beating {pct} of its random copies. Passing it promises nothing.",
+    "pt": "Todas passam este filtro no seu teste: {n} operações ou mais, ganhar pelo menos {pf} por cada 1 que perdem e superar {pct} das suas cópias aleatórias. Passá-lo não promete nada.",
+    "fr": "Toutes passent ce filtre lors de leur test : {n} trades ou plus, gagner au moins {pf} pour 1 perdu et battre {pct} de leurs copies aléatoires. Le passer ne promet rien.",
+    "de": "Jede besteht im Test diesen Filter: mindestens {n} Trades, mindestens {pf} Gewinn je 1 Verlust und besser als {pct} ihrer Zufallskopien. Das verspricht nichts.",
+    "zh": "每个策略都在测试中通过了这一筛选：至少 {n} 笔交易，每亏损 1 至少盈利 {pf}，并胜过 {pct} 的随机副本。通过筛选并不保证任何结果。",
+    "ar": {
+      "zero": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقة أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء.",
+      "one": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقة أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء.",
+      "two": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقة أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء.",
+      "few": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقات أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء.",
+      "many": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقة أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء.",
+      "other": "اجتازت كلها هذا المعيار في اختبارها: {n} صفقة أو أكثر، وربح {pf} على الأقل مقابل كل 1 خسارة، والتفوق على {pct} من نسخها العشوائية. واجتيازه لا يعد بشيء."
+    },
+    "hi": "हर रणनीति ने अपने परीक्षण में यह फ़िल्टर पार किया है: {n} या ज़्यादा ट्रेड, हर 1 के नुकसान पर कम से कम {pf} का मुनाफ़ा, और अपनी {pct} बेतरतीब प्रतियों से बेहतर नतीजा। इसे पार करना किसी नतीजे का वादा नहीं है।"
   },
   "contactProblems": {
     "es": "¿Problemas? {e}",
@@ -1076,25 +1093,15 @@
     "ar": "أفضل 5 حسب الربح",
     "hi": "मुनाफ़े के हिसाब से टॉप 5"
   },
-  "bundleCrypto": {
-    "es": "Inicio en cripto",
-    "en": "Crypto starter",
-    "pt": "Arranque cripto",
-    "fr": "Démarrage crypto",
-    "de": "Krypto-Einstieg",
-    "zh": "加密入门",
-    "ar": "بداية العملات المشفرة",
-    "hi": "क्रिप्टो स्टार्टर"
-  },
-  "bundleAmzn": {
-    "es": "Pareja Amazon",
-    "en": "Amazon pair",
-    "pt": "Par Amazon",
-    "fr": "Duo Amazon",
-    "de": "Amazon-Duo",
-    "zh": "亚马逊双策略",
-    "ar": "ثنائي Amazon",
-    "hi": "Amazon जोड़ी"
+  "bundleAdbe": {
+    "es": "Pareja Adobe",
+    "en": "Adobe pair",
+    "pt": "Par Adobe",
+    "fr": "Duo Adobe",
+    "de": "Adobe-Duo",
+    "zh": "Adobe 双策略",
+    "ar": "ثنائي Adobe",
+    "hi": "Adobe जोड़ी"
   },
   "nStrategies": {
     "es": {
@@ -1869,6 +1876,176 @@
     "zh": "版本",
     "ar": "الإصدارات",
     "hi": "वर्ज़न"
+  },
+  "getTitle": {
+    "es": "Qué compras exactamente",
+    "en": "What exactly you buy",
+    "pt": "O que compras exatamente",
+    "fr": "Ce que vous achetez exactement",
+    "de": "Was du genau kaufst",
+    "zh": "你购买的具体内容",
+    "ar": "ما الذي تشتريه بالضبط",
+    "hi": "आप ठीक-ठीक क्या ख़रीदते हैं"
+  },
+  "getTitleFree": {
+    "es": "Qué te llevas exactamente",
+    "en": "What exactly you get",
+    "pt": "O que levas exatamente",
+    "fr": "Ce que vous obtenez exactement",
+    "de": "Was du genau bekommst",
+    "zh": "你获得的具体内容",
+    "ar": "ما الذي تحصل عليه بالضبط",
+    "hi": "आपको ठीक-ठीक क्या मिलता है"
+  },
+  "getTitleOff": {
+    "es": "Hasta cuándo vale y cómo se probó",
+    "en": "How long it works and how it was tested",
+    "pt": "Até quando funciona e como foi testada",
+    "fr": "Jusqu’à quand elle marche et comment elle a été testée",
+    "de": "Wie lange sie läuft und wie sie getestet wurde",
+    "zh": "有效期与测试方式",
+    "ar": "مدة عملها وكيفية اختبارها",
+    "hi": "यह कब तक चलती है और कैसे परखी गई"
+  },
+  "getExpires": {
+    "es": "Caduca el {date}",
+    "en": "Expires on {date}",
+    "pt": "Expira a {date}",
+    "fr": "Expire le {date}",
+    "de": "Läuft am {date} ab",
+    "zh": "{date} 到期",
+    "ar": "تنتهي في {date}",
+    "hi": "{date} को समाप्त"
+  },
+  "getExpiresText": {
+    "es": "Desde ese día no abre operaciones nuevas.",
+    "en": "From that day it opens no new trades.",
+    "pt": "A partir desse dia não abre operações novas.",
+    "fr": "À partir de ce jour, elle n’ouvre plus de nouveaux trades.",
+    "de": "Ab diesem Tag eröffnet sie keine neuen Trades mehr.",
+    "zh": "从这一天起，不再开新仓。",
+    "ar": "من ذلك اليوم لا تفتح صفقات جديدة.",
+    "hi": "उस दिन से यह नए ट्रेड नहीं खोलती।"
+  },
+  "getExpired": {
+    "es": "Caducó el {date}",
+    "en": "Expired on {date}",
+    "pt": "Expirou a {date}",
+    "fr": "A expiré le {date}",
+    "de": "Am {date} abgelaufen",
+    "zh": "已于 {date} 到期",
+    "ar": "انتهت في {date}",
+    "hi": "{date} को समाप्त हो गई"
+  },
+  "getExpiredText": {
+    "es": "Ya no abre operaciones nuevas.",
+    "en": "It no longer opens new trades.",
+    "pt": "Já não abre operações novas.",
+    "fr": "Elle n’ouvre plus de nouveaux trades.",
+    "de": "Sie eröffnet keine neuen Trades mehr.",
+    "zh": "不再开新仓。",
+    "ar": "لم تعد تفتح صفقات جديدة.",
+    "hi": "यह अब नए ट्रेड नहीं खोलती।"
+  },
+  "getSize": {
+    "es": "Probada con {trade} en cada operación",
+    "en": "Tested with {trade} in each trade",
+    "pt": "Testada com {trade} em cada operação",
+    "fr": "Testée avec {trade} par trade",
+    "de": "Getestet mit {trade} pro Trade",
+    "zh": "测试时每笔交易投入 {trade}",
+    "ar": "اختُبرت بمبلغ {trade} في كل صفقة",
+    "hi": "हर ट्रेड में {trade} के साथ परखी गई"
+  },
+  "getSizeText": {
+    "es": "Resultado de la prueba: {np}. El {npp} es sobre una cuenta de {account}.",
+    "en": "Test result: {np}. The {npp} is on an account of {account}.",
+    "pt": "Resultado do teste: {np}. Os {npp} são sobre uma conta de {account}.",
+    "fr": "Résultat du test : {np}. Les {npp} portent sur un compte de {account}.",
+    "de": "Testergebnis: {np}. Die {npp} beziehen sich auf ein Konto von {account}.",
+    "zh": "测试结果：{np}。{npp} 是按 {account} 的账户计算的。",
+    "ar": "نتيجة الاختبار: {np}. والنسبة {npp} محسوبة على حساب قيمته {account}.",
+    "hi": "परीक्षण का नतीजा: {np}। {npp} की गणना {account} के खाते पर है।"
+  },
+  "getTested": {
+    "es": "Probada con precios desde el {date}",
+    "en": "Tested on prices from {date}",
+    "pt": "Testada com preços desde {date}",
+    "fr": "Testée sur les prix depuis le {date}",
+    "de": "Getestet mit Kursen ab dem {date}",
+    "zh": "使用自 {date} 起的价格测试",
+    "ar": "اختُبرت على أسعار تبدأ من {date}",
+    "hi": "{date} से आगे की क़ीमतों पर परखी गई"
+  },
+  "getTestedText": {
+    "es": "El modelo no los había visto al entrenarse.",
+    "en": "The model had not seen them in training.",
+    "pt": "O modelo não os tinha visto no treino.",
+    "fr": "Le modèle ne les avait pas vus à l’entraînement.",
+    "de": "Das Modell hatte sie im Training nicht gesehen.",
+    "zh": "模型训练时从未见过这些价格。",
+    "ar": "لم يرها النموذج أثناء التدريب.",
+    "hi": "मॉडल ने प्रशिक्षण में इन्हें नहीं देखा था।"
+  },
+  "getGrade": {
+    "es": "Nota {g}",
+    "en": "Grade {g}",
+    "pt": "Nota {g}",
+    "fr": "Note {g}",
+    "de": "Note {g}",
+    "zh": "等级 {g}",
+    "ar": "التقييم {g}",
+    "hi": "ग्रेड {g}"
+  },
+  "getNew": {
+    "es": "Versiones nuevas, gratis hasta que caduque",
+    "en": "New versions, free until it expires",
+    "pt": "Versões novas, grátis até expirar",
+    "fr": "Nouvelles versions gratuites jusqu’à l’expiration",
+    "de": "Neue Versionen kostenlos bis zum Ablauf",
+    "zh": "到期前，新版本免费",
+    "ar": "الإصدارات الجديدة مجانية حتى تنتهي",
+    "hi": "समाप्त होने तक नए वर्ज़न मुफ़्त"
+  },
+  "getNewText": {
+    "es": "Cada enlace dura {days}. En Mis estrategias pides otro sin pagar.",
+    "en": "Each link lasts {days}. In My strategies you get another at no cost.",
+    "pt": "Cada ligação dura {days}. Em As minhas estratégias pedes outra sem pagar.",
+    "fr": "Chaque lien dure {days}. Dans Mes stratégies, vous en demandez un autre sans payer.",
+    "de": "Jeder Link gilt {days}. Unter Meine Strategien holst du dir kostenlos einen neuen.",
+    "zh": "每个链接有效期为 {days}。可在“我的策略”中免费获取新链接。",
+    "ar": "يدوم كل رابط {days}. ومن استراتيجياتي تطلب رابطا آخر دون دفع.",
+    "hi": "हर लिंक {days} तक चलता है। मेरी रणनीतियाँ में आप बिना भुगतान दूसरा ले सकते हैं।"
+  },
+  "chargedUsd": {
+    "es": "Se cobran {usd}",
+    "en": "You are charged {usd}",
+    "pt": "São cobrados {usd}",
+    "fr": "Montant débité : {usd}",
+    "de": "Abgebucht werden {usd}",
+    "zh": "实际收取 {usd}",
+    "ar": "يُحصَّل {usd}",
+    "hi": "{usd} लिए जाएँगे"
+  },
+  "offSaleTitle": {
+    "es": "No está a la venta",
+    "en": "Not for sale",
+    "pt": "Não está à venda",
+    "fr": "Pas en vente",
+    "de": "Nicht im Verkauf",
+    "zh": "暂不出售",
+    "ar": "ليست معروضة للبيع",
+    "hi": "बिक्री के लिए नहीं"
+  },
+  "offSaleText": {
+    "es": "Si ya es tuya, la tienes en Mis estrategias.",
+    "en": "If it is already yours, it is in My strategies.",
+    "pt": "Se já é tua, está em As minhas estratégias.",
+    "fr": "Si elle est déjà à vous, elle est dans Mes stratégies.",
+    "de": "Gehört sie dir schon, findest du sie unter Meine Strategien.",
+    "zh": "如果你已拥有，可在“我的策略”中找到。",
+    "ar": "إن كانت لك بالفعل فستجدها في استراتيجياتي.",
+    "hi": "अगर यह पहले से आपकी है, तो यह मेरी रणनीतियाँ में है।"
   },
   "v2note": {
     "es": "Reconstrucción: indicadores iguales que en TradingView; Ichimoku sin precios futuros.",

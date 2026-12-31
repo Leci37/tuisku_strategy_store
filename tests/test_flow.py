@@ -26,9 +26,9 @@ def button(page, text: str):
 
 
 @pytest.fixture
-def free_scripts(real_app):
+def free_scripts(shipped_app):
     """A script for each free strategy in the private folder, as on a server that has them; gone afterwards."""
-    shop = of(real_app)
+    shop = of(shipped_app)
     folder = shop.settings.strategies_dir
     folder.mkdir(parents=True, exist_ok=True)
     made = []
@@ -50,10 +50,10 @@ def take_home(page, name: str) -> None:
     assert download.value.path().read_bytes() == ONE_TREE.encode("utf-8")
 
 
-def test_find_a_strategy_see_its_backtest_and_take_a_free_one_home_twice(real_app, chromium, free_scripts):
-    looked_at = real_app.test_client().get("/api/strategies?tab=hot&size=24&q=bitcoin").json["rows"][0]
-    free = real_app.test_client().get("/api/strategies?tab=free&size=24").json["rows"]
-    with mobile.serve(real_app) as live:
+def test_find_a_strategy_see_its_backtest_and_take_a_free_one_home_twice(shipped_app, chromium, free_scripts):
+    looked_at = shipped_app.test_client().get("/api/strategies?tab=hot&size=24&q=bitcoin").json["rows"][0]
+    free = shipped_app.test_client().get("/api/strategies?tab=free&size=24").json["rows"]
+    with mobile.serve(shipped_app) as live:
         tab = mobile.open_page(chromium, live, "laptop")
         page = tab.page
         try:

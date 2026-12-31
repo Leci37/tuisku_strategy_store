@@ -366,7 +366,9 @@ def test_a_phone_shows_the_tab_that_is_on_and_a_search_can_leave_it(shipped_app,
             # (the reload brings back 2 px of its own, also without showTab)
             assert page.evaluate("() => scrollY") < 10, "only the row of tabs moves"
             page.locator("input[data-search=lite]").fill("bitcoin")
-            page.locator("[data-ef-empty] [data-ef-all]").click()
+            everywhere = page.locator("[data-ef-empty] [data-ef-all]")
+            assert everywhere.inner_text().strip() == "Buscar en toda la tienda"
+            everywhere.click()
             page.get_by_text(re.compile("^Mostrando 1 de 1$")).wait_for()
             assert page.locator("#app [role=tab][aria-selected=true]").inner_text() == "Destacadas"
             assert page.locator("[data-ef-empty]").count() == 0

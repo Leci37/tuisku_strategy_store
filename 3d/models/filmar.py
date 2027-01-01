@@ -4,7 +4,8 @@
 
 - **MP4** (``--mp4`` with the colour behind it): 30 pictures a second, seen in every phone, and the lightest. The first choice.
 - **WebP**, clear background, 15 pictures a second: for a place whose colour changes. It lowers its quality until it
-  weighs ``--kb`` and, if that is not enough, its size (never below ``--least``, 240); its name says the size it has.
+  weighs ``--kb`` and, if that is not enough, its size (never below ``--least``, 240); its name says
+  the size it has. Only then, 10 pictures a second instead of 15.
 - **``…_quieta.webp``**: the last picture, for who asks for less movement and while the film loads.
 
 ``<id>!<movement>`` films one movement from start to end, then rests. ``<id>!quieto`` films what the model does on its own, for
@@ -53,18 +54,18 @@ def write(out, name, turns, pics, fps, opt):
     """One film. A WebP over ``--kb`` loses quality first; then, size, step by step down to ``--least`` (240): small and clean before big and dirty."""
     full, most = pics[0].width, float(opt["kb"]); rest = 0 if turns else float(opt["rest"])
     sizes = [s for s in (full, *(round(full * k / 20) * 2 for k in (9, 8.25, 7.5))) if s >= min(full, int(opt["least"]))]
-    for px, q in [(s, q) for s in sizes for q in ((70, 56, 46) if s != sizes[-1] else (70, 56, 46, 36, 28))]:
+    for px, q, hop in [(s, q, 2) for s in sizes for q in ((70, 56, 46) if s != sizes[-1] else (70, 56, 46, 36, 28))] + [(sizes[-1], q, 3) for q in (70, 46, 36, 28)]:
         small = [clean(im if px == full else im.resize((px, px), Image.Resampling.LANCZOS), edge(px)) for im in pics] if q == 70 else small
-        half = small[::2] if turns or len(small) % 2 else small[::2] + small[-1:]; tape = io.BytesIO()
-        half[0].save(tape, "WEBP", save_all=True, append_images=half[1:], duration=[round(2000 / fps)] * (len(half) - 1) + [round(2000 / fps + rest * 1000)], loop=0 if turns or "again" in opt else 1, quality=q, alpha_quality=min(60, q), method=4, minimize_size=True)
-        kb = tape.tell() / 1024
+        half = small[::hop] + ([] if turns or not (len(small) - 1) % hop else small[-1:]); tape = io.BytesIO()
+        half[0].save(tape, "WEBP", save_all=True, append_images=half[1:], duration=[round(1000 * hop / fps)] * (len(half) - 1) + [round(1000 * hop / fps + rest * 1000)], loop=0 if turns or "again" in opt else 1, quality=q, alpha_quality=min(60, q), method=4, minimize_size=True)
+        kb = len(tape.getvalue()) / 1024
         if kb <= most:
             break
     for old in out.glob(f"{name}_[0-9]*"):
         old.unlink()
     (out / f"{name}_{px}.webp").write_bytes(tape.getvalue()); small[0 if turns else -1].save(out / f"{name}_{px}_quieta.webp", quality=86, method=5)
     size, file, pics = px, out / f"{name}_{full}.webp", [clean(im, edge(full)) for im in pics]
-    line = [f"{name}: {len(pics) / fps:.1f} s", f"WebP {size} px, {kb:.0f} KB (quality {q})" + (f", OVER {most:.0f}" if kb > most else "")]
+    line = [f"{name}: {len(pics) / fps:.1f} s", f"WebP {size} px, {fps / hop:.0f} a second, {kb:.0f} KB (quality {q})" + (f", OVER {most:.0f}" if kb > most else "")]
     if "mp4" in opt:
         tmp, video = pathlib.Path(tempfile.mkdtemp()), file.with_suffix(".mp4")
         for k, im in enumerate(pics + [pics[-1]] * round(rest * fps)):

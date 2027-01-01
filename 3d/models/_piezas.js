@@ -158,7 +158,7 @@
     return j;
   };
   /* Its flaps, from closed (0) to open (1). */
-  E.flaps = (a, name, u, v = u) => { a(name + "F", "rx", 2.35 * u); a(name + "B", "rx", 2.35 * u); a(name + "L", "rx", 2.2 * v); a(name + "R", "rx", 2.2 * v); };
+  E.flaps = (a, name, u, v = u) => { a(name + "F", "rx", 3.06 * u); a(name + "B", "rx", 2.35 * u); a(name + "L", "rx", 2.2 * v); a(name + "R", "rx", 2.2 * v); };
 
   /* An envelope. ``<name>`` its body, centred, ``<name>Solapa`` its flap (0 open and up, as it rests) and, inside, whatever
      the scene hangs from ``<name>``. ``E.shut(a, name, u)`` closes it. */

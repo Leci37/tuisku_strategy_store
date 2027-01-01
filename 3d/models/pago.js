@@ -12,10 +12,10 @@
   K.define("pack", scene({
     name: "Pago hecho: se abre el pack", floor: [1.9, 1.3], q: .7,
     build(K) {
-      const r = K.rig(); E.pack(r, "caja", r.body, [0, 0, 0]); for (const [n, v] of [["F", 2.35], ["B", 2.35], ["L", 2.2], ["R", 2.2]]) r["caja" + n].rotation.x = v;
+      const r = K.rig(); E.pack(r, "caja", r.body, [0, 0, 0]); for (const [n, v] of [["F", 3.06], ["B", 2.35], ["L", 2.2], ["R", 2.2]]) r["caja" + n].rotation.x = v;
       FAN.forEach((f, i) => { const j = r.add("hoja" + i, r.body, f.rest.slice(0, 3)); j.rotation.z = f.rest[5]; E.file(j, f.kind, { h: .74 }); });
       const t = r.add("cinta", r.body, [0, .69, 0]); t.scale.setScalar(.001); const on = E.on(t); on(S.rbox(.98, .007, .13, .003, 1), C.AQUA, "satin"); for (const d of [-1, 1]) on(S.rbox(.007, .16, .13, .003, 1), C.AQUA, "satin", { p: [d * .487, -.078, 0] });
-      const v = r.add("visto", r.body, [.42, .6, .36]); E.badge(v, "check", .15, C.GREEN); return r;
+      const v = r.add("visto", r.body, [.45, .4, .36]); E.badge(v, "check", .15, C.GREEN); return r;
     },
     moves: {
       abrir: { dur: 2.8, label: "Se abre", f(a, k, t) {

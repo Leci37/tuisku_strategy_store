@@ -30,13 +30,13 @@
     W.asks.forEach((_, i) => { const X = (i % 2) * 200 + 169, Y = Math.floor(i / 2) * 97.3 + 46; P.line(["#15803d", .58, 0, .35], 5, c => c.arc(X, Y, 15, PI * 1.02, PI * 1.45)); P.line(["#c0392b", .58, 0, .35], 5, c => c.arc(X, Y, 15, PI * 1.55, PI * 1.98)); });
     [[W.yes, "#e8f7ef", "#15803d"], [W.no, "#fdecea", "#c0392b"]].forEach(([s, soft, dark], i) => { const X = 200 + i * 60, Y = 100; P.rect([soft, .5, 0, .4], X, Y, 60, 34); P.write([dark, .64, 0, .35], s, X + 30, Y + 26, 26, { most: 48 }); });
     /* the tray: as wide as 2.2 units */
-    P.rect(["#13233d", .5, 0, .28], 0, 200, 400, 30); [[W.buy, "#8fe3b4"], [W.wait, "#a9e3f1"], [W.wait, "#a9e3f1"], [W.sell, "#ffb3a8"]].forEach(([s, c], i) => P.write([c, .66, 0, .35], s, 200 + BIG.cups[i][0] * 181.8, 222, 20, { most: 94 }));
+    P.rect(["#13233d", .5, 0, .28], 0, 200, 400, 30); [[W.buy, "#8fe3b4"], [W.wait, "#a9e3f1"], [W.wait, "#a9e3f1"], [W.sell, "#ffb3a8"]].forEach(([s, c], i) => P.write([c, .66, 0, .35], s, 200 + BIG.cups[i][0] * 181.8, 221, 16.5, { most: 82 }));
   }, .005);
   const on = (r, j) => E.on(j);
 
   /* A box that asks: its funnel above, its two ways out below and the needle (``aguja<i>``). */
   function card(r, q, i, paper, lock) {
-    const [x, y, w, h] = q.cards[i], j = r.add("caja" + i, r.body, [x, y, 0]), p = E.on(j), d = .24, mouth = S.lathe([[.07, 0], [.07, .012], [.105, .05, .012], [.118, .05, .006], [.085, .002]], { seg: 26, n: 2 });
+    const [x, y, w, h] = q.cards[i], j = r.add("caja" + i, r.body, [x, y, 0]), p = E.on(j), d = .24, mouth = S.lathe([[.085, .002], [.118, .05, .006], [.105, .05, .012], [.07, .012], [.07, 0]], { seg: 26, n: 2 });
     p(S.rbox(w, h, d, .045, 3), C.PAPER, "shell"); p(mouth, C.STEEL, "steel", { p: [0, h / 2 - .005, 0] }); for (const s of [-1, 1]) p(mouth, C.STEEL, "steel", { p: [s * w * .25, -h / 2 + .006, 0], r: [PI, 0, 0], s: [.62, .7, .62] });
     for (const s of [-1, 1]) for (const t of [-1, 1]) p(E.stud(.0105, 10), C.STEEL, "steel", { p: [s * (w / 2 - .034), t * (h / 2 - .034), d / 2 - .001] });
     if (q.plain) { p(S.plate(E.move(E.word("?", .34, { most: 34 }), 1, -w * .17, -.118), d / 2 - .002, d / 2 + .026, { bevel: .006, n: 1 }), C.BLUE, "lacquer"); for (const [s, c] of [[1, C.GREEN], [-1, C.RED]]) p(S.tube([.16, .4, .7, .95, 1.2, 1.42].map(a => [w * .2 + s * -Math.sin(1.5 - a) * .085, -.04 + Math.cos(1.5 - a) * .085, d / 2]), .014, { n: 10, m: 6 }), c, "lacquer"); } else p(S.sheet(E.box(w - .05, h - .045, .03, 0, 0, 3), d / 2 + .0015, true, E.cell(PAGE, (i % 2) * 200 + 3, Math.floor(i / 2) * 97.3 + 3, 194, 91.3)), C.PAPER, "shell", { stamp: paper });
@@ -91,7 +91,7 @@
   K.define("arbol-mini", E.model({ kind: "scene", name: "El árbol, en pequeño", floor: [2.3, 1], shades, build(K, o) { return tree(K.rig(), SMALL, o); }, moves: rides(SMALL, 2.6) }));
 
   /* Bought: the padlock opens and falls, and what was grey takes its colour from the first box to the last cup. */
-  const SHUT = [.57, 1.16, .34, 0, 0, 0], OPEN = [.98, .1, .86, -1.5, 0, .5];
+  const SHUT = [.57, 1.16, .34, 0, 0, 0], OPEN = [1.54, .1, .27, -1.5, 0, .35];
   K.define("comprada", E.model({
     kind: "scene", name: "Comprada: el árbol se abre", floor: [2.9, 1.5], shades, q: .5,
     build(K, o) { const r = tree(K.rig(), BIG, { ...o, lock: true }), l = E.padlock(r, "candado", r.body, OPEN.slice(0, 3), 1); l.rotation.set(...OPEN.slice(3)); r.candadoArco.position.y += .1; r.candadoArco.rotation.y = -.75; return r; },

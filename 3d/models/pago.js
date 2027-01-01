@@ -112,7 +112,7 @@
   K.define("favoritas", E.model({
     kind: "thing", name: "Sin favoritas: el corazón", floor: [.9, .6], q: .8,
     build(K) {
-      const r = K.rig(), g = r.add("gris", r.body, [0, .1, 0]), h = r.add("rojo", r.body, [0, .5, 0]), cushion = K.puff(HEART, .17, { mid: 50, ground: 88, n: 46, rings: 5, c: [50, 44] }); E.on(g)(cushion, [0xdfe6ee, 0xc3cedb, 0xa9b6c6], "shell"); E.on(h)(cushion.clone(), [0xf2687a, 0xdb2c48, 0xb01636], "lacquer", { p: [0, -.412, 0], s: 1.03 }); h.scale.setScalar(.001); E.eyes(r, r.body, [0, .5, .2]); return r;
+      const r = K.rig(), g = r.add("gris", r.body, [0, .1, 0]), h = r.add("rojo", r.body, [0, .5, 0]), cushion = K.puff(HEART, .17, { mid: 50, ground: 88, n: Math.round(84 * S.q), rings: Math.round(9 * S.q), c: [50, 44] }); E.on(g)(cushion, [0xdfe6ee, 0xc3cedb, 0xa9b6c6], "shell"); E.on(h)(cushion.clone(), [0xf2687a, 0xdb2c48, 0xb01636], "lacquer", { p: [0, -.412, 0], s: 1.03 }); h.scale.setScalar(.001); E.eyes(r, r.body, [0, .5, .2]); return r;
     },
     idle(a, t) { a("body", "y", .012 * Math.sin(t * 1.6)); },
     moves: {

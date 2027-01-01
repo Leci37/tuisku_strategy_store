@@ -3,7 +3,8 @@
     python 3d/models/filmar.py <folder> <id[:stage]>!<movement> [...] [--mp4 "#dff3ff"] [--px 320] [--kb 100] [--rest 0.6] [--still 2.5]
 
 - **MP4** (``--mp4`` with the colour behind it): 30 pictures a second, seen in every phone, and the lightest. The first choice.
-- **WebP**, clear background, 15 pictures a second: for a place whose colour changes. It lowers its quality until it weighs ``--kb``.
+- **WebP**, clear background, 15 pictures a second: for a place whose colour changes. It lowers its quality until it
+  weighs ``--kb`` and, if that is not enough, its size (never below ``--least``, 240); its name says the size it has.
 - **``…_quieta.webp``**: the last picture, for who asks for less movement and while the film loads.
 
 ``<id>!<movement>`` films one movement from start to end, then rests. ``<id>!quieto`` films what the model does on its own, for
@@ -14,6 +15,7 @@ where it is filmed: ``shot: [turn, height]``.
 One hidden browser, with its turn. It says the size of each file and which one goes over ``--kb``.
 """
 import base64, io, json, pathlib, shutil, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageChops
 
@@ -27,9 +29,9 @@ function grow(b,o){const q=new T.Box3();o.updateMatrixWorld(true);o.traverse(c=>
 const go=mv=>{m.play(mv);m.tick(0);m.tick(.2);m.tick(0)};
 window.use=(id,stage,mv,still)=>{if(m)m.dispose();m=K.make(id,stage?{stage}:{});scene.add(m.root);const def=(K.defs[id].moves||{})[mv]||(K.MOVES||{})[mv],own=mv==='quieto'||mv==='vuelta',dur=own?still:def&&def.dur;if(!dur)return 0;
  const b=new T.Box3();m.stop();m.tick(0);grow(b,m.root);if(!own)go(mv);for(let i=0;i<=8;i++){m.tick(dur*i/8*.999);grow(b,m.root)}m.stop();
- const s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());fit={h:Math.max(s.y,...[b.max.x,-b.min.x,b.max.z,-b.min.z].map(v=>v*1.9),.2)*1.16,y:c.y};window.loops=!!(def&&def.loop);return dur};
-window.frame=(mv,t,dur,px)=>{const own=mv==='quieto'||mv==='vuelta';if(t===0){m.stop();m.tick(0);if(!own)go(mv)}m.tick(window.loops&&!own?t+dur:t);const [a0,up]=K.defs[m.id].shot||[.4,.14],a=mv==='vuelta'?t/dur*Math.PI*2+a0:a0,d=fit.h/2/Math.tan(13*Math.PI/180);
- cam.aspect=1;cam.updateProjectionMatrix();cam.position.set(Math.sin(a)*Math.cos(up)*d,fit.y+Math.sin(up)*d,Math.cos(a)*Math.cos(up)*d);cam.lookAt(0,fit.y,0);R.setPixelRatio(1);R.setSize(px*2,px*2,false);R.render(scene,cam);R.render(scene,cam);return R.domElement.toDataURL('image/png')};
+ const turns=mv==='vuelta',c=b.getCenter(new T.Vector3()),[a0,up]=K.defs[id].shot||[.4,.14],k=Math.tan(13*Math.PI/180);if(turns)c.set(0,c.y,0);let d=0;for(let i=0;i<(turns?16:1);i++){const a=a0+i*Math.PI/8,u=new T.Vector3(Math.sin(a)*Math.cos(up),Math.sin(up),Math.cos(a)*Math.cos(up)),r=new T.Vector3(Math.cos(a),0,-Math.sin(a)),w=u.clone().cross(r);for(let j=0;j<8;j++){const v=new T.Vector3(j&1?b.max.x:b.min.x,j&2?b.max.y:b.min.y,j&4?b.max.z:b.min.z).sub(c);d=Math.max(d,v.dot(u)+Math.max(Math.abs(v.dot(r)),Math.abs(v.dot(w)))/k)}}fit={c,d:d*1.07};window.loops=!!(def&&def.loop);return dur};
+window.frame=(mv,t,dur,px)=>{const own=mv==='quieto'||mv==='vuelta';if(t===0){m.stop();m.tick(0);if(!own)go(mv)}m.tick(window.loops&&!own?t+dur:t);const [a0,up]=K.defs[m.id].shot||[.4,.14],a=mv==='vuelta'?t/dur*Math.PI*2+a0:a0,{c,d}=fit;
+ cam.aspect=1;cam.updateProjectionMatrix();cam.position.set(c.x+Math.sin(a)*Math.cos(up)*d,c.y+Math.sin(up)*d,c.z+Math.cos(a)*Math.cos(up)*d);cam.lookAt(c);R.setPixelRatio(1);R.setSize(px*2,px*2,false);R.render(scene,cam);R.render(scene,cam);return R.domElement.toDataURL('image/png')};
 window.ready=true;
 """
 
@@ -48,16 +50,21 @@ def clean(im, mask):
 
 
 def write(out, name, turns, pics, fps, opt):
-    px, most = pics[0].width, float(opt["kb"]); mask = edge(px); pics = [clean(im, mask) for im in pics]
-    rest = 0 if turns else float(opt["rest"]); file = out / f"{name}_{px}.webp"
-    pics[0 if turns else -1].save(out / f"{name}_{px}_quieta.webp", quality=86, method=5)
-    half = pics[::2] if turns or len(pics) % 2 else pics[::2] + pics[-1:]
-    for q in (70, 56, 42, 30):
-        half[0].save(file, save_all=True, append_images=half[1:], duration=[round(2000 / fps)] * (len(half) - 1) + [round(2000 / fps + rest * 1000)], loop=0 if turns or "again" in opt else 1, quality=q, alpha_quality=min(60, q), method=4)
-        kb = file.stat().st_size / 1024
+    """One film. A WebP over ``--kb`` loses quality first; then, size, step by step down to ``--least`` (240): small and clean before big and dirty."""
+    full, most = pics[0].width, float(opt["kb"]); rest = 0 if turns else float(opt["rest"])
+    sizes = [s for s in (full, *(round(full * k / 20) * 2 for k in (9, 8.25, 7.5))) if s >= min(full, int(opt["least"]))]
+    for px, q in [(s, q) for s in sizes for q in ((70, 56, 46) if s != sizes[-1] else (70, 56, 46, 36, 28))]:
+        small = [clean(im if px == full else im.resize((px, px), Image.Resampling.LANCZOS), edge(px)) for im in pics] if q == 70 else small
+        half = small[::2] if turns or len(small) % 2 else small[::2] + small[-1:]; tape = io.BytesIO()
+        half[0].save(tape, "WEBP", save_all=True, append_images=half[1:], duration=[round(2000 / fps)] * (len(half) - 1) + [round(2000 / fps + rest * 1000)], loop=0 if turns or "again" in opt else 1, quality=q, alpha_quality=min(60, q), method=4, minimize_size=True)
+        kb = tape.tell() / 1024
         if kb <= most:
             break
-    line = [f"{name}: {len(pics) / fps:.1f} s", f"WebP {kb:.0f} KB (quality {q})" + (f", OVER {most:.0f}" if kb > most else "")]
+    for old in out.glob(f"{name}_[0-9]*"):
+        old.unlink()
+    (out / f"{name}_{px}.webp").write_bytes(tape.getvalue()); small[0 if turns else -1].save(out / f"{name}_{px}_quieta.webp", quality=86, method=5)
+    size, file, pics = px, out / f"{name}_{full}.webp", [clean(im, edge(full)) for im in pics]
+    line = [f"{name}: {len(pics) / fps:.1f} s", f"WebP {size} px, {kb:.0f} KB (quality {q})" + (f", OVER {most:.0f}" if kb > most else "")]
     if "mp4" in opt:
         tmp, video = pathlib.Path(tempfile.mkdtemp()), file.with_suffix(".mp4")
         for k, im in enumerate(pics + [pics[-1]] * round(rest * fps)):
@@ -74,7 +81,7 @@ def write(out, name, turns, pics, fps, opt):
 def main(out, args):
     from playwright.sync_api import sync_playwright
 
-    opt, films, i = {"px": "320", "fps": "30", "kb": "100", "rest": "0.6", "still": "2.5"}, [], 0
+    opt, films, i = {"px": "320", "fps": "30", "kb": "100", "rest": "0.6", "still": "2.5", "least": "240"}, [], 0
     while i < len(args):
         if args[i].startswith("--"):
             opt[args[i][2:]] = args[i + 1]; i += 2
@@ -109,8 +116,9 @@ def main(out, args):
     finally:
         turn("soltar", who)
     print(f"{time.time() - start:.0f} s with the turn | errors:", "\n".join(dict.fromkeys(errors)) or "none")
-    for name, turns, shots in done:
-        write(out, name, turns, [Image.open(io.BytesIO(base64.b64decode(u.split(",")[1]))).convert("RGBA").resize((px, px), Image.Resampling.LANCZOS) for u in shots], fps, opt)
+    sys.stdout.flush()
+    with ThreadPoolExecutor(3) as some:
+        list(some.map(lambda d: write(out, d[0], d[1], [Image.open(io.BytesIO(base64.b64decode(u.split(",")[1]))).convert("RGBA").resize((px, px), Image.Resampling.LANCZOS) for u in d[2]], fps, opt), done))
 
 
 if __name__ == "__main__":

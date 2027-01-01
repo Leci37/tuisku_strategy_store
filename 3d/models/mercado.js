@@ -28,7 +28,7 @@
   /* ---------- step 2: read the curve. The magnifier goes along the candles, and the one behind it looks bigger ---------- */
   const SPOT = 4;
   K.define("paso-velas", scene({
-    name: "Bienvenida 2: mira de cerca", floor: [2.2, 1.1], q: .66,
+    name: "Bienvenida 2: mira de cerca", shot: [.2, .13], floor: [2.2, 1.1], q: .66,
     build(K) {
       const r = K.rig(), b = E.on(r.body); E.tray(b, 1.96, .56, .1); row(r, .25, .165, .1); const z = -.14, pts = MID.map((y, i) => [(i - 3) * .25, .1 + y * .7 + .2, z]); pts.unshift([-.9, .56, z]); pts.push([.9, .58, z]); b(S.tube(pts, .016, { n: 54, m: 9 }), C.BLUE, "lacquer"); for (const d of [-1, 1]) { const p = pts.map(([x, y], i) => [x, y + d * (.24 + .05 * Math.sin(i * 1.1)), z - .02]); b(S.tube(p, .0085, { n: 44, m: 7 }), 0x8fb4ff, "satin"); b(S.lathe([[.014, 0], [.014, 1]], { seg: 10 }), C.STEEL, "steel", { p: [d * .9, .1, z - .01], s: [1, d > 0 ? .78 : .7, 1] }); }
       const l = r.add("lupa", r.body, [(SPOT - 3) * .25, .1 + MID[SPOT], .34]); E.magnifier(l, .25, { turn: -PI / 3.4 }); return r;
@@ -52,8 +52,8 @@
   K.define("paso-mercados", scene({
     name: "Bienvenida 1: elige un mercado", floor: [2.2, 1.2], q: .62,
     build(K, o) {
-      const r = K.rig(), b = E.on(r.body), W = 1.66, H = 1.42, D = .42, T2 = .05, paper = shelf({ ...SHELF, ...(o.words || {}) }), OAK = 0xd8ab72; for (const d of [-1, 1]) b(S.rbox(T2, H, D, .016, 2), OAK, "wood", { p: [d * (W / 2 - T2 / 2), H / 2 + .05, 0] }); for (const y of [.1, .76, H + .03]) b(S.rbox(W + (y > 1 ? .07 : -.02), T2, D + (y > 1 ? .05 : 0), .016, 2), OAK, "wood", { p: [0, y, 0], r: [0, 0, 0] }); b(S.rbox(W - .04, H - .02, .025, .008, 1), 0xf3f6fb, "satin", { p: [0, H / 2 + .05, -D / 2 + .02] }); b(S.rbox(W + .1, .07, D + .07, .02, 2), C.NAVY, "lacquer", { p: [0, .035, 0] });
-      [.76, .1].forEach((y, i) => { b(S.rbox(1.1, .105, .02, .008, 1), 0x0f2a5c, "lacquer", { p: [0, y - .018, D / 2 + .012] }); b(S.sheet(E.box(1.08, .087, .01, 0, 0, 2), .0235, true, E.cell(shelfPage, 4, 206 + i * 22, 292, 18)), C.PAPER, "shell", { p: [0, y - .018, D / 2], stamp: paper }); });
+      const r = K.rig(), b = E.on(r.body), W = 1.66, H = 1.42, D = .42, T2 = .05, paper = shelf({ ...SHELF, ...(o.words || {}) }), OAK = 0xd8ab72; for (const d of [-1, 1]) b(S.rbox(T2, H, D, .016, 2), OAK, "wood", { p: [d * (W / 2 - T2 / 2), H / 2 + .05, 0] }); for (const y of [.1, .76, H + .03]) b(S.rbox(W + (y > 1 ? .07 : -.02), T2, D + (y > 1 ? .05 : 0), .016, 2), OAK, "wood", { p: [0, y, 0], r: [0, 0, 0] }); b(S.rbox(W - .04, H - .02, .025, .008, 1), 0xd3e0f2, "lamp", { p: [0, H / 2 + .05, -D / 2 + .02], shade: false }); b(S.rbox(W + .1, .07, D + .07, .02, 2), C.NAVY, "lacquer", { p: [0, .035, 0] });
+      [.76, .1].forEach((y, i) => { b(S.rbox(1.1, .105, .02, .008, 1), 0x0f2a5c, "lacquer", { p: [0, y - .018 + i * .012, D / 2 + .012 + i * .034] }); b(S.sheet(E.box(1.08, .087, .01, 0, 0, 2), .0235, true, E.cell(shelfPage, 4, 206 + i * 22, 292, 18)), C.PAPER, "shell", { p: [0, y - .018 + i * .012, D / 2 + i * .034], stamp: paper }); });
       for (let i = 0; i < 8; i++) { const x = ((i % 4) - 1.5) * .375, y = i < 4 ? .785 : .125, j = i === PICK ? r.add("elegida", r.body, [x - .02, y + .1, .48]) : r.add("caja" + i, r.body, [x, y, .03]), on = E.on(j), w = .3, h = .42, d = .2, side = [0x0847c9, 0x0b677f, 0x101c2e, 0x372fa8, 0x095a6f, 0x0847c9, 0x372fa8, 0x101c2e][i]; on(S.rbox(w, h, d, .012, 1), side, "card", { p: [0, h / 2, 0] }); on(S.sheet(E.box(w - .008, h - .008, .01, 0, 0, 2), d / 2 + .001, true, E.cell(shelfPage, (i % 4) * 75 + .7, Math.floor(i / 4) * 100 + .7, 73.6, 98.6)), C.PAPER, "satin", { p: [0, h / 2, 0], stamp: paper }); if (i === PICK) { j.rotation.y = .3; j.scale.setScalar(1.16); } }
       const g = r.add("hueco", r.body, [(PICK - 1.5) * .375, .79, .03]); E.on(g)(S.rbox(.3, .008, .22, .003, 1), C.AQUA, "light", { shade: false }); return r;
     },
@@ -78,7 +78,7 @@
   }));
   const DOCK = [-.57, 1.17, .05, 0, 0, 0, .27], FAR = [-.95, .5, .62, .0, .5, -.16, 1];
   K.define("paso-pantalla", scene({
-    name: "Bienvenida 3: cárgala en un gráfico", floor: [2.1, 1.2], q: .6,
+    name: "Bienvenida 3: cárgala en un gráfico", shot: [.3, .12], floor: [2.1, 1.2], q: .6,
     build(K) {
       const r = K.rig(), b = E.on(r.body), y = .84; screen(r, b, y); bars(r, y); curve(r, y); const f = r.add("archivo", r.body, DOCK.slice(0, 3)); f.scale.setScalar(DOCK[6]); E.file(f, "pine", { h: .74, t: .05 });
       const g = r.add("marco", r.body, [0, y, .006]); g.scale.setScalar(.001); E.on(g)(S.trim(E.box(SCR[0] - .01, SCR[1] - .01, .016, 0, 0, 3), [[0, 0], [0, .012, .004], [-.02, .012, .004], [-.02, 0]], { n: 1 }), C.AQUA, "light", { shade: false });

@@ -92,7 +92,7 @@
     idle() {},
     moves: { sellar: { dur: 3, label: "Se cierra y se sella", f(a, k) {
       const shut = k < .3 ? fall(k, .03, .3) : 1; a("puerta", "ry", HALFOPEN * (1 - shut) - .05 * hop(k, .3, .38)); const bump = settle(k, .3, .46, 4); a("body", "x", .02 * bump); a("rueda", "rz", -PI * 1.2 * (1 - ease(k, .36, .58))); E.size(a, "cinta", Math.max(.001, pop(k, .75, .88)));
-      const land = fall(k, .6, .76); show0(a, "lacre", pop(k, .58, .66)); a("lacre", "y", .78 * (1 - land)); a("lacre", "z", .34 * (1 - ease(k, .6, .76))); a("lacre", "rz", -.9 * (1 - land)); a("lacre", "rx", -.5 * (1 - land)); const press = hop(k, .75, .86); a("lacre", "sz", -.45 * press); a("lacre", "sx", .1 * press); a("lacre", "sy", .1 * press); a("body", "sy", -.014 * press); a("body", "x", -.01 * settle(k, .76, .95, 3));
+      const land = fall(k, .6, .76); show0(a, "lacre", pop(k, .58, .66)); /* it leaves where it was, small, and only then goes up */ const up = ease(k, .15, .45); a("lacre", "y", .78 * up * (1 - land)); a("lacre", "z", .34 * up * (1 - ease(k, .6, .76))); a("lacre", "rz", -.9 * up * (1 - land)); a("lacre", "rx", -.5 * up * (1 - land)); const press = hop(k, .75, .86); a("lacre", "sz", -.45 * press); a("lacre", "sx", .1 * press); a("lacre", "sy", .1 * press); a("body", "sy", -.014 * press); a("body", "x", -.01 * settle(k, .76, .95, 3));
     } } }
   }));
 

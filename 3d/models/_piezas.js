@@ -24,7 +24,7 @@
   Object.assign(E, { unit, ease, hop, fall, pop, settle, size, mix, go });
 
   /* ---------- a model ---------- */
-  E.model = d => ({ tick, ...d, build(k, o) { const q = S.q; S.q = o.light ? .45 : o.fine || window.M3D_FINE ? 1.3 : d.q || .62; try { const r = d.build(k, o); if (d.floor && o.floor !== false) S.floor(r, ...d.floor); return S.melt(r, d); } finally { S.q = q; } } });
+  E.model = d => ({ tick, ...d, build(k, o) { const q = S.q; S.q = o.light ? .45 : o.fine || window.M3D_FINE ? Math.max(window.M3D_FINE > 0 && window.M3D_FINE !== true ? window.M3D_FINE : 1.3, d.q || .62) : d.q || .62; try { const r = d.build(k, o); if (d.floor && o.floor !== false) S.floor(r, ...d.floor); return S.melt(r, d); } finally { S.q = q; } } });
   /* ``on(joint)``: a short way to put pieces there: on(geometry, colour, material, {p, r, s}). */
   E.on = g => (geo, color, mat, o) => S.put(g, geo, color, { mat, ...o });
   E.group = (g, p, r, s) => { const q = new T.Group(); q.position.set(...(p || [0, 0, 0])); q.rotation.set(...(r || [0, 0, 0])); if (s !== undefined) q.scale.setScalar(s); g.add(q); return q; };

@@ -41,6 +41,7 @@ CHANGES = [
 ]
 PAGE = [
     ('<button type="button" id="linea" aria-pressed="true">Con línea</button>', '<button type="button" id="linea" aria-pressed="true">Con línea</button><button type="button" id="mas">Acercar</button><button type="button" id="menos" disabled>Alejar</button>'),
+    ("<canvas id=\"lienzo\"", "<script>window.M3D_FINE=.95</script><canvas id=\"lienzo\""),  # rounder than on a screen of the shop
     ("</style>", "#ojos,#linea,#arco{display:none!important}#espera{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 18px;font-weight:700}.m button:disabled{opacity:.45}\n</style>"),
     ("<figure id=\"hoy\">", "<div id=\"espera\" role=\"status\">Preparando…</div><figure id=\"hoy\">"),
     ("<p>Toca uno para verlo arriba.", "<p>Toca uno para verlo arriba. Gíralo con el dedo y acércate con dos dedos o con «Acercar»."),

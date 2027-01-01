@@ -91,7 +91,7 @@
   K.define("arbol-mini", E.model({ kind: "scene", name: "El árbol, en pequeño", floor: [2.3, 1], shades, build(K, o) { return tree(K.rig(), SMALL, o); }, moves: rides(SMALL, 2.6) }));
 
   /* Bought: the padlock opens and falls, and what was grey takes its colour from the first box to the last cup. */
-  const SHUT = [.57, 1.16, .34, 0, 0, 0], OPEN = [0, .235, .62, -.12, 0, .09];
+  const SHUT = [.57, 1.16, .34, 0, 0, 0], OPEN = [.98, .1, .86, -1.5, 0, .5];
   K.define("comprada", E.model({
     kind: "scene", name: "Comprada: el árbol se abre", floor: [2.9, 1.5], shades, q: .5,
     build(K, o) { const r = tree(K.rig(), BIG, { ...o, lock: true }), l = E.padlock(r, "candado", r.body, OPEN.slice(0, 3), 1); l.rotation.set(...OPEN.slice(3)); r.candadoArco.position.y += .1; r.candadoArco.rotation.y = -.75; return r; },

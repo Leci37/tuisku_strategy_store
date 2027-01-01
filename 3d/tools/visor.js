@@ -2,7 +2,7 @@
    ``pagina.py`` puts it together; ``visor.sheet`` draws the contact sheet that ``ver.py`` saves. */
 {
 const K=window.m3d,T=THREE,$=i=>document.getElementById(i),quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LABEL={wave:'Saludar',walk:'Andar',jump:'Saltar',celebrate:'Celebrar',eat:'Comer',sleep:'Dormir',dizzy:'Mareo',hit:'Recibir golpe',attack:'Atacar',defeated:'Caer vencido',turn:'Dar una vuelta',tap:'Tocar',appear:'Aparecer',vanish:'Desaparecer'},
+const LABEL={wave:'Saludar',smile:'Sonreír',hop:'Botar',wiggle:'Bailar',walk:'Andar',jump:'Saltar',celebrate:'Celebrar',eat:'Comer',sleep:'Dormir',dizzy:'Mareo',hit:'Recibir golpe',attack:'Atacar',defeated:'Caer vencido',turn:'Dar una vuelta',tap:'Tocar',appear:'Aparecer',vanish:'Desaparecer'},
 MOOD={happy:'Contenta',celebrate:'Estrellas',eating:'Comiendo',asleep:'Dormida',tired:'Cansada',hungry:'Con hambre',dizzy:'Mareada',cuddle:'Mimos'},STAGE={cria:'Cría',joven:'Joven',adulta:'Adulta',legendaria:'Legendaria'};
 const ids=PAGINA.ids.filter(i=>K.defs[i]),R=new T.WebGLRenderer({canvas:$('lienzo'),antialias:true,alpha:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,80),floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.2}));K.lights(scene);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -15,8 +15,10 @@ const btn=(k,v,t,on)=>`<button type="button" data-${k}="${v}" aria-pressed="${!!
 function show(id,play){const d=K.defs[id];if(d.stages&&!d.stages.includes(opt.stage))opt.stage=d.stages[0];use(id,opt);const mv=m.moves;
   $('movs').innerHTML='<b>'+(d.name||id)+'</b>'+mv.map(n=>btn('mov',n,(d.moves[n]&&d.moves[n].label)||LABEL[n]||n)).join('');$('caras').hidden=!m.moods.length;$('caras').innerHTML=m.moods.map(n=>btn('cara',n,MOOD[n]||n,n==='happy')).join('');
   $('etapa').hidden=!d.stages;$('etapa').innerHTML=(d.stages||[]).map(s=>`<option value="${s}"${s===opt.stage?' selected':''}>${STAGE[s]||s}</option>`).join('');$('arco').hidden=d.kind!=='pet';$('ojos').hidden=!['thing','icon'].includes(d.kind);
-  const h=today(d,opt.stage);$('hoy').hidden=!h;if(h)$('hoy').firstElementChild.src=h;if(play&&mv.length)m.play(mv[0])}
-function size(){const e=$('escena');R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(e.clientWidth,e.clientHeight,false);dirty=true}
+  const h=today(d,opt.stage);$('hoy').hidden=!h;if(h)$('hoy').firstElementChild.src=h;if(play&&mv.length)m.play(mv[0]);if(!quiet&&m.lively)m.lively()}
+/* As many points as the screen shows, and twice as many on a computer that has one per point; never more than seven million. */
+const crisp=e=>{const d=devicePixelRatio||1;return Math.min(d<1.5?d*2:Math.min(2.5,d),Math.sqrt(7e6/Math.max(1,e.clientWidth*e.clientHeight)))};
+function size(){const e=$('escena');R.setPixelRatio(crisp(e));R.setSize(e.clientWidth,e.clientHeight,false);dirty=true}
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000);last=ms;if(!seen||document.hidden||!m)return;if(!quiet||m.now)clock+=dt;else if(!dirty&&drag===null)return;dirty=false;if(drag===null){yaw+=vy;vy*=.9}else vy*=.6;m.tick(clock);draw()}
 function draw(){const e=$('escena');aim(fit,yaw,.14,e.clientWidth/e.clientHeight,1.75);R.render(scene,cam)}
 /* One picture of a model: ``s`` = {id, stage, paint, view, up, move, k, mood}. */

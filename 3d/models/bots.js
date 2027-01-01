@@ -34,7 +34,7 @@
   }
   /* The bars of its screen, as when it makes its sums. */
   const sums = (a, j, k, u, t) => { a(j, "sy", u * .55 * Math.sin(k * 26) * Math.sin(k * 11 + t)); };
-  const only = ["wave", "walk", "jump", "sleep", "turn"];
+  const only = ["wave", "smile", "hop", "walk", "jump", "sleep", "turn"];
   K.define("robot", E.model({
     kind: "pet", name: "Robot, uno por plataforma", stages: KEYS, floor: [1.1, .8], q: .62, only,
     build(K, o) { const r = K.rig(), p = robot(r, r.body, TYPE[o.stage] ? o.stage : "mq5"); r.anchor("head", p.head, [0, .34, 0]); r.anchor("eyes", p.head, [0, .16, .16]); r.anchor("neck", p.torso, [0, .46, 0]); r.anchor("chest", p.torso, [0, .24, .2]); r.anchor("back", p.torso, [0, .24, -.2]); return r; },
@@ -53,7 +53,7 @@
   }));
 
   /* ---------- the safe ---------- */
-  const SW = 1.1, SH = 1.08, SD = .78, SY = .09, T2 = .085, AJAR = -1.95, HINGE = [-SW / 2 + .07, SY + SH / 2, SD / 2];
+  const SW = 1.1, SH = 1.08, SD = .78, SY = .09, T2 = .085, AJAR = -1.95, HALFOPEN = -1.55, HINGE = [-SW / 2 + .07, SY + SH / 2, SD / 2];
   function safe(r, o = {}) {
     const b = E.on(r.body), body = 0x22365a, mid = SY + SH / 2; for (const d of [-1, 1]) b(S.rbox(T2, SH, SD, .03, 2), body, "gunmetal", { p: [d * (SW / 2 - T2 / 2), mid, 0] }); for (const d of [-1, 1]) b(S.rbox(SW - .03, T2, SD - .006, .03, 2), body, "gunmetal", { p: [0, mid + d * (SH / 2 - T2 / 2), 0] }); b(S.rbox(SW - .05, SH - .05, T2, .02, 2), body, "gunmetal", { p: [0, mid, -SD / 2 + T2 / 2] });
     b(S.trim(E.box(SW - .17, SH - .17, .05, 0, 0, 4), [[0, -.02], [0, .006, .004], [.022, .006, .004], [.026, -.01]], { n: 1 }), C.STEEL, "steelbrushed", { p: [0, mid, SD / 2 - .002] });
@@ -89,7 +89,7 @@
     },
     idle() {},
     moves: { sellar: { dur: 3, label: "Se cierra y se sella", f(a, k) {
-      const shut = k < .3 ? fall(k, .03, .3) : 1; a("puerta", "ry", AJAR * (1 - shut) - .05 * hop(k, .3, .38)); const bump = settle(k, .3, .46, 4); a("body", "x", .02 * bump); a("rueda", "rz", -PI * 1.2 * (1 - ease(k, .36, .58))); E.size(a, "cinta", Math.max(.001, pop(k, .56, .66)));
+      const shut = k < .3 ? fall(k, .03, .3) : 1; a("puerta", "ry", HALFOPEN * (1 - shut) - .05 * hop(k, .3, .38)); const bump = settle(k, .3, .46, 4); a("body", "x", .02 * bump); a("rueda", "rz", -PI * 1.2 * (1 - ease(k, .36, .58))); E.size(a, "cinta", Math.max(.001, pop(k, .56, .66)));
       const drop = fall(k, .6, .7); show(a, "gota", k > .59 && k < .705 ? ease(k, .59, .63) : 0); a("gota", "y", .72 * (1 - drop)); a("gota", "z", .1 * (1 - drop)); const s = pop(k, .69, .8); E.size(a, "lacre", Math.max(.001, s)); a("lacre", "sz", .6 * hop(k, .7, .82)); a("body", "sy", -.012 * hop(k, .69, .78));
     } } }
   }));

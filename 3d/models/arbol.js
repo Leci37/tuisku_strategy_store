@@ -77,8 +77,7 @@
       legs.forEach((i, s) => {
         const from = first + s * (think + slide), go = from + think, [b, d, kind, to] = q.legs[i], [x, y, , h] = q.cards[b], f = ways[s], u = unit(k, go, go + slide), t = .25 * u + .75 * u * u, needle = ease(k, from, from + think * .8);
         a("aguja" + b, "rz", -d * .95 * needle + .5 * settle(k, from, go, 4) * (1 - needle)); a("caja" + b, "y", -.018 * hop(k, from - .02, from + .06)); a("caja" + b, "rz", -d * .025 * hop(k, from + .03, go + .05)); a("luz" + i + "_k", "x", t); a("si" + i, "sx", .28 * hop(k, go - .02, go + .12)); a("si" + i, "sy", .28 * hop(k, go - .02, go + .12));
-        if (k >= from) { const o = f(0), v = unit(k, from, go); p = [x + (o[0] - x) * ease(v, .35, 1), y + (o[1] - y) * ease(v, .35, 1), 0]; } if (k >= go) { p = f(t); const e = f(Math.min(1, t + .03)), c = f(Math.max(0, t - .03)); lean = Math.atan2(e[0] - c[0], c[1] - e[1]); }
-        if (kind === "b" && k >= go + slide) { const c = q.cards[to]; p = [c[0], p[1] + (c[1] - p[1]) * unit(k, go + slide, go + slide + .02), 0]; lean = 0; }
+        if (k >= from) { /* in by the top, through the box, out by its side */ const o = f(0), v = ease(unit(k, from, go), .35, 1), g = s ? ways[s - 1](1) : [x, y], w = unit(k, from, from + .036), X = g[0] + (x - g[0]) * w, Y = g[1] + (y - g[1]) * w; p = [X + (o[0] - X) * v, Y + (o[1] - Y) * v, 0]; lean = 0; } if (k >= go) { p = f(t); const e = f(Math.min(1, t + .03)), c = f(Math.max(0, t - .03)); lean = Math.atan2(e[0] - c[0], c[1] - e[1]); }
       });
       const land = first + n * (think + slide), [cx] = q.cups[end], y0 = q.tray[2] + CUP - .05; if (k >= land) { const u = unit(k, land, land + .04); p = [cx, y0 + (floor - y0) * u * u + .1 * hop(k, land + .04, land + .13) + .03 * hop(k, land + .13, land + .18), .0]; lean = 0; }
       a("bola", "x", p[0] - rest[0]); a("bola", "y", p[1] - rest[1]); a("bola", "rz", lean);

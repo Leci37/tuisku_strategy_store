@@ -40,10 +40,10 @@
       const w = r.add("lacre", s, [0, -.015, .056]); w.scale.setScalar(.001); E.wax(w, E.signs.check, .125, 0x1745b8); const v = r.add("visto", s, [.44, .26, .07]); v.scale.setScalar(.001); E.badge(v, "check", .13, C.GREEN); s.rotation.x = -.08; return r;
     },
     /* at rest it breathes; the wait itself is the movement ``espera``, that repeats without a jump */
-    idle(a, t) { a("sobre", "y", .012 * Math.sin(t * 2)); a("giro", "ry", t * 1.7); },
+    idle(a, t) { a("sobre", "y", .012 * Math.sin(t * 2)); }, tick(r, t) { E.tick(r); r.giro.rotation.y = t * PI * 2 / 3.6; },
     moves: {
       espera: { dur: 3.6, loop: true, label: "Esperando", f(a, k) {
-        const back = k > .8, drop = back ? 1 : ease(k, .02, .2), shut = back ? 0 : ease(k, .2, .36), rise = ease(k, .88, 1); a("recibo", "y", PAPERUP + (PAPERIN - PAPERUP) * (drop - rise) - HALF); E.shut(a, "sobre", shut); show(a, "lacre", back ? 0 : pop(k, .38, .48)); a("sobre", "y", -.03 * hop(k, .38, .46) + .05 * hop(k, .66, .98)); a("sobre", "ry", PI * 2 * ease(k, .64, .97)); a("giro", "ry", PI * 2 * k);
+        const back = k > .8, drop = back ? 1 : ease(k, .02, .2), shut = back ? 0 : ease(k, .2, .36), rise = ease(k, .88, 1); a("recibo", "y", PAPERUP + (PAPERIN - PAPERUP) * (drop - rise) - HALF); E.shut(a, "sobre", shut); show(a, "lacre", back ? 0 : pop(k, .38, .48)); a("sobre", "y", -.03 * hop(k, .38, .46) + .05 * hop(k, .66, .98)); a("sobre", "ry", PI * 2 * ease(k, .64, .97));
       } },
       confirmado: { dur: 1.8, hold: true, label: "Confirmado", f(a, k) { a("recibo", "y", (PAPERIN - HALF) * ease(k, .04, .3)); E.shut(a, "sobre", ease(k, .28, .52)); show(a, "lacre", pop(k, .54, .7)); a("lacre", "z", .3 * (1 - ease(k, .5, .62))); a("sobre", "y", -.04 * hop(k, .58, .72)); show(a, "visto", pop(k, .76, .96)); } }
     }

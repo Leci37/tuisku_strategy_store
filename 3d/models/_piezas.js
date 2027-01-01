@@ -165,9 +165,9 @@
   E.envelope = (r, name, parent, p, W = .96, H = .62, o = {}) => {
     const j = r.add(name, parent, p), on = E.on(j), color = o.color || C.PAPER, edge = o.edge || 0xe9f0fd, t = .05; on(plate(box(W, H, .03, 0, 0, 3), -t / 2 - .012, -t / 2, .005, { back: true }), color, "card"); on(S.sheet(box(W - .03, H - .03, .02, 0, 0, 2), -t / 2 + .0015), o.inside || C.BLUE, "card"); on(S.rbox(W - .01, .014, t, .005, 1), edge, "card", { p: [0, -H / 2 + .007, 0] }); for (const d of [-1, 1]) on(S.rbox(.014, H - .02, t, .005, 1), edge, "card", { p: [d * (W / 2 - .007), 0, 0] });
     for (const d of [-1, 1]) { const q = [[d * (W / 2 - .004), -H / 2 + .012, .02], [d * (W / 2 - .004), H / 2 - .008, .02], [d * .03, -.02, .05]]; on(plate(bent(d > 0 ? q : [...q].reverse(), 3), t / 2 - .004, t / 2 + .007, .004), edge, "card"); } on(plate(bent([[-W / 2 + .008, -H / 2 + .004, .02], [W / 2 - .008, -H / 2 + .004, .02], [0, .06, .07]], 4), t / 2 + .004, t / 2 + .016, .005), color, "card");
-    /* the flap hangs from the sheet at the back: open, it stays behind what comes out */ const f = r.add(name + "Solapa", j, [0, H / 2 - .004, 0]); f.rotation.x = -PI + .32; const q = E.on(f); q(S.tess(plate(bent([[-W / 2 + .006, 0, .02], [0, -H * .62, .08], [W / 2 - .006, 0, .02]], 4), t / 2 + .014, t / 2 + .026, .005, { back: true }), .5), color, "card"); return j;
+    /* the flap hangs from the sheet at the back: open, it stays behind what comes out */ const f = r.add(name + "Solapa", j, [0, H / 2 - .004, 0]); f.rotation.x = -PI - .16; const q = E.on(f); q(S.tess(plate(bent([[-W / 2 + .006, 0, .02], [0, -H * .62, .08], [W / 2 - .006, 0, .02]], 4), t / 2 + .014, t / 2 + .026, .005, { back: true }), .5), color, "card"); return j;
   };
-  E.shut = (a, name, u) => a(name + "Solapa", "rx", (PI - .32) * u);
+  E.shut = (a, name, u) => a(name + "Solapa", "rx", (PI + .16) * u);
 
   /* A round badge with a sign, looking at +z. */
   E.badge = (g, sign, R, color, o = {}) => { const on = E.on(E.group(g, o.p, o.r)); on(S.at(S.lathe([[0, -.03], [R * .94, -.03, .01], [R, -.014, .01], [R, .014, .01], [R * .9, .026, .008], [R * .84, .016, .006], [0, .016]], { seg: 40, n: 2 }), upright), color, "lacquer"); on(S.plate(move(E.signs[sign], R * 1.12), .012, .034, { bevel: .006, n: 1 }), C.PAPER, "shell"); };

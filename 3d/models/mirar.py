@@ -35,7 +35,7 @@ def main(out, args):
 
     opt, names, i = {"views": "tres", "px": "460", "cols": "4"}, [], 0
     while i < len(args):
-        if args[i] in ("--light", "--line", "--soft"):
+        if args[i] in ("--light", "--line", "--soft", "--plain"):
             opt[args[i][2:]] = True
         elif args[i].startswith("--"):
             opt[args[i][2:]] = args[i + 1]; i += 1
@@ -54,7 +54,7 @@ def main(out, args):
     cols = int(opt["cols"]); rows = [cells[i:i + cols] for i in range(0, len(cells), cols)]
     code = [M3D / "vendor/three.min.js", M3D / "kit.js", *sorted(HERE.glob("_*.js")), *[p for p in sorted(HERE.glob("*.js")) if not p.name.startswith("_")]]
     page = pathlib.Path(tempfile.mkdtemp()) / "mirar.html"
-    page.write_text(f"<!DOCTYPE html><meta charset=utf-8><canvas id=c></canvas><script>window.M3D_INK=parseInt('{CONF['ink'][1:]}',16)</script>" + "".join(f"<script src='{p.as_uri()}'></script>" for p in code) + f"<script>{STAGE}</script>", encoding="utf-8")
+    page.write_text(f"<!DOCTYPE html><meta charset=utf-8><canvas id=c></canvas><script>window.M3D_FINE={'false' if opt.get('plain') else 'true'};window.M3D_INK=parseInt('{CONF['ink'][1:]}',16)</script>" + "".join(f"<script src='{p.as_uri()}'></script>" for p in code) + f"<script>{STAGE}</script>", encoding="utf-8")
     who, errors, start = CONF.get("session") or CONF["tool"] + "_3D", [], time.time()
     for _ in range(40):
         if turn("pedir", who):

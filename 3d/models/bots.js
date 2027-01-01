@@ -110,15 +110,15 @@
 
   /* ---------- nothing matches: a robot looks along an empty shelf ---------- */
   K.define("ninguna", scene({
-    name: "Ninguna coincide: el estante vacío", floor: [2.3, 1.2], q: .56,
+    name: "Ninguna coincide: el estante vacío", shot: [-.3, .14], floor: [2.3, 1.2], q: .56,
     build(K) {
       const r = K.rig(), b = E.on(r.body), OAK = 0xd8ab72, W = 1.06, H = 1.34, D = .34, X = -.42; for (const d of [-1, 1]) b(S.rbox(.045, H, D, .014, 2), OAK, "wood", { p: [X + d * (W / 2), H / 2 + .05, -.1] }); for (const y of [.1, .52, .94, H + .05]) b(S.rbox(W + (y > 1 ? .1 : 0), .045, D + (y > 1 ? .03 : 0), .014, 2), OAK, "wood", { p: [X, y, -.1] }); b(S.rbox(W, H, .022, .008, 1), 0xeef3f9, "satin", { p: [X, H / 2 + .05, -.1 - D / 2 + .012] }); b(S.rbox(W + .08, .06, D + .05, .02, 2), C.NAVY, "lacquer", { p: [X, .03, -.1] });
       /* the outline of what is not there */
       for (const y of [.1225, .5425, .9625]) for (let i = 0; i < 3; i++) b(S.trim(E.box(.2, .15, .02, 0, 0, 2), [[0, 0], [0, .005, .002], [-.008, .005, .002], [-.008, 0]], { n: 1 }), 0xa9bbd0, "satin", { p: [X + (i - 1) * .31, y, -.08], r: [-PI / 2, 0, 0] });
-      const j = r.add("robot", r.body, [.66, .0, .2]); j.rotation.y = -1.02; j.position.y = .035; robot(r, j, "py", "a"); r.aArmL.rotation.set(-1.25, 0, .1); const l = r.add("lupa", r.aArmL, [0, -.36, .05]); E.magnifier(l, .17, { turn: 0 }); l.children[0].position.y = -.44; l.children[0].rotation.set(0, 0, PI / 2); l.rotation.set(.35, .4, 0); return r;
+      const j = r.add("robot", r.body, [.66, .0, .2]); j.rotation.y = -1.02; j.position.y = .035; robot(r, j, "py", "a"); r.aArmL.rotation.set(-1.25, 0, .1); const l = r.add("lupa", r.aArmL, [0, -.33, .045]); l.rotation.set(1.25, 0, -.1); E.magnifier(l, .17, { turn: -PI / 2, p: [0, .5, 0] }); return r;
     },
     moves: { buscar: { dur: 2.8, label: "Busca y no hay", f(a, k) {
-      const u = ease(k, .02, .14) * (1 - ease(k, .62, .74)), q = Math.sin(unit(k, .08, .68) * PI * 2); a("aArmL", "rx", -.34 * q * u); a("aArmL", "rz", .25 * Math.sin(k * 15) * u); a("aCabeza", "rx", -.24 * q * u); a("robot", "x", -.1 * u); a("robot", "ry", .22 * Math.sin(k * 8) * u); sums(a, "aBarras", k, u, 0);
+      const u = ease(k, .02, .14) * (1 - ease(k, .62, .74)), q = Math.sin(unit(k, .08, .68) * PI * 2); a("aArmL", "rx", -.34 * q * u); a("lupa", "rx", .34 * q * u); a("aArmL", "rz", .25 * Math.sin(k * 15) * u); a("aCabeza", "rx", -.24 * q * u); a("robot", "x", -.1 * u); a("robot", "ry", .22 * Math.sin(k * 8) * u); sums(a, "aBarras", k, u, 0);
       const s = hop(k, .72, 1); a("aArmR", "rz", -.95 * s); a("aArmL", "rx", .5 * s); a("aArmL", "rz", .5 * s); a("aTorso", "sy", .03 * s); a("aCabeza", "rz", .22 * s); a("robot", "ry", .75 * s); a("aBarras", "sy", -.8 * s);
     } } }
   }));

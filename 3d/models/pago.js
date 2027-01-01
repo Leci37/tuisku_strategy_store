@@ -43,7 +43,8 @@
     idle(a, t) { a("sobre", "y", .012 * Math.sin(t * 2)); }, tick(r, t) { E.tick(r); r.giro.rotation.y = t * PI * 2 / 3.6; },
     moves: {
       espera: { dur: 3.6, loop: true, label: "Esperando", f(a, k) {
-        const back = k > .8, drop = back ? 1 : ease(k, .02, .2), shut = back ? 0 : ease(k, .2, .36), rise = ease(k, .88, 1); a("recibo", "y", PAPERUP + (PAPERIN - PAPERUP) * (drop - rise) - HALF); E.shut(a, "sobre", shut); show(a, "lacre", back ? 0 : pop(k, .38, .48)); a("sobre", "y", -.03 * hop(k, .38, .46) + .05 * hop(k, .66, .98)); a("sobre", "ry", PI * 2 * ease(k, .64, .97));
+        /* while it shows its back the seal goes, and the flap opens little by little: it shows over the top */
+        const drop = ease(k, .02, .2), shut = ease(k, .2, .36) - ease(k, .782, .9), rise = ease(k, .88, 1); a("recibo", "y", PAPERUP + (PAPERIN - PAPERUP) * (drop - rise) - HALF); E.shut(a, "sobre", shut); show(a, "lacre", pop(k, .38, .48) - ease(k, .765, .79)); a("sobre", "y", -.03 * hop(k, .38, .46) + .05 * hop(k, .66, .98)); a("sobre", "ry", PI * 2 * ease(k, .64, .97));
       } },
       confirmado: { dur: 1.8, hold: true, label: "Confirmado", f(a, k) { a("recibo", "y", (PAPERIN - HALF) * ease(k, .04, .3)); E.shut(a, "sobre", ease(k, .28, .52)); show(a, "lacre", pop(k, .54, .7)); a("lacre", "z", .3 * (1 - ease(k, .5, .62))); a("sobre", "y", -.04 * hop(k, .58, .72)); show(a, "visto", pop(k, .76, .96)); } }
     }
